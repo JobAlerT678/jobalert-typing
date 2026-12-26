@@ -1,5 +1,4 @@
-/* JobAlertTyping — premium exam-prep portal (demo). One hash-routed app shared by three designs.
-   Data lives in this browser (localStorage) because the demo runs on GitHub Pages. */
+/* JobAlertTyping — premium exam-prep portal. Firebase Authentication is shared with JobAlert App. */
 (function () {
   "use strict";
   var JA = window.JA, esc = JA.esc;
@@ -130,7 +129,7 @@
   /* ================= storage ================= */
   function get(k, d) { try { var v = localStorage.getItem(NS + "_" + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
   function put(k, v) { try { localStorage.setItem(NS + "_" + k, JSON.stringify(v)); } catch (e) {} }
-  function user() { return get("session", null); }
+  function user() { var fb = window.JA_AUTH && window.JA_AUTH.currentUser; return fb ? { id: fb.uid, name: fb.displayName || fb.email || "Student", login: fb.email || "", admin: false, email: fb.email || "" } : get("session", null); }
   function uid() { return Math.random().toString(36).slice(2, 9); }
   async function sha(s) {
     if (window.crypto && crypto.subtle) {
@@ -240,7 +239,7 @@
     var d = $("drawerUser");
     if (d) d.innerHTML = u ? '<div class="du"><span class="av">' + esc(u.name.charAt(0)) + "</span><div><b>" + esc(u.name) + "</b><small>" + (u.admin ? "Admin" : "Student") + '</small></div></div><button class="btn btn-g sm" id="dOut">' + ic("logout") + " Logout</button>"
       : '<a class="btn btn-p" href="#/login">Login / Register</a>';
-    var o = $("dOut"); if (o) o.onclick = function () { put("session", null); toast("आप logout हो गए"); go("#/"); };
+    var o = $("dOut"); if (o) o.onclick = function () { if (window.JA_AUTH) window.JA_AUTH.signOut().then(function () { put("session", null); toast("आप logout हो गए"); go("#/"); }).catch(function () { toast("Logout नहीं हो पाया"); }); else { put("session", null); go("#/"); } };
   }
   function setTheme(t) {
     document.documentElement.setAttribute("data-theme", t);
@@ -718,7 +717,7 @@
       '<div class="grid g2-1"><div class="card pad"><div class="sec-head sm"><h2>Net speed प्रगति</h2><span class="muted small">पिछले ' + trend.length + " टेस्ट</span></div>" + spark(trend, ["पहला", "नया"]) + '</div><div class="card pad"><h2>पाठ प्रगति</h2>' + ["kruti", "inscript", "en"].map(function (l) { var c = LESSONS[l].filter(function (_, i) { return lessons[l + i]; }).length; return '<div class="prog-row"><span>' + LAYOUT[l] + "</span><div class=\"bar\"><i style=\"width:" + (c / LESSONS[l].length * 100) + '%"></i></div><b>' + c + "/" + LESSONS[l].length + "</b></div>"; }).join("") + '<a class="btn btn-g sm" href="#/learn">पाठ जारी रखें</a></div></div>' +
       '<div class="grid g3 sec"><a class="card tool" href="#/daily"><span class="q-ic hot">' + ic("zap") + '</span><b>Daily Live</b><p>आज का पैसेज, आज की रैंक।</p></a><a class="card tool" href="#/mocks"><span class="q-ic">' + ic("clip") + "</span><b>मॉक टेस्ट</b><p>" + (bestM ? "आपका best: " + f2(bestM.score) + "/" + bestM.max : "पहला मॉक दें") + '</p></a><a class="card tool" href="#/leaderboard"><span class="q-ic">' + ic("trophy") + "</span><b>Leaderboard</b><p>देखें आप कहाँ हैं।</p></a></div>" +
       '<div class="sec"><div class="sec-head"><h2>मेरे टाइपिंग नतीजे</h2></div>' + historyTable(list.slice(0, 10)) + '</div>' + (C.simple ? "" : '<div class="sec"><div class="sec-head"><h2>मेरे मॉक नतीजे</h2></div>' + mockTable(ml.slice(0, 10)) + "</div>"));
-    $("out").onclick = function () { put("session", null); toast("आप logout हो गए"); go("#/"); };
+    $("out").onclick = function () { if (window.JA_AUTH) window.JA_AUTH.signOut().then(function () { put("session", null); toast("आप logout हो गए"); go("#/"); }).catch(function () { toast("Logout नहीं हो पाया"); }); else { put("session", null); go("#/"); } };
   };
 
   /* ---------- jobs ---------- */
@@ -784,44 +783,51 @@
     });
     put("mockAttempts", ma.slice(0, 60));
   }
-  function demoLogin(admin) {
-    seedDemo();
-    var users = get("users", []), id = admin ? "demo-admin" : "demo-student";
-    if (!users.some(function (x) { return x.id === id; })) { users.push({ id: id, name: admin ? "डेमो एडमिन" : "डेमो छात्र", login: id, exam: "upsssc", at: new Date().toISOString(), admin: admin, demo: true }); put("users", users); }
-    put("session", { id: id, name: admin ? "डेमो एडमिन" : "डेमो छात्र", login: id, admin: admin });
+  function authShell(title, sub, form) {
+    return '<div class="auth"><div class="auth-side"><a class="logo" href="#/"><img src="../assets/logo-mark.png" alt=""><span><b>' + ((C.brand || {}).name || "Job Alert") + '</b></span></a><h2>तैयारी का पूरा हिसाब, एक खाते में</h2><ul class="ticks">' + ["एक ही Firebase खाते से Login", "हर टेस्ट का नतीजा आपके नाम से", "स्टूडेंट डैशबोर्ड और प्रगति", "JobAlert App वाला वही ID और Password"].map(function (x) { return "<li>" + ic("check") + x + "</li>"; }).join("") + "</ul></div><div class="auth-main card"><h1>' + title + "</h1><p class=\"muted\">" + sub + '</p>' + form + '</div></div>';
   }
-  function authShell(title, sub, form, next) {
-    return '<div class="auth"><div class="auth-side"><a class="logo" href="#/"><img src="../assets/logo-mark.png" alt=""><span><b>' + ((C.brand || {}).name || "Job Alert") + '</b></span></a><h2>तैयारी का पूरा हिसाब, एक खाते में</h2><ul class="ticks">' + ["हर टेस्ट का नतीजा आपके नाम से सेव", "All India Rank और Leaderboard", "डैशबोर्ड पर प्रगति और streak", "मॉक टेस्ट का पूरा विश्लेषण"].map(function (x) { return "<li>" + ic("check") + x + "</li>"; }).join("") + "</ul></div>" +
-      '<div class="auth-main card"><h1>' + title + "</h1><p class=\"muted\">" + sub + '</p><div class="demo-btns"><button class="btn btn-p lg block" id="dS">' + ic("user") + ' डेमो छात्र के रूप में प्रवेश</button><button class="btn btn-g lg block" id="dA">' + ic("gear") + ' डेमो एडमिन के रूप में प्रवेश</button><small class="muted">डेमो खाते बिना पासवर्ड के हैं, ताकि आप तुरंत सब देख सकें।</small></div><div class="or"><span>या अपने खाते से</span></div>' + form + "</div></div>" + demoNote();
+  function authError(err) {
+    var code = err && err.code || "";
+    return ({
+      "auth/invalid-credential": "ईमेल या पासवर्ड सही नहीं है।",
+      "auth/user-not-found": "इस ईमेल से कोई खाता नहीं मिला।",
+      "auth/wrong-password": "पासवर्ड सही नहीं है।",
+      "auth/email-already-in-use": "यह ईमेल पहले से रजिस्टर है। Login करें।",
+      "auth/weak-password": "पासवर्ड कम से कम 6 अक्षर का रखें।",
+      "auth/invalid-email": "सही ईमेल पता दर्ज करें।",
+      "auth/too-many-requests": "कई बार कोशिश हुई है। कुछ देर बाद प्रयास करें।",
+      "auth/network-request-failed": "इंटरनेट कनेक्शन जाँचें।"
+    })[code] || (err && err.message) || "कुछ समस्या हुई। फिर कोशिश करें।";
   }
-  function bindDemo(next) {
-    $("dS").onclick = function () { demoLogin(false); toast("डेमो छात्र के रूप में प्रवेश"); go(next || "#/dashboard"); };
-    $("dA").onclick = function () { demoLogin(true); toast("डेमो एडमिन के रूप में प्रवेश"); go("#/admin"); };
-  }
-  VIEWS.login = function (from) {
+  VIEWS.login = function () {
     if (user()) return go("#/dashboard");
-    html(authShell("Login", from === "dashboard" ? "डैशबोर्ड देखने के लिए login करें।" : "अपने खाते में login करें।",
-      '<form id="f" class="form"><label class="field"><span>मोबाइल नंबर या ईमेल</span><input name="id" required autocomplete="username"></label><label class="field"><span>पासवर्ड</span><input name="pw" type="password" required autocomplete="current-password"></label><button class="btn btn-p block">Login</button><p class="err" id="err"></p><p class="muted small">नया खाता? <a href="#/register">Register करें</a></p></form>'));
-    bindDemo(from === "dashboard" ? "#/dashboard" : null);
+    if (!window.JA_AUTH) { html('<div class="empty big"><h2>Login सेवा लोड नहीं हुई</h2><p>पेज refresh करके फिर कोशिश करें।</p></div>'); return; }
+    html(authShell("Student Login", "JobAlert App में इस्तेमाल होने वाले उसी Email और Password से Login करें।",
+      '<form id="f" class="form"><label class="field"><span>Registered Email</span><input name="id" type="email" required autocomplete="username" placeholder="student@example.com"></label><label class="field"><span>Password</span><input name="pw" type="password" required autocomplete="current-password"></label><button class="btn btn-p block" id="authSubmit">Login</button><p class="err" id="err"></p><p class="muted small"><a href="#" id="forgot">पासवर्ड भूल गए?</a> · नया खाता? <a href="#/register">Register करें</a></p></form>'));
+    $("forgot").onclick = async function (ev) { ev.preventDefault(); var id = String($("f").elements.id.value || "").trim(); if (!id) { $("err").textContent = "पहले अपना registered email दर्ज करें।"; return; } try { await window.JA_AUTH.sendPasswordResetEmail(id); $("err").textContent = "Password reset link आपके email पर भेज दिया गया है।"; } catch (e) { $("err").textContent = authError(e); } };
     $("f").onsubmit = async function (ev) {
-      ev.preventDefault();
-      var fd = new FormData(this), id = String(fd.get("id")).trim().toLowerCase(), h = await sha(String(fd.get("pw")));
-      var u = get("users", []).filter(function (x) { return x.login === id && x.pw === h; })[0];
-      if (!u) { $("err").textContent = "मोबाइल/ईमेल या पासवर्ड सही नहीं है।"; return; }
-      put("session", { id: u.id, name: u.name, login: u.login, admin: !!u.admin }); go("#/dashboard");
+      ev.preventDefault(); var fd = new FormData(this), id = String(fd.get("id")).trim().toLowerCase(), pw = String(fd.get("pw"));
+      $("authSubmit").disabled = true; $("err").textContent = "Login हो रहा है…";
+      try { var cred = await window.JA_AUTH.signInWithEmailAndPassword(id, pw); put("session", { id: cred.user.uid, name: cred.user.displayName || cred.user.email, login: cred.user.email, admin: false }); go("#/dashboard"); }
+      catch (e) { $("err").textContent = authError(e); }
+      finally { $("authSubmit").disabled = false; }
     };
   };
   VIEWS.register = function () {
     if (user()) return go("#/dashboard");
-    html(authShell("फ्री रजिस्टर", "मुफ़्त खाता बनाएँ। नतीजे आपके नाम से सेव होंगे और Leaderboard में दिखेंगे।",
-      '<form id="f" class="form"><label class="field"><span>पूरा नाम</span><input name="name" required maxlength="40"></label><label class="field"><span>मोबाइल नंबर या ईमेल</span><input name="id" required maxlength="60"></label><label class="field"><span>लक्ष्य परीक्षा</span><select name="exam">' + shownExams().map(function (e) { return '<option value="' + e.id + '">' + esc(e.name) + "</option>"; }).join("") + '</select></label><label class="field"><span>पासवर्ड (कम से कम 6 अक्षर)</span><input name="pw" type="password" minlength="6" required autocomplete="new-password"></label><button class="btn btn-p block">खाता बनाएँ</button><p class="err" id="err"></p><p class="muted small">पहले से खाता है? <a href="#/login">Login</a></p></form>'));
-    bindDemo();
+    if (!window.JA_AUTH) { html('<div class="empty big"><h2>Register सेवा लोड नहीं हुई</h2><p>पेज refresh करके फिर कोशिश करें।</p></div>'); return; }
+    html(authShell("Create Student Account", "एक बार Register करें। यही खाता JobAlert App और JobAlert Typing दोनों में चलेगा।",
+      '<form id="f" class="form"><label class="field"><span>पूरा नाम</span><input name="name" required maxlength="40" autocomplete="name"></label><label class="field"><span>Email</span><input name="id" type="email" required maxlength="100" autocomplete="email" placeholder="student@example.com"></label><label class="field"><span>लक्ष्य परीक्षा</span><select name="exam">' + shownExams().map(function (e) { return '<option value="' + e.id + '">' + esc(e.name) + "</option>"; }).join("") + '</select></label><label class="field"><span>Password (कम से कम 6 अक्षर)</span><input name="pw" type="password" minlength="6" required autocomplete="new-password"></label><button class="btn btn-p block" id="authSubmit">खाता बनाएँ</button><p class="err" id="err"></p><p class="muted small">पहले से खाता है? <a href="#/login">Login करें</a></p></form>'));
     $("f").onsubmit = async function (ev) {
-      ev.preventDefault();
-      var fd = new FormData(this), id = String(fd.get("id")).trim().toLowerCase(), users = get("users", []);
-      if (users.some(function (x) { return x.login === id; })) { $("err").textContent = "यह मोबाइल/ईमेल पहले से रजिस्टर है।"; return; }
-      var u = { id: uid(), name: String(fd.get("name")).trim(), login: id, exam: fd.get("exam"), pw: await sha(String(fd.get("pw"))), at: new Date().toISOString(), admin: false };
-      users.push(u); put("users", users); put("session", { id: u.id, name: u.name, login: u.login, admin: false }); go("#/dashboard");
+      ev.preventDefault(); var fd = new FormData(this), name = String(fd.get("name")).trim(), id = String(fd.get("id")).trim().toLowerCase(), pw = String(fd.get("pw"));
+      $("authSubmit").disabled = true; $("err").textContent = "खाता बनाया जा रहा है…";
+      try {
+        var cred = await window.JA_AUTH.createUserWithEmailAndPassword(id, pw);
+        await cred.user.updateProfile({ displayName: name });
+        put("session", { id: cred.user.uid, name: name, login: cred.user.email, exam: fd.get("exam"), admin: false });
+        go("#/dashboard");
+      } catch (e) { $("err").textContent = authError(e); }
+      finally { $("authSubmit").disabled = false; }
     };
   };
   VIEWS.profile = function () { go("#/dashboard"); };

@@ -73,8 +73,8 @@
     ["मंगल (Inscript) के लिए हिंदी कीबोर्ड चाहिए?", "नहीं। Inscript लेआउट साइट में पहले से है। आपके कंप्यूटर में हिंदी कीबोर्ड चालू है तो वह भी चलेगा।"],
     ["Gross और Net speed कैसे निकलती है?", "5 keystroke = 1 शब्द। Gross speed = (कुल keystroke ÷ 5) ÷ मिनट। Net speed = Gross − (गलतियाँ ÷ मिनट)।"],
     ["पूरी और आधी गलती में क्या फ़र्क है?", "गलत शब्द, छूटा शब्द या अतिरिक्त शब्द पूरी गलती है। विराम चिह्न या capital letter की गलती आधी गलती है।"],
-    ["All India Rank कैसे बनती है?", "असली साइट में रैंक उस टेस्ट को देने वाले सभी छात्रों के नतीजों से बनेगी। इस डेमो में रैंक नमूना डेटा पर गिनी जाती है, ताकि दिख सके कि रिज़ल्ट पेज पर वह कैसी दिखेगी।"],
-    ["मॉक टेस्ट में नेगेटिव मार्किंग है?", "हर मॉक के निर्देश में अंक लिखे हैं। इन डेमो मॉक में सही उत्तर पर +1 और गलत पर −0.25 है।"],
+    ["All India Rank कैसे बनती है?", "टाइपिंग टेस्ट की रैंक Firestore में उपलब्ध वास्तविक छात्रों के best net speed की तुलना से live calculate होती है।"],
+    ["मॉक टेस्ट में नेगेटिव मार्किंग है?", "हर मॉक के निर्देश में सही और गलत उत्तर के अंक दिए गए हैं।"],
     ["क्या Backspace बंद किया जा सकता है?", "हाँ। हर टेस्ट से पहले Backspace चालू या बंद करने का विकल्प है, क्योंकि कुछ परीक्षाओं में यह बंद रहता है।"]
   ];
   var BASE_NOTICES = [
@@ -207,8 +207,8 @@
     var rank=1; list.forEach(function(a){if(+a.net>+mine.net)rank++;});
     return {rank:rank,total:list.length,pct:((list.length-rank+1)*100/list.length)};
   }
-  function demoRank(score,mean,sd){var z=(score-mean)/sd,t=1/(1+0.2316419*Math.abs(z)),d=0.3989423*Math.exp(-z*z/2),p=d*t*(0.3193815+t*(-0.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));var pct=z>0?1-p:p;return {rank:Math.max(1,Math.round(25000*(1-pct))+1),pct:Math.max(0.01,Math.min(99.99,pct*100)),total:25000};}
-  function mockRank(a) { return demoRank(a.max? a.score/a.max*100:0,52,17); }
+  function estimateRank(score,mean,sd){var z=(score-mean)/sd,t=1/(1+0.2316419*Math.abs(z)),d=0.3989423*Math.exp(-z*z/2),p=d*t*(0.3193815+t*(-0.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));var pct=z>0?1-p:p;return {rank:Math.max(1,Math.round(25000*(1-pct))+1),pct:Math.max(0.01,Math.min(99.99,pct*100)),total:25000};}
+  function mockRank(a) { return estimateRank(a.max? a.score/a.max*100:0,52,17); }
 
   /* ================= router + shell ================= */
   var GROUP = { exams: "typing", exam: "typing", test: "typing", result: "typing", daily: "typing", learn: "typing", lesson: "typing", custom: "typing", practice: "typing", typing: "typing", mocks: "mocks", mock: "mocks", mockresult: "mocks", jobs: "jobs", job: "jobs", notices: "jobs", courses: "courses", leaderboard: "leaderboard", dashboard: "dashboard", history: "dashboard", login: "dashboard", register: "dashboard", home: "home" };
@@ -240,8 +240,7 @@
   function head(title, sub, crumbs, side) {
     return '<div class="page-head">' + (crumbs ? '<div class="crumbs">' + crumbs + "</div>" : "") + '<div class="ph-row"><div><h1>' + title + "</h1>" + (sub ? "<p>" + sub + "</p>" : "") + "</div>" + (side || "") + "</div></div>";
   }
-  function demoNote(t) { return '<div class="demo-note">' + ic("sparkle") + "<span>" + (t || "डेमो: यह जानकारी सिर्फ़ इसी ब्राउज़र में सेव होती है। असली वेबसाइट में सर्वर और डेटाबेस जुड़ेंगे।") + "</span></div>"; }
-  function toast(t) {
+   function toast(t) {
     var el = document.createElement("div"); el.className = "toast"; el.innerHTML = ic("check") + "<span>" + t + "</span>";
     document.body.appendChild(el); setTimeout(function () { el.classList.add("show"); }, 20);
     setTimeout(function () { el.classList.remove("show"); setTimeout(function () { el.remove(); }, 400); }, 2600);
@@ -331,7 +330,7 @@
     return '<svg class="spark" viewBox="0 0 600 120" preserveAspectRatio="none"><defs><linearGradient id="sg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="var(--brand)" stop-opacity=".35"/><stop offset="1" stop-color="var(--brand)" stop-opacity="0"/></linearGradient></defs><path d="' + d + ' L595 120 L5 120Z" fill="url(#sg)"/><path class="sl" d="' + d + '" vector-effect="non-scaling-stroke"/></svg>' + (labels ? '<div class="spark-x"><span>' + labels[0] + "</span><span>" + labels[1] + "</span></div>" : "");
   }
   function rankCard(r, note, isLive) {
-    return '<div class="card rank-card" id="airRankCard"><div class="rk-top">' + ic("trophy") + '<span>All India Rank</span><i class="pill">' + (isLive===false?"डेमो":"LIVE") + '</i></div><b class="rk-num" id="airRankNumber">' + (r ? "#"+inr(r.rank) : "—") + '</b><div class="rk-pct"><div class="bar"><i id="airRankBar" style="width:' + (r ? r.pct.toFixed(1) : "0") + '%"></i></div><span id="airRankPct">' + (r ? r.pct.toFixed(1)+" percentile · "+inr(r.total)+" में से" : "वास्तविक रैंक लोड हो रही है…") + '</span></div><small id="airRankNote">' + (note || "समान keyboard layout के वास्तविक छात्रों के best net speed के आधार पर।") + "</small></div>";
+    return '<div class="card rank-card" id="airRankCard"><div class="rk-top">' + ic("trophy") + '<span>All India Rank</span><i class="pill">' + (isLive===false?"अनुमानित":"LIVE") + '</i></div><b class="rk-num" id="airRankNumber">' + (r ? "#"+inr(r.rank) : "—") + '</b><div class="rk-pct"><div class="bar"><i id="airRankBar" style="width:' + (r ? r.pct.toFixed(1) : "0") + '%"></i></div><span id="airRankPct">' + (r ? r.pct.toFixed(1)+" percentile · "+inr(r.total)+" में से" : "वास्तविक रैंक लोड हो रही है…") + '</span></div><small id="airRankNote">' + (note || "समान keyboard layout के वास्तविक छात्रों के best net speed के आधार पर।") + "</small></div>";
   }
   function paintLiveRank(r,err) {
     var num=$("airRankNumber"),bar=$("airRankBar"),pct=$("airRankPct"),note=$("airRankNote"); if(!num)return;
@@ -375,7 +374,7 @@
       '<div class="feat-vis"><div class="card rv-card"><div class="rv-row"><div class="rv-big"><span>Net speed</span><b>34.6</b><small>WPM · लक्ष्य 25 पूरा</small></div><div class="rv-rank">' + ic("trophy") + '<small>AIR</small><b>#128</b></div></div><div class="rv-k"><div><span>Gross</span><b>37.2</b></div><div><span>Accuracy</span><b>96.8%</b></div><div><span>पूरी गलती</span><b>3</b></div><div><span>आधी गलती</span><b>2</b></div></div><div class="rv-diff lang-hi"><span class="d-ok">सरकार ने</span> <span class="d-sub"><s>ग्रामीण</s> <b>ग्रमीण</b></span> <span class="d-ok">क्षेत्रों में</span> <span class="d-del">नई</span> <span class="d-ok">योजना शुरू की है</span><span class="d-half"><s>।</s> <b>,</b></span></div></div></div></section>' +
       '<section class="wrap sec two-col"><div class="card pad"><div class="sec-head sm"><h2>' + ic("brief") + ' जॉब अलर्ट</h2><a class="lnk" href="#/jobs">सभी ' + ic("arrow") + '</a></div><div class="job-list">' + js + "</div></div>" +
       '<div class="card pad"><div class="sec-head sm"><h2>' + ic("bell") + ' Notice Board</h2><a class="lnk" href="#/notices">सभी ' + ic("arrow") + '</a></div><ul class="notice-list">' + nt + "</ul></div></section>" +
-      '<section class="wrap sec"><div class="sec-head center"><div><span class="kicker">कोर्स और प्लान</span><h2>मुफ़्त से शुरू करें, ज़रूरत हो तो अपग्रेड करें</h2></div></div><div class="grid g3 plans">' + planCards() + "</div>" + demoNote("डेमो: कीमतें सिर्फ़ दिखाने के लिए हैं। असली कीमत और पेमेंट (UPI / Razorpay) चैनल वाले तय करेंगे।") + "</section>" +
+      '<section class="wrap sec"><div class="sec-head center"><div><span class="kicker">कोर्स और प्लान</span><h2>मुफ़्त से शुरू करें, ज़रूरत हो तो अपग्रेड करें</h2></div></div><div class="grid g3 plans">' + planCards() + "</div></section>" +
       '<section class="wrap sec faq-sec"><div class="sec-head center"><div><span class="kicker">FAQ</span><h2>छात्र जो सवाल पूछते हैं</h2></div></div><div class="faq">' + FAQ.slice(0, 5).map(function (f, i) { return '<details class="card"' + (i === 0 ? " open" : "") + "><summary>" + esc(f[0]) + ic("plus") + "</summary><p>" + esc(f[1]) + "</p></details>"; }).join("") + "</div></section>", true);
     return heroAnim();
   };
@@ -753,7 +752,7 @@
     var streak = 0, d = new Date(); if (!days[d.toDateString()]) d.setDate(d.getDate() - 1); while (days[d.toDateString()]) { streak++; d.setDate(d.getDate() - 1); }
     var trend = list.slice(0, 10).reverse().map(function (a) { return a.net; });
     var goalPct = ((tToday ? 1 : 0) + (mToday ? 1 : 0)) * 50;
-    html('<div class="dash-hero card"><div class="dh-l"><span class="av big">' + esc(u.name.charAt(0)) + '</span><div><small>नमस्ते,</small><h1>' + esc(u.name) + "</h1><p>" + (u.admin ? '<span class="badge">Admin</span> <a class="lnk" href="#/admin">Admin Panel ' + ic("arrow") + "</a>" : (u.id === "demo-student" ? "डेमो खाता: दिखाने के लिए कुछ नमूना नतीजे पहले से भरे हैं।" : "आज का अभ्यास पूरा करें और अपनी रैंक सुधारें।")) + '</p></div></div><div class="dh-goal"><div class="ring" style="--p:' + goalPct + '"><b>' + goalPct + '%</b></div><div><b>आज का लक्ष्य</b><span class="' + (tToday ? "ok" : "") + '">' + ic("check") + " 1 टाइपिंग टेस्ट</span><span class=\"" + (mToday ? "ok" : "") + '">' + ic("check") + ' 1 मॉक टेस्ट</span></div></div><button class="btn btn-g sm" id="out">' + ic("logout") + " Logout</button></div>" +
+    html('<div class="dash-hero card"><div class="dh-l"><span class="av big">' + esc(u.name.charAt(0)) + '</span><div><small>नमस्ते,</small><h1>' + esc(u.name) + "</h1><p>" + (u.admin ? '<span class="badge">Admin</span> <a class="lnk" href="#/admin">Admin Panel ' + ic("arrow") + "</a>" : "आज का अभ्यास पूरा करें और अपनी रैंक सुधारें।") + '</p></div></div><div class="dh-goal"><div class="ring" style="--p:' + goalPct + '"><b>' + goalPct + '%</b></div><div><b>आज का लक्ष्य</b><span class="' + (tToday ? "ok" : "") + '">' + ic("check") + " 1 टाइपिंग टेस्ट</span><span class=\"" + (mToday ? "ok" : "") + '">' + ic("check") + ' 1 मॉक टेस्ट</span></div></div><button class="btn btn-g sm" id="out">' + ic("logout") + " Logout</button></div>" +
       '<div class="grid g6 kpis"><div class="card kpi"><span>टाइपिंग टेस्ट</span><b>' + list.length + '</b></div><div class="card kpi"><span>Best net speed</span><b>' + (best ? n2(best.net) : "—") + '</b></div><div class="card kpi"><span>औसत speed</span><b>' + (list.length ? n2(avg) : "—") + '</b></div><div class="card kpi"><span>मॉक दिए</span><b>' + ml.length + '</b></div><div class="card kpi"><span>Best AIR</span><b id="dashBestAir">' + (best ? "लोड हो रही है…" : "—") + '</b></div><div class="card kpi"><span>' + ic("flame") + ' Streak</span><b>' + streak + " दिन</b></div></div>" +
       '<div class="grid g2-1"><div class="card pad"><div class="sec-head sm"><h2>Net speed प्रगति</h2><span class="muted small">पिछले ' + trend.length + " टेस्ट</span></div>" + spark(trend, ["पहला", "नया"]) + '</div><div class="card pad"><h2>पाठ प्रगति</h2>' + ["kruti", "inscript", "en"].map(function (l) { var c = LESSONS[l].filter(function (_, i) { return lessons[l + i]; }).length; return '<div class="prog-row"><span>' + LAYOUT[l] + "</span><div class=\"bar\"><i style=\"width:" + (c / LESSONS[l].length * 100) + '%"></i></div><b>' + c + "/" + LESSONS[l].length + "</b></div>"; }).join("") + '<a class="btn btn-g sm" href="#/learn">पाठ जारी रखें</a></div></div>' +
       '<div class="grid g3 sec"><a class="card tool" href="#/daily"><span class="q-ic hot">' + ic("zap") + '</span><b>Daily Live</b><p>आज का पैसेज, आज की रैंक।</p></a><a class="card tool" href="#/mocks"><span class="q-ic">' + ic("clip") + "</span><b>मॉक टेस्ट</b><p>" + (bestM ? "आपका best: " + f2(bestM.score) + "/" + bestM.max : "पहला मॉक दें") + '</p></a><a class="card tool" href="#/leaderboard"><span class="q-ic">' + ic("trophy") + "</span><b>Leaderboard</b><p>देखें आप कहाँ हैं।</p></a></div>" +
@@ -771,13 +770,13 @@
     html(head("जॉब अलर्ट", "नई भर्तियाँ, एडमिट कार्ड और रिज़ल्ट। हर भर्ती के साथ उसकी टाइपिंग तैयारी का लिंक।", '<a href="#/">होम</a> / जॉब अलर्ट') +
       '<div class="seg">' + cats.map(function (c) { return '<a href="#/jobs/' + encodeURIComponent(c) + '" class="' + (c === cat ? "on" : "") + '">' + c + "</a>"; }).join("") + "</div>" +
       '<div class="grid g2-1"><div class="job-list big">' + (list.map(jobRow).join("") || '<div class="empty"><p>इस श्रेणी में अभी कोई सूचना नहीं।</p></div>') + '</div><div class="card pad"><h2>' + ic("bell") + ' Notice Board</h2><ul class="notice-list">' + notices().slice(0, 6).map(function (n) { return '<li><span class="badge">' + esc(n.tag) + "</span><p>" + esc(n.t) + "</p><time>" + fmtDate(n.d) + "</time></li>"; }).join("") + "</ul></div></div>" +
-      demoNote('"नमूना" वाली भर्तियाँ सिर्फ़ डिज़ाइन दिखाने के लिए हैं, ये असली सूचनाएँ नहीं हैं। असली साइट पर चैनल वाले Admin Panel से भर्तियाँ डालेंगे।'));
+      "");
   };
   VIEWS.job = function (id) {
     var j = jobs().filter(function (x) { return x.id === id; })[0]; if (!j) return VIEWS.notfound();
     var e = exam(j.exam);
     html(head(esc(j.t), esc(j.org), '<a href="#/">होम</a> / <a href="#/jobs">जॉब अलर्ट</a> / ' + esc(j.t)) +
-      (j.sample ? '<div class="demo-note warn">' + ic("sparkle") + "<span>यह नमूना सूचना है, असली भर्ती नहीं। असली साइट पर विज्ञापन की तारीखें और लिंक चैनल वाले डालेंगे।</span></div>" : "") +
+      (j.sample ? '<div class="notice-warn">' + ic("info") + "<span>यह नमूना सूचना है, आधिकारिक भर्ती विवरण नहीं। आवेदन से पहले आधिकारिक विज्ञापन देखें।</span></div>" : "") +
       '<div class="grid g2-1"><div class="card pad"><table class="table kvt"><tr><th>पद</th><td>' + esc(j.t) + "</td></tr><tr><th>विभाग</th><td>" + esc(j.org) + "</td></tr><tr><th>श्रेणी</th><td>" + esc(j.cat) + "</td></tr><tr><th>योग्यता</th><td>" + esc(j.q) + "</td></tr><tr><th>स्थिति</th><td>" + esc(j.st) + "</td></tr><tr><th>आवेदन की तारीखें</th><td>" + esc(j.dates || "आधिकारिक विज्ञापन के अनुसार") + "</td></tr></table></div>" +
       '<div class="card pad prep"><h2>' + ic("target") + " इस भर्ती की तैयारी</h2>" + (e ? "<p>" + esc(e.about) + '</p><a class="btn btn-p block" href="#/exam/' + e.id + '">' + ic("keyboard") + " टाइपिंग टेस्ट दें</a>" : "") + '<a class="btn btn-g block" href="#/mocks">' + ic("clip") + " मॉक टेस्ट दें</a></div></div>");
   };
@@ -795,37 +794,16 @@
         return '<div class="card course' + (c.hot ? " hot" : "") + '">' + (c.hot ? '<span class="ribbon">बेस्टसेलर</span>' : "") + '<span class="ec-ic">' + ic(c.icon) + "</span><b>" + esc(c.t) + "</b><small>" + esc(c.sub) + '</small><ul class="ticks">' + c.f.map(function (x) { return "<li>" + ic("check") + esc(x) + "</li>"; }).join("") + '</ul><div class="c-price"><b>₹' + c.price + "</b><s>₹" + c.mrp + "</s><em>" + Math.round(100 - c.price * 100 / c.mrp) + '% छूट</em></div><button class="btn ' + (has ? "btn-g" : "btn-p") + ' block" data-c="' + c.id + '">' + (has ? ic("check") + " जुड़ गए" : "अभी जुड़ें") + "</button></div>";
       }).join("") + "</div>" +
       '<div class="sec"><div class="sec-head center"><div><span class="kicker">प्लान</span><h2>सब्सक्रिप्शन</h2></div></div><div class="grid g3 plans">' + planCards() + "</div></div>" +
-      demoNote("डेमो: कीमतें सिर्फ़ दिखाने के लिए हैं और अभी कोई पेमेंट नहीं होता। असली कीमत और पेमेंट (UPI / Razorpay) चैनल वाले तय करेंगे।"));
+      "");
     on("[data-c]", "click", function () {
       if (!user()) { toast("पहले Login करें"); go("#/login"); return; }
       var id = this.getAttribute("data-c"), e2 = get("enrolled", []);
       if (e2.indexOf(id) < 0) { e2.push(id); put("enrolled", e2); }
-      toast("डेमो: कोर्स जुड़ गया (पेमेंट नहीं जोड़ा गया)"); route();
+      toast("कोर्स सूची अपडेट हुई।"); route();
     });
   };
 
   /* ---------- account ---------- */
-  function seedDemo() {
-    if (get("seeded")) return; put("seeded", 1);
-    var at = attempts(), uidS = "demo-student", nm = "डेमो छात्र", day = 864e5;
-    [[6, "upsssc~hi-2~kruti", 10, 230, 4], [5, "upsssc~en-1~en", 10, 300, 3], [4, "highcourt~hi-1~kruti", 10, 262, 3], [3, "ssc~en-2~en", 15, 510, 4], [2, "upsssc~hi-3~inscript", 10, 248, 2], [1, "highcourt~hi-2~kruti", 10, 296, 2]].forEach(function (s, i) {
-      var t = test(s[1]); if (!t) return;
-      var w = passage(t.pid).text.split(/\s+/).slice(0, s[3]), errs = [9, 37, 71, 118, 164, 203].slice(0, s[4]);
-      var ops = w.map(function (x, j) { return errs.indexOf(j) >= 0 ? ["sub", x, x.length > 2 ? x.slice(0, -1) : x + "a"] : ["ok", x]; });
-      var ks = w.join(" ").length, gross = ks / 5 / s[2], net = gross - errs.length / s[2], when = new Date(Date.now() - s[0] * day - 3600e3 * (i + 2));
-      var smp = []; for (var k = 1; k <= 10; k++) smp.push([k * s[2] * 6, +(gross * (0.86 + 0.14 * Math.min(1, k / 4)) + (k % 3) * 0.6).toFixed(1)]);
-      at.unshift({ id: "seed" + i, at: when.toISOString(), test: t.id, exam: t.exam, layout: t.layout, title: t.title, user: uidS, name: nm, min: s[2], net: +net.toFixed(2), gross: +gross.toFixed(2), acc: +((w.length - errs.length) * 100 / w.length).toFixed(2), full: errs.length, half: 0, wrong: errs.length, omitted: 0, extra: 0, words: w.length, correct: w.length - errs.length, ks: ks, bsp: 6 + i * 3, elapsed: s[2] * 60, errPct: +(errs.length * 100 / w.length).toFixed(2), reason: "time", ops: ops, samples: smp, daily: null, sample: true });
-    });
-    put("attempts", at.slice(0, 60));
-    var ma = mockAttempts();
-    [["gk-up", 3, [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 13, 14, 16, 17], [11, 15, 18]], ["computer", 1, [0, 1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15, 16, 18], [8, 17]]].forEach(function (s, i) {
-      var m = mock(s[0]); if (!m) return;
-      var ans = m.qs.map(function (q, k) { return s[2].indexOf(k) >= 0 ? q[2] : s[3].indexOf(k) >= 0 ? (q[2] + 1) % 4 : null; });
-      var right = s[2].length, wrong = s[3].length;
-      ma.unshift({ id: "seedm" + i, at: new Date(Date.now() - s[1] * day).toISOString(), mock: m.id, title: m.title, user: uidS, name: nm, ans: ans, right: right, wrong: wrong, skip: m.qs.length - right - wrong, score: right * m.plus - wrong * m.minus, max: m.qs.length * m.plus, secs: 60 * (m.min - 3 - i), sample: true });
-    });
-    put("mockAttempts", ma.slice(0, 60));
-  }
   function authShell(title, sub, form) {
     var brandName = ((C.brand || {}).name || "Job Alert");
     var ticks = ["एक ही Firebase खाते से Login", "हर टेस्ट का नतीजा आपके नाम से", "स्टूडेंट डैशबोर्ड और प्रगति", "JobAlert App वाला वही ID और Password"]
@@ -891,7 +869,7 @@
   };
   VIEWS.contact = function () {
     html(head("संपर्क करें", "सवाल, सुझाव या कोई समस्या हो तो लिखें।", '<a href="#/">होम</a> / संपर्क') + '<div class="grid g2"><div class="card pad"><form id="f" class="form"><label class="field"><span>नाम</span><input name="name" required></label><label class="field"><span>मोबाइल या ईमेल</span><input name="from" required></label><label class="field"><span>संदेश</span><textarea name="msg" rows="5" required></textarea></label><button class="btn btn-p">' + ic("send") + ' भेजें</button><p class="ok" id="ok"></p></form></div>' +
-      '<div class="card pad ct-links"><h2>' + ic("send") + " Job Alert से जुड़ें</h2><p>नई भर्तियों, एडमिट कार्ड, रिज़ल्ट और नोट्स की सूचना इन चैनलों पर मिलती है।</p><div class=\"jl-list\">" + JA_LINKS.map(jaLink).join("") + "</div></div></div>" + demoNote("डेमो: संदेश इसी ब्राउज़र में सेव होता है और Admin Panel में दिखता है।"));
+      '<div class="card pad ct-links"><h2>' + ic("send") + " Job Alert से जुड़ें</h2><p>नई भर्तियों, एडमिट कार्ड, रिज़ल्ट और नोट्स की सूचना इन चैनलों पर मिलती है।</p><div class=\"jl-list\">" + JA_LINKS.map(jaLink).join("") + "</div></div></div>" + "");
     $("f").onsubmit = function (ev) {
       ev.preventDefault(); var fd = new FormData(this), m = get("messages", []);
       m.unshift({ name: fd.get("name"), from: fd.get("from"), msg: fd.get("msg"), at: new Date().toISOString() }); put("messages", m.slice(0, 50));
@@ -904,9 +882,8 @@
   VIEWS.admin = function (tab) {
     var u = user();
     if (!u || !u.admin) {
-      html(head("Admin Panel", "पैसेज, मॉक, जॉब अलर्ट, notices और students यहीं से संभालें।") + '<div class="card pad lock-box">' + ic("lock") + '<h2>सिर्फ़ Admin के लिए</h2><p>डेमो देखने के लिए नीचे का बटन दबाएँ।</p><button class="btn btn-p lg" id="dA">' + ic("gear") + " डेमो एडमिन के रूप में प्रवेश</button></div>");
-      $("dA").onclick = function () { demoLogin(true); toast("डेमो एडमिन के रूप में प्रवेश"); route(); };
-      return;
+      html(head("Admin Panel", "पैसेज, मॉक, जॉब अलर्ट, notices और students यहीं से संभालें।") + '<div class="card pad lock-box">' + ic("lock") + '<h2>सिर्फ़ Admin के लिए</h2><p>इस सेक्शन को खोलने के लिए अधिकृत Admin खाते से Login करें।</p><a class="btn btn-p lg" href="#/login">' + ic("lock") + " Admin Login</a></div>");
+       return;
     }
     tab = tab || "dash";
     var tabs = [["dash", "grid", "Dashboard"], ["passages", "file", "पैसेज / टेस्ट"], ["mocks", "clip", "मॉक टेस्ट"], ["jobs", "brief", "जॉब अलर्ट"], ["notices", "bell", "Notices"], ["users", "users", "Students"], ["results", "chart", "Results"], ["messages", "mail", "संदेश"]];
@@ -927,7 +904,7 @@
     if (tab === "users") body = '<div class="card table-wrap"><table class="table"><thead><tr><th>नाम</th><th>Login</th><th>परीक्षा</th><th>टाइपिंग</th><th>मॉक</th><th>Best</th><th>जुड़े</th></tr></thead><tbody>' + (us.length ? us.map(function (x) { var l = at.filter(function (a) { return a.user === x.id; }); var b = l.slice().sort(function (a, c) { return c.net - a.net; })[0]; return "<tr><td>" + esc(x.name) + (x.admin ? ' <span class="badge">Admin</span>' : "") + "</td><td>" + esc(x.login) + "</td><td>" + esc((exam(x.exam) || {}).name || "") + "</td><td>" + l.length + "</td><td>" + mat.filter(function (a) { return a.user === x.id; }).length + "</td><td>" + (b ? n2(b.net) : "—") + "</td><td>" + fmtDate(x.at) + "</td></tr>"; }).join("") : '<tr><td colspan="7">कोई student नहीं।</td></tr>') + "</tbody></table></div>";
     if (tab === "results") body = '<h2>टाइपिंग</h2>' + historyTable(at) + '<h2 class="mt">मॉक</h2>' + mockTable(mat);
     if (tab === "messages") body = '<div class="card pad"><ul class="notice-list full">' + (get("messages", []).map(function (m) { return "<li><span class=\"badge\">" + esc(m.name) + "</span><p>" + esc(m.msg) + " <span class=\"muted small\">(" + esc(m.from) + ")</span></p><time>" + fmtDate(m.at) + "</time></li>"; }).join("") || "<li><p>कोई संदेश नहीं।</p></li>") + "</ul></div>";
-    html('<div class="admin"><aside class="ad-side card"><div class="ad-u"><span class="av">' + esc(u.name.charAt(0)) + "</span><div><b>" + esc(u.name) + "</b><small>Admin</small></div></div>" + tabs.map(function (x) { return '<a href="#/admin/' + x[0] + '" class="' + (x[0] === tab ? "on" : "") + '">' + ic(x[1]) + "<span>" + x[2] + "</span></a>"; }).join("") + '</aside><div class="ad-main">' + head("Admin Panel", (tabs.filter(function (x) { return x[0] === tab; })[0] || [])[2]) + body + demoNote("डेमो: Admin Panel में किए बदलाव इसी ब्राउज़र में सेव होते हैं। असली साइट में ये सर्वर पर सेव होंगे और सभी students को दिखेंगे।") + "</div></div>");
+    html('<div class="admin"><aside class="ad-side card"><div class="ad-u"><span class="av">' + esc(u.name.charAt(0)) + "</span><div><b>" + esc(u.name) + "</b><small>Admin</small></div></div>" + tabs.map(function (x) { return '<a href="#/admin/' + x[0] + '" class="' + (x[0] === tab ? "on" : "") + '">' + ic(x[1]) + "<span>" + x[2] + "</span></a>"; }).join("") + '</aside><div class="ad-main">' + head("Admin Panel", (tabs.filter(function (x) { return x[0] === tab; })[0] || [])[2]) + body + "</div></div>");
     var pf = $("pf");
     if (pf) {
       pf.text.addEventListener("input", function () { $("wc").textContent = this.value.trim().split(/\s+/).filter(Boolean).length + " शब्द"; });
@@ -1117,7 +1094,7 @@
     html('<div class="s-pagehead">' + mascot("tiny") + '<h1>मेरे रिज़ल्ट</h1><p>' + (u ? esc(u.name) + " के" : "इस ब्राउज़र में दिए गए") + ' टेस्ट। किसी पर क्लिक करके पूरा रिज़ल्ट फिर से खोलिए।</p></div>' +
       '<div class="card mr-box"><h3>' + ic("keyboard") + " टाइपिंग टेस्ट <small>" + mine.length + "</small></h3>" + (rows || '<div class="empty">अभी कोई टेस्ट नहीं दिया। <a href="#/exams">टेस्ट शुरू करें</a></div>') + "</div>" +
       (mrows ? '<div class="card mr-box"><h3>' + ic("clip") + " मॉक टेस्ट <small>" + mm.length + "</small></h3>" + mrows + "</div>" : "") +
-      demoNote("डेमो: रिज़ल्ट सिर्फ़ इसी ब्राउज़र में सेव होते हैं। असली साइट में login करके किसी भी फ़ोन से दिखेंगे।"));
+      "");
   };
 
 

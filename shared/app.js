@@ -1145,6 +1145,11 @@
     init: function (opts) {
       C = opts || {}; NS = "ja_" + (C.ns || "site");
       if (C.simple) sShell(); else shell();
+      if (window.JA_AUTH) window.JA_AUTH.onAuthStateChanged(function (fbUser) {
+        if (fbUser) put("session", { id: fbUser.uid, name: fbUser.displayName || fbUser.email, login: fbUser.email, admin: false });
+        else put("session", null);
+        route();
+      });
       window.addEventListener("hashchange", route); route();
     }
   };

@@ -519,7 +519,7 @@
       '<div class="t-head"><div class="th-l"><span class="live-tag"><i class="dot"></i> TEST</span><div><b>' + esc(t.title) + "</b><small>" + esc(e ? e.name : "") + " · " + LAYOUT_FULL[t.layout] + '</small></div></div><div class="t-timer" id="timer">' + JA.fmtTime(cfg.min * 60) + "</div></div>" +
       '<div class="t-body"><aside class="t-side"><div class="ts-u"><span class="av">' + esc((u ? u.name : "G").charAt(0)) + "</span><div><small>अभ्यर्थी</small><b>" + esc(u ? u.name : "Guest") + '</b></div></div><div><span>Speed</span><b id="sp">0 <small>WPM</small></b></div><div><span>टाइप शब्द</span><b id="wd">0</b></div><div><span>गलत (live)</span><b id="wr">0</b></div><div><span>कुल शब्द</span><b>' + words + '</b></div><div class="prog"><i id="pg"></i></div></aside>' +
       '<div class="t-main"><div class="passage" id="passage"></div><textarea id="ta" aria-label="Typing area" placeholder="यहाँ टाइप करना शुरू करें…"></textarea>' +
-      '<div class="t-bar"><span id="hint">' + ic("clock") + ' पहला अक्षर दबाते ही समय शुरू होगा।</span><button class="btn btn-g" id="quit">छोड़ें</button><button class="btn btn-p" id="sub">Submit</button></div></div></div>' +
+      '<div class="t-bar"><span id="hint">' + ic("clock") + ' पहला अक्षर दबाते ही समय शुरू होगा।</span><button class="btn btn-g" id="quit">' + (cfg.upssscRule ? "Cancel" : "छोड़ें") + '</button><button class="btn btn-p" id="sub">Submit</button></div></div></div>' +
       (C.keyboard ? '<div class="kb" id="kb"></div>' : "") + "</div>");
     var kb = C.keyboard ? keyboard($("kb"), t.layout) : null;
     var upd, eng = new JA.Engine({
@@ -547,7 +547,9 @@
     });
     upd = JA.renderPassage($("passage"), eng);
     eng.attach($("ta")); upd(eng.live(), cfg.hl);
-    $("sub").onclick = function () { eng.finish("submit"); };
+    if(cfg.upssscRule) eng.start();
+    var submitArmed=false;
+    $("sub").onclick = function () { if(cfg.upssscRule && !submitArmed){submitArmed=true;this.textContent="Submit again";return;} eng.finish("submit"); };
     $("quit").onclick = function () { eng.destroy(); go(t.id === "custom" ? "#/custom" : e && !e.hidden ? "#/exam/" + t.exam : "#/typing"); };
     setTimeout(function () { $("ta").focus(); }, 60);
     return { destroy: function () { eng.destroy(); } };

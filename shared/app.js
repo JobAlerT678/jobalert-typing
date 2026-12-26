@@ -241,7 +241,7 @@
     if (C.simple) mockLinks();
     window.scrollTo(0, 0);
   }
-  var MOCK_URL = "https://jobalert678.blogspot.com/";
+  var MOCK_URL = "https://mock.jobalertofficial.com/";
   function mockLinks() {
     [].forEach.call(document.querySelectorAll('a[href="#/mocks"], a[href^="#/mock/"], a[href^="#/mockresult/"]'), function (a) { a.href = MOCK_URL; a.target = "_blank"; a.rel = "noopener"; a.removeAttribute("data-nav"); });
     [].forEach.call(document.querySelectorAll('a[href="#/leaderboard/mock"]'), function (a) { a.remove(); });

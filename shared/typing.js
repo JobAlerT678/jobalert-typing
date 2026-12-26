@@ -224,7 +224,7 @@
     if(this.finished)return;if(this.opt.backspace===false){this.render();return;}
     var cutoff=this.backspaceWindow===2?this.backspaceFloor:0;
     if(n==="word"){
-      if(this.backspaceWindow===2){if(this.raw.length>cutoff)this.raw=this.raw.slice(0,Math.max(cutoff,this.raw.slice(0,cutoff).replace(/\s+$/,"").length));}
+      if(this.backspaceWindow===2){var lastStart=this.raw.search(/\S+\s*$/);if(lastStart>=0&&this.raw.length>cutoff)this.raw=this.raw.slice(0,Math.max(cutoff,lastStart));}
       else this.raw=this.raw.replace(/\S+\s*$/,"");
     } else {
       var a=Array.from(this.raw);if(a.length>cutoff){a.splice(-1,1);this.raw=a.join("");}

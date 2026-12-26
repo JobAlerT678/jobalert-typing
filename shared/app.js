@@ -891,9 +891,17 @@
     html(head("संपर्क करें", "सवाल, सुझाव या कोई समस्या हो तो लिखें।", '<a href="#/">होम</a> / संपर्क') + '<div class="grid g2"><div class="card pad"><form id="f" class="form"><label class="field"><span>नाम</span><input name="name" required></label><label class="field"><span>मोबाइल या ईमेल</span><input name="from" required></label><label class="field"><span>संदेश</span><textarea name="msg" rows="5" required></textarea></label><button class="btn btn-p">' + ic("send") + ' भेजें</button><p class="ok" id="ok"></p></form></div>' +
       '<div class="card pad ct-links"><h2>' + ic("send") + " Job Alert से जुड़ें</h2><p>नई भर्तियों, एडमिट कार्ड, रिज़ल्ट और नोट्स की सूचना इन चैनलों पर मिलती है।</p><div class=\"jl-list\">" + JA_LINKS.map(jaLink).join("") + "</div></div></div>" + "");
     $("f").onsubmit = function (ev) {
-      ev.preventDefault(); var fd = new FormData(this), m = get("messages", []);
-      m.unshift({ name: fd.get("name"), from: fd.get("from"), msg: fd.get("msg"), at: new Date().toISOString() }); put("messages", m.slice(0, 50));
-      this.reset(); $("ok").textContent = "धन्यवाद, आपका संदेश मिल गया।"; toast("संदेश भेजा गया");
+      ev.preventDefault();
+      var form=this, btn=form.querySelector('button[type="submit"],button'), fd=new FormData(form), db=liveDb();
+      var payload={name:String(fd.get("name")||"").trim().slice(0,80),from:String(fd.get("from")||"").trim().slice(0,120),msg:String(fd.get("msg")||"").trim().slice(0,4000),at:new Date().toISOString(),status:"new"};
+      if(!payload.name||!payload.from||!payload.msg){$("ok").textContent="कृपया सभी विवरण भरें।";return;}
+      if(!db){$("ok").textContent="अभी संदेश सेव नहीं हो पाया। कृपया कुछ देर बाद पुनः प्रयास करें।";return;}
+      if(btn){btn.disabled=true;btn.textContent="भेजा जा रहा है…";}
+      db.collection("typing_site_messages").add(payload).then(function(){
+        form.reset();$("ok").textContent="धन्यवाद! आपका संदेश सुरक्षित रूप से भेज दिया गया है।";toast("संदेश Firebase में सेव हो गया।");
+      }).catch(function(err){
+        console.error("Contact message save failed",err);$("ok").textContent="संदेश सेव नहीं हुआ। कृपया पुनः प्रयास करें।";toast("Firebase में सेव नहीं हुआ: "+(err.code||"permission-denied"));
+      }).then(function(){if(btn){btn.disabled=false;btn.innerHTML=ic("send")+" भेजें";}});
     };
   };
   VIEWS.plans = function () { go("#/courses"); };
@@ -921,7 +929,17 @@
     if (tab === "mocksite") body = '<div class="grid g2"><div class="card pad"><h2>Mock Website में Section / Test जोड़ें</h2><p class="muted small">यह कंटेंट Typing site के mock tests से अलग रहेगा और Mock Website पर प्रकाशित होगा। Category और Test title भरें। सवाल जोड़ना चाहें तो नीचे question/options भरें।</p><form id="mockSiteForm" class="form"><label class="field"><span>Section / Category का नाम</span><input name="category" required maxlength="80" placeholder="जैसे UPSSSC, SSC, Railway"></label><label class="field"><span>Mock Test का नाम</span><input name="title" required maxlength="100" placeholder="जैसे UP Special Mock 01"></label><label class="field"><span>समय (मिनट)</span><input name="minutes" type="number" min="1" max="300" value="60" required></label><label class="field"><span>प्रश्न (वैकल्पिक — खाली छोड़कर केवल Section/Test बना सकते हैं)</span><textarea name="question" rows="3" placeholder="पूरा प्रश्न लिखें"></textarea></label><div class="row2"><label class="field"><span>विकल्प A</span><input name="o0"></label><label class="field"><span>विकल्प B</span><input name="o1"></label><label class="field"><span>विकल्प C</span><input name="o2"></label><label class="field"><span>विकल्प D</span><input name="o3"></label></div><label class="field"><span>सही उत्तर</span><select name="answer"><option value="0">A</option><option value="1">B</option><option value="2">C</option><option value="3">D</option></select></label><button class="btn btn-p">Mock Website पर Publish / सवाल जोड़ें</button></form><p class="muted small">एक ही Section और Test title दोबारा चुनकर नए सवाल जोड़ते जाएँ।</p></div><div class="card pad"><h2>Mock Website Content</h2><div id="mockSiteContentStatus">Firebase से डेटा लोड हो रहा है…</div><div id="mockSiteContentList"></div></div></div>';
     if (tab === "users") body = '<div class="card pad"><p class="muted small" id="adminStudentStatus">Firestore से छात्रों का डेटा लोड हो रहा है…</p><div class="table-wrap" id="adminStudentsTable"></div></div>';
     if (tab === "results") body = '<p class="muted small" id="adminResultsStatus">Firestore से परिणाम लोड हो रहे हैं…</p><div id="adminResultsTyping"></div><h2 class="mt">मॉक</h2><div id="adminResultsMock"></div>';
-    if (tab === "messages") body = '<div class="card pad"><ul class="notice-list full">' + (get("messages", []).map(function (m) { return "<li><span class=\"badge\">" + esc(m.name) + "</span><p>" + esc(m.msg) + " <span class=\"muted small\">(" + esc(m.from) + ")</span></p><time>" + fmtDate(m.at) + "</time></li>"; }).join("") || "<li><p>कोई संदेश नहीं।</p></li>") + "</ul></div>";
+    if (tab === "messages") body = '<div class="card pad"><p class="muted small" id="adminMessagesStatus">Firebase से संदेश लोड हो रहे हैं…</p><ul class="notice-list full" id="adminMessagesList"><li><p>लोड हो रहा है…</p></li></ul></div>';
+    if(tab==="messages"){
+      var msgDb=liveDb(),msgList=$("adminMessagesList"),msgStatus=$("adminMessagesStatus");
+      if(msgDb&&msgList){
+        msgDb.collection("typing_site_messages").orderBy("at","desc").limit(100).onSnapshot(function(snap){
+          var rows=[];snap.forEach(function(doc){var m=doc.data()||{};rows.push('<li><span class="badge">'+esc(m.name||"नाम नहीं दिया")+'</span><p>'+esc(m.msg||"")+' <span class="muted small">('+esc(m.from||"") +')</span></p><time>'+fmtDate(m.at)+'</time></li>');});
+          msgList.innerHTML=rows.join("")||"<li><p>अभी कोई संदेश नहीं आया।</p></li>";
+          if(msgStatus)msgStatus.textContent="Firebase में सुरक्षित संदेश: "+rows.length+" (अधिकतम 100 नवीनतम)";
+        },function(err){console.error("Admin messages read failed",err);if(msgStatus)msgStatus.textContent="संदेश लोड नहीं हुए: "+(err.code||"Firestore Rules जाँचें");});
+      }else if(msgStatus)msgStatus.textContent="Firebase कनेक्शन उपलब्ध नहीं है।";
+    }
     var adminLiveRows={typing:[],mocks:[],users:[]}, adminLiveErrors=[];
     function toTypingRows(rows){return rows.map(function(a){return {id:a.id,user:a.userId,userId:a.userId,name:a.name||"Student",exam:a.exam||"practice",layout:a.layout||"en",title:a.title||"Typing Test",net:+a.net||0,gross:+a.gross||0,acc:+a.accuracy||0,at:a.at||new Date(a.atMs||Date.now()).toISOString(),atMs:+a.atMs||0};});}
     function toMockRows(rows){return rows.map(function(a){return {id:a.id,user:a.userId,userId:a.userId,name:a.name||"Student",mock:a.mock,title:a.title||"Mock Test",score:+a.score||0,max:+a.max||0,right:+a.right||0,wrong:+a.wrong||0,at:a.at||new Date(a.atMs||Date.now()).toISOString(),atMs:+a.atMs||0};});}

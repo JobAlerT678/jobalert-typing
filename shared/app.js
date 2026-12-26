@@ -84,7 +84,6 @@
     { d: "2026-12-20", t: "कृतिदेव, मंगल और English के लिए कीबोर्ड पाठ (टाइपिंग सीखें)।", tag: "सीखें" },
     { d: "2026-12-19", t: "Daily Live Typing: हर दिन एक नया पैसेज, सबके लिए एक ही टेस्ट।", tag: "Live" }
   ];
-  var SAMPLE_NAMES = ["अंकित", "पूजा", "राहुल", "सना", "विकास", "नेहा", "आकाश", "प्रिया", "रोहित", "काजल"];
   var JOBS = [
     { id: "j1", t: "कनिष्ठ सहायक (टाइपिंग वाली भर्ती)", org: "राज्य अधीनस्थ सेवा चयन आयोग", cat: "राज्य", q: "12वीं + हिंदी टाइपिंग", st: "आवेदन जारी", exam: "upsssc" },
     { id: "j2", t: "कोर्ट क्लर्क / कनिष्ठ लिपिक", org: "ज़िला न्यायालय", cat: "कोर्ट", q: "स्नातक + टाइपिंग टेस्ट", st: "जल्द आएगी", exam: "highcourt" },
@@ -451,13 +450,20 @@
     return ts.length ? ts[dayIndex() % ts.length] : null;
   }
   VIEWS.daily = function () {
-    var t = dailyTest(); if (!t) return VIEWS.notfound();
-    var p = passage(t.pid), at = attempts().filter(function (a) { return a.daily === new Date().toDateString(); });
-    var board = at.map(function (a) { return [a.name, a.net, a.acc, false]; }).concat(SAMPLE_NAMES.slice(0, 6).map(function (n, i) { return ["नमूना: " + n, 39 - i * 2.3, 97 - i * 0.6, true]; })).sort(function (a, b) { return b[1] - a[1]; });
-    html(head("Daily Live Typing", "आज का पैसेज सबके लिए एक जैसा है। टेस्ट दें और आज की रैंक देखें।", '<a href="#/">होम</a> / <a href="#/typing">टाइपिंग</a> / Daily Live') +
-      '<div class="grid g2-1"><div class="card pad daily"><span class="live-tag"><i class="dot"></i> LIVE · ' + new Date().toLocaleDateString("hi-IN", { day: "numeric", month: "long" }) + "</span><h2>" + esc(p.title) + '</h2><div class="chips"><span>' + LAYOUT_FULL[t.layout] + "</span><span>" + t.min + " मिनट</span><span>" + t.words + ' शब्द</span></div><p class="preview lang-' + langOf(t.layout) + '">' + esc(p.text.slice(0, 300)) + '…</p><a class="btn btn-p lg" href="#/test/' + encodeURIComponent(t.id) + '/daily">' + ic("play") + " आज का टेस्ट शुरू करें</a></div>" +
-      '<div class="card pad"><h2>' + ic("trophy") + ' आज की रैंक</h2><ol class="mini-board">' + board.slice(0, 8).map(function (r, i) { return '<li class="' + (r[3] ? "sample" : "me") + '"><span class="rank r' + (i + 1) + '">' + (i + 1) + "</span><b>" + esc(r[0]) + "</b><em>" + n2(r[1]) + " WPM</em></li>"; }).join("") + "</ol>" + demoNote('"नमूना" वाली पंक्तियाँ सिर्फ़ दिखाने के लिए हैं।') + "</div></div>" +
-      (at.length ? '<div class="sec"><h2>आज के आपके प्रयास</h2>' + historyTable(at) + "</div>" : ""));
+    var t=dailyTest();if(!t)return VIEWS.notfound();
+    var p=passage(t.pid),at=attempts().filter(function(a){return a.daily===new Date().toDateString();});
+    var dailyKey=new Date().toLocaleDateString("en-CA");
+    html(head("Daily Live Typing","आज का पैसेज सबके लिए एक जैसा है। टेस्ट दें और आज की रैंक देखें.",'<a href="#/">होम</a> / <a href="#/typing">टाइपिंग</a> / Daily Live')+
+      '<div class="grid g2-1"><div class="card pad daily"><span class="live-tag"><i class="dot"></i> LIVE · '+new Date().toLocaleDateString("hi-IN",{day:"numeric",month:"long"})+"</span><h2>"+esc(p.title)+'</h2><div class="chips"><span>'+LAYOUT_FULL[t.layout]+"</span><span>"+t.min+" मिनट</span><span>"+t.words+' शब्द</span></div><p class="preview lang-'+langOf(t.layout)+'">'+esc(p.text.slice(0,300))+'…</p><a class="btn btn-p lg" href="#/test/'+encodeURIComponent(t.id)+'/daily">'+ic("play")+" आज का टेस्ट शुरू करें</a></div>"+
+      '<div class="card pad"><h2>'+ic("trophy")+' आज की Live रैंक</h2><ol class="mini-board" id="dailyBoard"><li class="empty">Live results लोड हो रहे हैं…</li></ol></div></div>'+
+      (at.length?'<div class="sec"><h2>आज के आपके प्रयास</h2>'+historyTable(at)+"</div>":""));
+    var stopDaily=watchLiveCollection("typing_site_attempts",function(rows,err){
+      var el=$("dailyBoard");if(!el)return;if(err){el.innerHTML='<li class="empty">Live leaderboard उपलब्ध नहीं है।</li>';return;}
+      var best={};rows.filter(function(a){return a.dailyKey===dailyKey&&a.layout===t.layout;}).forEach(function(a){if(!best[a.userId]||best[a.userId].net<a.net)best[a.userId]=a;});
+      var list=Object.keys(best).map(function(k){return best[k];}).sort(function(a,b){return b.net-a.net;}).slice(0,8);
+      el.innerHTML=list.length?list.map(function(a,i){return '<li class="me"><span class="rank r'+(i+1)+'">'+(i+1)+'</span><b>'+esc(a.name)+'</b><em>'+n2(a.net)+' WPM</em></li>';}).join(""):'<li class="empty">आज अभी कोई वास्तविक result नहीं। पहला टेस्ट देकर शुरुआत करें।</li>';
+    });
+    return {destroy:stopDaily};
   };
 
   VIEWS.custom = function () {

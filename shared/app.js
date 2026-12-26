@@ -128,7 +128,9 @@
   /* ================= storage ================= */
   function get(k, d) { try { var v = localStorage.getItem(NS + "_" + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
   function put(k, v) { try { localStorage.setItem(NS + "_" + k, JSON.stringify(v)); } catch (e) {} }
-  function user() { var fb = window.JA_AUTH && window.JA_AUTH.currentUser, ss = get("session", null); return fb ? { id: fb.uid, name: fb.displayName || (ss && ss.id === fb.uid && ss.name) || "Student", login: fb.email || "", admin: false, email: fb.email || "" } : ss; }
+  var ADMIN_ROLE = null, ADMIN_CHECK_UID = "";
+  function user() { var fb = window.JA_AUTH && window.JA_AUTH.currentUser, ss = get("session", null); return fb ? { id: fb.uid, name: fb.displayName || (ss && ss.id === fb.uid && ss.name) || "Student", login: fb.email || "", admin: !!(ADMIN_ROLE && ADMIN_ROLE.role), role: ADMIN_ROLE && ADMIN_ROLE.role || "", email: fb.email || "" } : ss; }
+  function checkAdminRole(fb) { var db=liveDb(); if(!fb||!db){ADMIN_ROLE=null;return Promise.resolve(null);} ADMIN_CHECK_UID=fb.uid; ADMIN_ROLE=null; var ref=db.collection("typing_site_admins").doc(fb.uid); return ref.get().then(function(doc){if(doc.exists){ADMIN_ROLE=doc.data()||{};return ADMIN_ROLE;}if(String(fb.email||"").toLowerCase()==="tripathilalla24@gmail.com"){var owner={role:"owner",email:fb.email||"",name:fb.displayName||"Owner",createdAt:new Date().toISOString(),createdBy:"bootstrap"};return ref.set(owner).then(function(){ADMIN_ROLE=owner;return owner;});}return null;}).catch(function(err){console.error("Admin role check:",err);ADMIN_ROLE=null;return null;});}
   function uid() { return Math.random().toString(36).slice(2, 9); }
   async function sha(s) {
     if (window.crypto && crypto.subtle) {
@@ -881,12 +883,9 @@
   /* ---------- admin ---------- */
   VIEWS.admin = function (tab) {
     var u = user();
-    if (!u || !u.admin) {
-      html(head("Admin Panel", "पैसेज, मॉक, जॉब अलर्ट, notices और students यहीं से संभालें।") + '<div class="card pad lock-box">' + ic("lock") + '<h2>सिर्फ़ Admin के लिए</h2><p>इस सेक्शन को खोलने के लिए अधिकृत Admin खाते से Login करें।</p><a class="btn btn-p lg" href="#/login">' + ic("lock") + " Admin Login</a></div>");
-       return;
-    }
+    if (!u || !u.admin) { html(head("Admin Panel", "सिर्फ़ अधिकृत Admin खाते के लिए।") + '<div class="card pad lock-box"><h2>Admin access आवश्यक है</h2><p>' + (u ? "आपका खाता Admin सूची में नहीं है या role verify नहीं हुआ।" : "पहले अपने registered Firebase खाते से Login करें।") + '</p><a class="btn btn-p lg" href="#/login">Login</a><p class="muted small">Owner Email: tripathilalla24@gmail.com</p></div>'); return; }
     tab = tab || "dash";
-    var tabs = [["dash", "grid", "Dashboard"], ["passages", "file", "पैसेज / टेस्ट"], ["mocks", "clip", "मॉक टेस्ट"], ["jobs", "brief", "जॉब अलर्ट"], ["notices", "bell", "Notices"], ["users", "users", "Students"], ["results", "chart", "Results"], ["messages", "mail", "संदेश"]];
+    var tabs = [["dash", "grid", "Dashboard"], ["passages", "file", "पैसेज / टेस्ट"], ["mocks", "clip", "मॉक टेस्ट"], ["jobs", "brief", "जॉब अलर्ट"], ["notices", "bell", "Notices"], ["users", "users", "Students"], ["results", "chart", "Results"], ["messages", "mail", "संदेश"]].concat(u.role === "owner" ? [["admins", "shield", "Admin Management"]] : []);
     var body = "", at = attempts(), mat = mockAttempts(), us = get("users", []);
     if (tab === "dash") {
       var days = []; for (var i = 6; i >= 0; i--) { var dd = new Date(); dd.setDate(dd.getDate() - i); var ds = dd.toDateString(); days.push([dd.toLocaleDateString("hi-IN", { weekday: "short" }), at.filter(function (a) { return new Date(a.at).toDateString() === ds; }).length + mat.filter(function (a) { return new Date(a.at).toDateString() === ds; }).length]); }
@@ -904,7 +903,25 @@
     if (tab === "users") body = '<div class="card table-wrap"><table class="table"><thead><tr><th>नाम</th><th>Login</th><th>परीक्षा</th><th>टाइपिंग</th><th>मॉक</th><th>Best</th><th>जुड़े</th></tr></thead><tbody>' + (us.length ? us.map(function (x) { var l = at.filter(function (a) { return a.user === x.id; }); var b = l.slice().sort(function (a, c) { return c.net - a.net; })[0]; return "<tr><td>" + esc(x.name) + (x.admin ? ' <span class="badge">Admin</span>' : "") + "</td><td>" + esc(x.login) + "</td><td>" + esc((exam(x.exam) || {}).name || "") + "</td><td>" + l.length + "</td><td>" + mat.filter(function (a) { return a.user === x.id; }).length + "</td><td>" + (b ? n2(b.net) : "—") + "</td><td>" + fmtDate(x.at) + "</td></tr>"; }).join("") : '<tr><td colspan="7">कोई student नहीं।</td></tr>') + "</tbody></table></div>";
     if (tab === "results") body = '<h2>टाइपिंग</h2>' + historyTable(at) + '<h2 class="mt">मॉक</h2>' + mockTable(mat);
     if (tab === "messages") body = '<div class="card pad"><ul class="notice-list full">' + (get("messages", []).map(function (m) { return "<li><span class=\"badge\">" + esc(m.name) + "</span><p>" + esc(m.msg) + " <span class=\"muted small\">(" + esc(m.from) + ")</span></p><time>" + fmtDate(m.at) + "</time></li>"; }).join("") || "<li><p>कोई संदेश नहीं।</p></li>") + "</ul></div>";
+    if (tab === "admins" && u.role === "owner") {
+      body = '<div class="grid g2"><div class="card pad"><h2>नया Admin जोड़ें</h2><p class="muted small">पहले से registered Firebase account का UID डालें।</p><form id="adminAdd" class="form"><label class="field"><span>Firebase UID</span><input name="uid" required minlength="8" placeholder="Firebase Authentication UID"></label><label class="field"><span>Email</span><input name="email" type="email" required placeholder="admin@example.com"></label><label class="field"><span>नाम</span><input name="name" maxlength="60" placeholder="Admin का नाम"></label><button class="btn btn-p" type="submit">Admin जोड़ें</button></form><p class="muted small">UID Firebase Console → Authentication → Users में मिलेगा।</p></div><div class="card pad"><h2>Admin सूची</h2><div id="adminList">सूची लोड हो रही है…</div></div></div>';
+    }
     html('<div class="admin"><aside class="ad-side card"><div class="ad-u"><span class="av">' + esc(u.name.charAt(0)) + "</span><div><b>" + esc(u.name) + "</b><small>Admin</small></div></div>" + tabs.map(function (x) { return '<a href="#/admin/' + x[0] + '" class="' + (x[0] === tab ? "on" : "") + '">' + ic(x[1]) + "<span>" + x[2] + "</span></a>"; }).join("") + '</aside><div class="ad-main">' + head("Admin Panel", (tabs.filter(function (x) { return x[0] === tab; })[0] || [])[2]) + body + "</div></div>");
+    if (tab === "admins" && u.role === "owner") {
+      var adb=liveDb(), listEl=$("adminList");
+      function drawAdmins() {
+        if (!adb || !listEl) return;
+        adb.collection("typing_site_admins").get().then(function(snap) {
+          if (!listEl.isConnected) return;
+          var docs=snap.docs.map(function(d){return {id:d.id,data:d.data()||{}};});
+          listEl.innerHTML = docs.length ? '<div class="table-wrap"><table class="table"><thead><tr><th>Email</th><th>Role</th><th></th></tr></thead><tbody>' + docs.map(function(x){return '<tr><td>'+esc(x.data.email||x.id)+'</td><td>'+esc(x.data.role||"admin")+'</td><td>'+(x.data.role==="admin" ? '<button class="btn btn-g sm" data-remove-admin="'+esc(x.id)+'">हटाएँ</button>' : "—")+'</td></tr>';}).join("") + '</tbody></table></div>' : '<p class="muted">अभी कोई Admin नहीं जोड़ा गया।</p>';
+          [].forEach.call(listEl.querySelectorAll("[data-remove-admin]"),function(btn){btn.onclick=function(){var id=btn.getAttribute("data-remove-admin");if(!confirm("इस Admin का access हटाएँ?"))return;adb.collection("typing_site_admins").doc(id).delete().then(function(){toast("Admin access हटा दिया गया");drawAdmins();}).catch(function(){toast("Firestore Rules जाँचें।");});};});
+        }).catch(function(){if(listEl.isConnected)listEl.textContent="Admin सूची नहीं खुली। Firestore Rules publish करें।";});
+      }
+      drawAdmins();
+      var adminForm=$("adminAdd");
+      if(adminForm)adminForm.onsubmit=function(ev){ev.preventDefault();var fd=new FormData(adminForm),id=String(fd.get("uid")).trim(),email=String(fd.get("email")).trim(),name=String(fd.get("name")||"").trim();if(id===u.id){toast("आप पहले से Owner हैं");return;}adb.collection("typing_site_admins").doc(id).set({role:"admin",email:email,name:name,createdAt:new Date().toISOString(),createdBy:u.id}).then(function(){toast("Admin जोड़ दिया गया");adminForm.reset();drawAdmins();}).catch(function(){toast("Admin नहीं जुड़ा। UID और Firestore Rules जाँचें।");});};
+    }
     var pf = $("pf");
     if (pf) {
       pf.text.addEventListener("input", function () { $("wc").textContent = this.value.trim().split(/\s+/).filter(Boolean).length + " शब्द"; });
@@ -1172,7 +1189,9 @@
     init: function (opts) {
       C = opts || {}; NS = "ja_" + (C.ns || "site");
       if (C.simple) sShell(); else shell();
-      window.addEventListener("hashchange", route); route();
+      window.addEventListener("hashchange", route);
+      if(window.JA_AUTH&&window.JA_AUTH.onAuthStateChanged){window.JA_AUTH.onAuthStateChanged(function(fb){ADMIN_CHECK_UID=fb?fb.uid:"";ADMIN_ROLE=null;if(fb)checkAdminRole(fb).then(function(){if(document.body.getAttribute("data-page")==="admin")route();updateUserBox();});else{if(document.body.getAttribute("data-page")==="admin")route();updateUserBox();}});}
+      route();
     }
   };
 })();

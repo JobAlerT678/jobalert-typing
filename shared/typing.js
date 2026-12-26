@@ -142,6 +142,7 @@
     this.raw = ""; this.text = "";
     this.started = false; this.finished = false;
     this.total = (opt.minutes || 10) * 60;
+    this.maxWords = +opt.maxWords || 0; this.backspaceWindow = +opt.backspaceWindow || 0; this.upssscRule = !!opt.upssscRule;
     this.elapsed = 0; this.t0 = 0;
     this.keystrokes = 0; this.backspaces = 0;
   }
@@ -194,18 +195,18 @@
     this.start();
     for (var i = 0; i < s.length; i++) {
       var ch = s[i] === "\n" || s[i] === "\t" ? " " : s[i];
+      if(this.maxWords){var visible=this.mode==="kruti"?krutiToUnicode(this.raw):this.raw;var count=words(visible).length;if(count>=this.maxWords&&/\s/.test(ch))continue;if(count>=this.maxWords&&/\s$/.test(visible))continue;}
       this.raw += this.mode === "kruti" ? ch : this.mapChar(ch);
       this.keystrokes++;
     }
     this.render();
   };
   Engine.prototype.backspace = function (n) {
-    if (this.finished) return;
-    if (this.opt.backspace === false) { this.render(); return; }
-    if (n === "word") { this.raw = this.raw.replace(/\S+\s*$/, ""); }
-    else { var a = Array.from(this.raw); a.splice(-1, 1); this.raw = a.join(""); }
-    this.backspaces++;
-    this.render();
+    if(this.finished)return;if(this.opt.backspace===false){this.render();return;}
+    var cutoff=0;if(this.backspaceWindow===2){var re=/\S+/g,m,starts=[];while((m=re.exec(this.raw)))starts.push(m.index);if(starts.length>2)cutoff=starts[starts.length-2];if(this.raw.length<=cutoff){this.render();return;}}
+    if(n==="word"){this.raw=this.backspaceWindow===2?this.raw.slice(0,cutoff):this.raw.replace(/\S+\s*$/,"");}
+    else{var a=Array.from(this.raw);if(a.length>cutoff){a.splice(-1,1);this.raw=a.join("");}}
+    this.backspaces++;this.render();
   };
   Engine.prototype.resync = function () {
     var val = this.ta.value;
@@ -215,6 +216,7 @@
     while (p < cur.length && p < val.length && cur[p] === val[p]) p++;
     if (val.length < cur.length && p === val.length) {
       if (this.opt.backspace === false) { this.render(); return; }
+      if(this.backspaceWindow===2){var re=/\S+/g,m,starts=[];while((m=re.exec(this.raw)))starts.push(m.index);var cutoff=starts.length>2?starts[starts.length-2]:0;if(val.length<cutoff){this.render();return;}}
       if (this.mode === "kruti") { while (this.raw && krutiToUnicode(this.raw).length > val.length) this.raw = this.raw.slice(0, -1); }
       else this.raw = val;
       this.backspaces++; this.render(); return;
@@ -266,12 +268,14 @@
     var ks = this.typedKeystrokes();
     var gross = this.started ? (ks / 5) / mins : 0;
     var errors = c.full + c.half / 2;
+    var upPenalty = Math.max(0, errors - 5) * 6;
+    var net = this.upssscRule ? Math.max(0, ((ks / 5) - upPenalty) / (this.total / 60)) : Math.max(0, gross - errors / mins);
     var res = {
       reason: why || "submit", minutes: mins, elapsed: this.elapsed, totalTime: this.total,
       keystrokes: ks, backspaces: this.backspaces, passageWords: this.pWords.length,
       typedWords: c.typedWords, correct: c.correct, full: c.full, half: c.half,
       wrong: c.wrong, omitted: c.omitted, extra: c.extra, errors: errors,
-      gross: gross, net: Math.max(0, gross - errors / mins),
+      gross: gross, net: net, penaltyWords: upPenalty,
       wordSpeed: c.typedWords / mins,
       accuracy: c.typedWords ? Math.max(0, 100 * c.correct / Math.max(1, c.correct + c.full + c.half)) : 0,
       errorPct: c.typedWords ? 100 * errors / c.typedWords : 0,

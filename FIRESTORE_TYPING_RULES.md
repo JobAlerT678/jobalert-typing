@@ -96,6 +96,13 @@ match /typing_site_users/{studentUid} {
     && request.resource.data.atMs is number;
   allow delete: if isTypingAdmin();
 }
+
+match /typing_site_content/{contentId} {
+  allow read: if true;
+  allow create, update, delete: if request.auth != null
+    && exists(/databases/$(database)/documents/typing_site_admins/$(request.auth.uid))
+    && get(/databases/$(database)/documents/typing_site_admins/$(request.auth.uid)).data.role in ["owner", "admin"];
+}
 ```
 
-These rules let any visitor read public leaderboard rows, but only an authenticated student can create a row under their own Firebase UID. Students cannot edit or delete submitted leaderboard entries. The `typing_site_admins` block adds the Owner bootstrap for `tripathilalla24@gmail.com` and lets that Owner manage Admin role documents. The `typing_site_users` block lets students sync their own basic profile and lets Admins read the student directory.
+These rules let any visitor read public leaderboard rows, but only an authenticated student can create a row under their own Firebase UID. Students cannot edit or delete submitted leaderboard entries. The `typing_site_admins` block adds the Owner bootstrap for `tripathilalla24@gmail.com` and lets that Owner manage Admin role documents. The `typing_site_users` block lets students sync their own basic profile and lets Admins read the student directory. The `typing_site_content` block lets the website read published passages, mocks, jobs and notices, while only verified Admins can write them.

@@ -9,7 +9,7 @@
 <link rel="icon" type="image/png" href="../assets/favicon.png?v=3">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/ui.css?v=30">
+<link rel="stylesheet" href="../shared/ui.css?v=31">
 <style>
 :root{
   --font:Nunito,"Noto Sans Devanagari",system-ui,sans-serif;--font-head:"Baloo 2","Noto Sans Devanagari",sans-serif;--font-hi:"Noto Sans Devanagari",sans-serif;--mono:ui-monospace,Menlo,Consolas,monospace;
@@ -258,6 +258,7 @@ body.testing .side-res,body[data-page="result"] .side-res,body[data-page="mockre
 <body>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script>
   (function () {
     var firebaseConfig = {
@@ -273,12 +274,13 @@ body.testing .side-res,body[data-page="result"] .side-res,body[data-page="mockre
     // Shared Firebase Authentication only. Student dashboard/session data
     // stays namespaced inside this website (JASite ns:"s1").
     window.JA_AUTH = firebase.auth();
+    window.JA_DB = firebase.firestore();
   })();
 </script>
-<script src="../shared/passages.js?v=30"></script>
-<script src="../shared/typing.js?v=30"></script>
-<script src="../shared/mocks.js?v=30"></script>
-<script src="../shared/app.js?v=30"></script>
+<script src="../shared/passages.js?v=31"></script>
+<script src="../shared/typing.js?v=31"></script>
+<script src="../shared/mocks.js?v=31"></script>
+<script src="../shared/app.js?v=31"></script>
 <script>JASite.init({ns:"s1",simple:true,theme:"light",brand:{name:"JobAlertTyping"}});</script>
 </body>
 </html>

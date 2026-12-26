@@ -158,7 +158,9 @@
           if (p.lang !== langOf(lay)) return;
           if (ex.ahc ? (!p.exams || p.exams.indexOf(ex.id) < 0) : (p.exams && p.exams.length && p.exams.indexOf(ex.id) < 0)) return;
           n++;
-          var wordLimit = ex.ahc === "roaro" ? 500 : ex.ahc ? (lay === "en" ? 300 : 250) : 0;\n          var passageWords = p.text.trim().split(/\\s+/);\n          out.push({ id: ex.id + "~" + p.id + "~" + lay, exam: ex.id, pid: p.id, layout: lay, min: (ex.id === "upsssc" || ex.ahc) ? ex.min : (p.min || ex.min), title: "Test " + n + ": " + p.title, words: wordLimit ? Math.min(wordLimit, passageWords.length) : passageWords.length, wordLimit: wordLimit, custom: !!p.custom, hidden: !!ex.hidden });
+          var wordLimit = ex.ahc === "roaro" ? 500 : ex.ahc ? (lay === "en" ? 300 : 250) : 0;
+          var passageWords = p.text.trim().split(/\s+/);
+          out.push({ id: ex.id + "~" + p.id + "~" + lay, exam: ex.id, pid: p.id, layout: lay, min: (ex.id === "upsssc" || ex.ahc) ? ex.min : (p.min || ex.min), title: "Test " + n + ": " + p.title, words: wordLimit ? Math.min(wordLimit, passageWords.length) : passageWords.length, wordLimit: wordLimit, custom: !!p.custom, hidden: !!ex.hidden });
         });
       });
     });
@@ -514,7 +516,8 @@
   VIEWS.test = function (id, flag) {
     var t = test(id); if (!t) return VIEWS.notfound();
     var e = exam(t.exam), p = passage(t.pid), u = user(), prefs = get("prefs", { bs: true, hl: true });
-    var isUpJr = e.id === "upsssc", isAhc = !!(e && e.ahc);\n    if (isAhc && t.wordLimit) p = Object.assign({}, p, { text: p.text.trim().split(/\\s+/).slice(0, t.wordLimit).join(" ") });
+    var isUpJr = e.id === "upsssc", isAhc = !!(e && e.ahc);
+    if (isAhc && t.wordLimit) p = Object.assign({}, p, { text: p.text.trim().split(/\s+/).slice(0, t.wordLimit).join(" ") });
     var preset = (isUpJr || isAhc) ? e.min : (flag && flag.charAt(0) === "m" ? +flag.slice(1) : t.min);
     html(head("टेस्ट निर्देश", "", '<a href="#/">होम</a> / <a href="#/typing">टाइपिंग</a> / ' + (e.hidden ? "फ्री प्रैक्टिस" : '<a href="#/exam/' + e.id + '">' + esc(e.name) + "</a>")) +
       '<div class="grid g2 pre"><div class="card pad"><span class="kicker">' + esc(e.name) + "</span><h2>" + esc(t.title) + '</h2><div class="kv"><span>लेआउट</span><b>' + LAYOUT_FULL[t.layout] + "</b><span>शब्द</span><b>" + t.words + "</b><span>अभ्यर्थी</span><b>" + esc(u ? u.name : "Guest") + "</b></div>" +

@@ -1,0 +1,15 @@
+name: Validate Typing Admin JavaScript
+on:
+  push:
+    branches:
+      - branch
+    paths:
+      - "shared/app.js"
+      - ".github/workflows/validate-typing.yml"
+jobs:
+  syntax-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check shared app JavaScript syntax
+        run: node --check shared/app.js

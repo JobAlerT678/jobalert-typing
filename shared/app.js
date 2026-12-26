@@ -140,7 +140,8 @@
     return s.split("").reverse().join("");
   }
   var CLOUD_ADMIN_CONTENT = {passages:[],mocks:[],mockExtra:{},jobs:[],notices:[]}, CLOUD_ADMIN_READY=false;
-  function adminContentPayload(){return {passages:get("passages",[]),mocks:get("mocks",[]),mockExtra:get("mockExtra",{}),jobs:get("jobs",[]),notices:get("notices",[]),updatedAt:new Date().toISOString()};}
+  function mergeAdminRows(a,b){var out=[],seen={};(a||[]).concat(b||[]).forEach(function(x){if(!x||!x.id||seen[x.id])return;seen[x.id]=1;out.push(x);});return out;}
+  function adminContentPayload(){return {passages:mergeAdminRows(CLOUD_ADMIN_CONTENT.passages,get("passages",[])),mocks:mergeAdminRows(CLOUD_ADMIN_CONTENT.mocks,get("mocks",[])),mockExtra:Object.assign({},CLOUD_ADMIN_CONTENT.mockExtra||{},get("mockExtra",{})),jobs:mergeAdminRows(CLOUD_ADMIN_CONTENT.jobs,get("jobs",[])),notices:(get("notices",[])).concat((CLOUD_ADMIN_CONTENT.notices||[]).filter(function(x){return !(get("notices",[]).some(function(y){return y.id&&x.id===y.id;}));})),updatedAt:new Date().toISOString()};}
   function saveAdminContent(){var db=liveDb(),fb=window.JA_AUTH&&window.JA_AUTH.currentUser;if(!db||!fb||!ADMIN_ROLE||!ADMIN_ROLE.role)return Promise.resolve(false);var data=adminContentPayload();return db.collection("typing_site_content").doc("public").set(data).then(function(){CLOUD_ADMIN_CONTENT=data;CLOUD_ADMIN_READY=true;return true;}).catch(function(err){console.error("Admin content save failed",err);toast("Cloud में सेव नहीं हुआ: Firestore Rules जाँचें");return false;});}
   function watchAdminContent(){var db=liveDb();if(!db)return function(){};return db.collection("typing_site_content").doc("public").onSnapshot(function(doc){if(doc.exists){var d=doc.data()||{};CLOUD_ADMIN_CONTENT={passages:Array.isArray(d.passages)?d.passages:[],mocks:Array.isArray(d.mocks)?d.mocks:[],mockExtra:d.mockExtra||{},jobs:Array.isArray(d.jobs)?d.jobs:[],notices:Array.isArray(d.notices)?d.notices:[]};CLOUD_ADMIN_READY=true;if(document.body.getAttribute("data-page")!=="admin")route();else if(["passages","mocks","jobs","notices"].indexOf((location.hash.split("/")[2]||"dash"))>=0)route();}else{CLOUD_ADMIN_READY=true;}},function(err){console.error("Admin content read failed",err);});}
   function passages() {var all=(window.JA_PASSAGES||[]).concat(get("passages",[]),CLOUD_ADMIN_CONTENT.passages||[]),seen={};return all.filter(function(p){if(seen[p.id])return false;seen[p.id]=1;return true;});}
@@ -965,7 +966,7 @@
         ps.push({ id: "c-" + uid(), custom: true, title: String(fd.get("title")).trim(), lang: fd.get("lang"), text: String(fd.get("text")).replace(/\s+/g, " ").trim(), exams: fd.getAll("exams"), min: fd.get("min") ? +fd.get("min") : null });
         put("passages", ps); saveAdminContent().then(function(ok){toast(ok?"पैसेज सभी छात्रों के लिए प्रकाशित":"पैसेज इस ब्राउज़र में सेव हुआ; Cloud publish जाँचें");route();});
       };
-      on("[data-del]", "click", function () { var id = this.getAttribute("data-del"); put("passages", get("passages", []).filter(function (p) { return p.id !== id; })); saveAdminContent().then(function(){route();}); });
+      on("[data-del]", "click", function () { var id = this.getAttribute("data-del"); put("passages", get("passages", []).filter(function (p) { return p.id !== id; })); CLOUD_ADMIN_CONTENT.passages=(CLOUD_ADMIN_CONTENT.passages||[]).filter(function(p){return p.id!==id;}); saveAdminContent().then(function(){route();}); });
     }
     var qf = $("qf");
     if (qf) {

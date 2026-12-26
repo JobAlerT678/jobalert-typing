@@ -5,7 +5,10 @@ on:
       - branch
     paths:
       - "shared/app.js"
-      - "shared/typing.js"\n      - "shared/passages.js"\n      - "shared/ui.css"
+      - "shared/typing.js"
+      - "shared/passages.js"
+      - "shared/ui.css"
+      - "site/index.html"
       - ".github/workflows/validate-typing.yml"
 jobs:
   syntax-check:
@@ -16,3 +19,5 @@ jobs:
         run: node --check shared/app.js
       - name: Check typing engine JavaScript syntax
         run: node --check shared/typing.js
+      - name: Check passage data JavaScript syntax
+        run: node --check shared/passages.js

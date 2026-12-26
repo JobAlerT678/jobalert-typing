@@ -106,3 +106,17 @@ match /typing_site_content/{contentId} {
 ```
 
 These rules let any visitor read public leaderboard rows, but only an authenticated student can create a row under their own Firebase UID. Students cannot edit or delete submitted leaderboard entries. The `typing_site_admins` block adds the Owner bootstrap for `tripathilalla24@gmail.com` and lets that Owner manage Admin role documents. The `typing_site_users` block lets students sync their own basic profile and lets Admins read the student directory. The `typing_site_content` block lets the website read published passages, mocks, jobs and notices, while only verified Admins can write them.
+
+
+## Separate JobAlerT Mock Website content
+
+Add this match block inside the same `match /databases/{database}/documents` block. It is separate from `typing_site_content`; only verified Typing Owner/Admin accounts can publish Mock Website sections, tests and questions. Public visitors can read published content.
+
+```text
+match /mock_website_content/{contentId} {
+  allow read: if true;
+  allow create, update, delete: if isTypingAdmin();
+}
+```
+
+Publish this additional rule in Firebase Console → Firestore Database → Rules without replacing your existing rules. The Admin Panel writes to `mock_website_content/public`, and the JobAlerT Mock Website reads that document.

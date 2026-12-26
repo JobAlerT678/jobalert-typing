@@ -166,6 +166,11 @@
   function attempts() { return get("attempts", []); }
   function mockAttempts() { return get("mockAttempts", []); }
   function liveDb() { return window.JA_DB || null; }
+  function saveLiveProfile(fb,name,examId) {
+    var db=liveDb(); if(!db||!fb)return Promise.resolve(false);
+    var stamp=Date.now(), data={userId:fb.uid,name:String(name||fb.displayName||"Student").slice(0,60),email:String(fb.email||"").toLowerCase(),exam:String(examId||"").slice(0,60),updatedAt:new Date(stamp).toISOString(),atMs:stamp};
+    return db.collection("typing_site_users").doc(fb.uid).set(data,{merge:true}).then(function(){return true;}).catch(function(err){console.warn("Student profile cloud sync failed",err);return false;});
+  }
   function saveLiveAttempt(a) {
     var db=liveDb(); if(!db||!a||!a.user)return Promise.resolve(false);
     var stamp=Date.parse(a.at||new Date().toISOString())||Date.now();
@@ -836,7 +841,7 @@
     $("f").onsubmit = async function (ev) {
       ev.preventDefault(); var fd = new FormData(this), id = String(fd.get("id")).trim().toLowerCase(), pw = String(fd.get("pw"));
       $("authSubmit").disabled = true; $("err").textContent = "Login हो रहा है…";
-      try { var cred = await window.JA_AUTH.signInWithEmailAndPassword(id, pw); put("session", { id: cred.user.uid, name: cred.user.displayName || cred.user.email, login: cred.user.email, admin: false }); go("#/dashboard"); }
+      try { var cred = await window.JA_AUTH.signInWithEmailAndPassword(id, pw); var saved=get("session",null); await saveLiveProfile(cred.user,cred.user.displayName||cred.user.email,saved&&saved.id===cred.user.uid?saved.exam:""); put("session", { id: cred.user.uid, name: cred.user.displayName || cred.user.email, login: cred.user.email, admin: false }); go("#/dashboard"); }
       catch (e) { $("err").textContent = authError(e); }
       finally { $("authSubmit").disabled = false; }
     };
@@ -852,6 +857,7 @@
       try {
         var cred = await window.JA_AUTH.createUserWithEmailAndPassword(id, pw);
         await cred.user.updateProfile({ displayName: name });
+        await saveLiveProfile(cred.user,name,fd.get("exam"));
         put("session", { id: cred.user.uid, name: name, login: cred.user.email, exam: fd.get("exam"), admin: false });
         go("#/dashboard");
       } catch (e) { $("err").textContent = authError(e); }
@@ -890,9 +896,9 @@
     if (tab === "dash") {
       var days = []; for (var i = 6; i >= 0; i--) { var dd = new Date(); dd.setDate(dd.getDate() - i); var ds = dd.toDateString(); days.push([dd.toLocaleDateString("hi-IN", { weekday: "short" }), at.filter(function (a) { return new Date(a.at).toDateString() === ds; }).length + mat.filter(function (a) { return new Date(a.at).toDateString() === ds; }).length]); }
       var mx = Math.max.apply(null, days.map(function (x) { return x[1]; })) || 1;
-      body = '<div class="grid g4 kpis"><div class="card kpi"><span>Students</span><b>' + us.length + '</b></div><div class="card kpi"><span>टाइपिंग प्रयास</span><b>' + at.length + '</b></div><div class="card kpi"><span>मॉक प्रयास</span><b>' + mat.length + '</b></div><div class="card kpi"><span>कुल टेस्ट</span><b>' + visibleTests().length + "</b></div></div>" +
+      body = '<div class="grid g4 kpis"><div class="card kpi"><span>Students</span><b id="adminKpiStudents">' + us.length + '</b></div><div class="card kpi"><span>टाइपिंग प्रयास</span><b id="adminKpiTyping">' + at.length + '</b></div><div class="card kpi"><span>मॉक प्रयास</span><b id="adminKpiMocks">' + mat.length + '</b></div><div class="card kpi"><span>कुल टेस्ट</span><b>' + visibleTests().length + "</b></div></div>" +
         '<div class="grid g2-1"><div class="card pad"><h2>पिछले 7 दिन की गतिविधि</h2><div class="bars">' + days.map(function (x) { return '<div><i style="height:' + (x[1] / mx * 100) + '%"><em>' + x[1] + "</em></i><span>" + x[0] + "</span></div>"; }).join("") + '</div></div><div class="card pad"><h2>सामग्री</h2><table class="table kvt"><tr><th>पैसेज</th><td>' + passages().length + "</td></tr><tr><th>मॉक / प्रश्न</th><td>" + mocks().length + " / " + mocks().reduce(function (s, m) { return s + m.qs.length; }, 0) + "</td></tr><tr><th>जॉब अलर्ट</th><td>" + jobs().length + "</td></tr><tr><th>Notices</th><td>" + notices().length + "</td></tr><tr><th>संदेश</th><td>" + get("messages", []).length + "</td></tr></table></div></div>" +
-        '<div class="sec"><h2>हाल के टाइपिंग टेस्ट</h2>' + historyTable(at.slice(0, 6)) + "</div>";
+        '<div class="sec"><h2>हाल के टाइपिंग टेस्ट</h2><div id="adminRecentTyping">' + historyTable(at.slice(0, 6)) + '</div></div>';
     }
     if (tab === "passages") body = '<div class="grid g2"><div class="card pad"><h2>नया पैसेज जोड़ें</h2><form id="pf" class="form"><label class="field"><span>शीर्षक</span><input name="title" required></label><label class="field"><span>भाषा</span><select name="lang"><option value="hi">हिंदी (यूनिकोड; कृतिदेव और मंगल दोनों में टेस्ट बनेंगे)</option><option value="en">English</option></select></label><label class="field"><span>परीक्षाएँ</span><select name="exams" multiple size="5">' + shownExams().map(function (e) { return '<option value="' + e.id + '" selected>' + esc(e.name) + "</option>"; }).join("") + '</select></label><label class="field"><span>समय (मिनट)</span><select name="min"><option value="">परीक्षा के अनुसार</option><option>5</option><option>10</option><option>15</option><option>20</option></select></label><label class="field"><span>पैसेज (बड़ा रखें, 20 मिनट के टेस्ट के लिए 1000+ शब्द)</span><textarea name="text" rows="8" required></textarea></label><p class="muted small" id="wc">0 शब्द</p><button class="btn btn-p">' + ic("plus") + ' पैसेज जोड़ें</button></form></div>' +
       '<div class="card table-wrap"><div class="card-h"><h2>सभी पैसेज</h2></div><table class="table"><thead><tr><th>शीर्षक</th><th>भाषा</th><th>शब्द</th><th></th></tr></thead><tbody>' + passages().map(function (p) { return "<tr><td>" + esc(p.title) + "</td><td>" + (p.lang === "hi" ? "हिंदी" : "English") + "</td><td>" + p.text.split(/\s+/).length + "</td><td>" + (p.custom ? '<button class="btn btn-g sm" data-del="' + p.id + '">हटाएँ</button>' : '<span class="muted small">built-in</span>') + "</td></tr>"; }).join("") + "</tbody></table></div></div>";
@@ -900,9 +906,34 @@
       '<div class="card table-wrap"><div class="card-h"><h2>सभी मॉक</h2></div><table class="table"><thead><tr><th>मॉक</th><th>प्रश्न</th><th>समय</th><th>प्रयास</th></tr></thead><tbody>' + mocks().map(function (m) { return "<tr><td>" + esc(m.title) + (m.custom ? ' <span class="badge">नया</span>' : "") + "</td><td>" + m.qs.length + "</td><td>" + m.min + " मि.</td><td>" + mat.filter(function (a) { return a.mock === m.id; }).length + "</td></tr>"; }).join("") + "</tbody></table></div></div>";
     if (tab === "jobs") body = '<div class="grid g2"><div class="card pad"><h2>नई भर्ती / सूचना</h2><form id="jf" class="form"><label class="field"><span>पद का नाम</span><input name="t" required maxlength="80"></label><label class="field"><span>विभाग</span><input name="org" required maxlength="80"></label><div class="row2"><label class="field"><span>श्रेणी</span><select name="cat"><option>राज्य</option><option>केंद्र</option><option>कोर्ट</option><option>पुलिस</option></select></label><label class="field"><span>स्थिति</span><select name="st"><option>आवेदन जारी</option><option>जल्द आएगी</option><option>एडमिट कार्ड</option><option>रिज़ल्ट</option></select></label></div><label class="field"><span>योग्यता</span><input name="q" maxlength="80"></label><label class="field"><span>आवेदन की तारीखें</span><input name="dates" maxlength="80"></label><label class="field"><span>टाइपिंग तैयारी</span><select name="exam">' + shownExams().map(function (e) { return '<option value="' + e.id + '">' + esc(e.name) + "</option>"; }).join("") + '</select></label><button class="btn btn-p">' + ic("plus") + ' जोड़ें</button></form></div><div class="card pad"><h2>सभी सूचनाएँ</h2><div class="job-list">' + jobs().map(jobRow).join("") + "</div></div></div>";
     if (tab === "notices") body = '<div class="grid g2"><div class="card pad"><h2>नया Notice</h2><form id="nf" class="form"><label class="field"><span>टैग</span><input name="tag" value="नया" maxlength="12"></label><label class="field"><span>Notice</span><textarea name="t" rows="3" required></textarea></label><button class="btn btn-p">' + ic("plus") + ' जोड़ें</button></form></div><div class="card pad"><h2>सभी Notices</h2><ul class="notice-list full">' + notices().map(function (n) { return '<li><span class="badge">' + esc(n.tag) + "</span><p>" + esc(n.t) + "</p><time>" + fmtDate(n.d) + "</time></li>"; }).join("") + "</ul></div></div>";
-    if (tab === "users") body = '<div class="card table-wrap"><table class="table"><thead><tr><th>नाम</th><th>Login</th><th>परीक्षा</th><th>टाइपिंग</th><th>मॉक</th><th>Best</th><th>जुड़े</th></tr></thead><tbody>' + (us.length ? us.map(function (x) { var l = at.filter(function (a) { return a.user === x.id; }); var b = l.slice().sort(function (a, c) { return c.net - a.net; })[0]; return "<tr><td>" + esc(x.name) + (x.admin ? ' <span class="badge">Admin</span>' : "") + "</td><td>" + esc(x.login) + "</td><td>" + esc((exam(x.exam) || {}).name || "") + "</td><td>" + l.length + "</td><td>" + mat.filter(function (a) { return a.user === x.id; }).length + "</td><td>" + (b ? n2(b.net) : "—") + "</td><td>" + fmtDate(x.at) + "</td></tr>"; }).join("") : '<tr><td colspan="7">कोई student नहीं।</td></tr>') + "</tbody></table></div>";
-    if (tab === "results") body = '<h2>टाइपिंग</h2>' + historyTable(at) + '<h2 class="mt">मॉक</h2>' + mockTable(mat);
+    if (tab === "users") body = '<div class="card pad"><p class="muted small" id="adminStudentStatus">Firestore से छात्रों का डेटा लोड हो रहा है…</p><div class="table-wrap" id="adminStudentsTable"></div></div>';
+    if (tab === "results") body = '<p class="muted small" id="adminResultsStatus">Firestore से परिणाम लोड हो रहे हैं…</p><div id="adminResultsTyping"></div><h2 class="mt">मॉक</h2><div id="adminResultsMock"></div>';
     if (tab === "messages") body = '<div class="card pad"><ul class="notice-list full">' + (get("messages", []).map(function (m) { return "<li><span class=\"badge\">" + esc(m.name) + "</span><p>" + esc(m.msg) + " <span class=\"muted small\">(" + esc(m.from) + ")</span></p><time>" + fmtDate(m.at) + "</time></li>"; }).join("") || "<li><p>कोई संदेश नहीं।</p></li>") + "</ul></div>";
+    var adminLiveRows={typing:[],mocks:[],users:[]}, adminLiveErrors=[];
+    function toTypingRows(rows){return rows.map(function(a){return {id:a.id,user:a.userId,userId:a.userId,name:a.name||"Student",exam:a.exam||"practice",layout:a.layout||"en",title:a.title||"Typing Test",net:+a.net||0,gross:+a.gross||0,acc:+a.accuracy||0,at:a.at||new Date(a.atMs||Date.now()).toISOString(),atMs:+a.atMs||0};});}
+    function toMockRows(rows){return rows.map(function(a){return {id:a.id,user:a.userId,userId:a.userId,name:a.name||"Student",mock:a.mock,title:a.title||"Mock Test",score:+a.score||0,max:+a.max||0,right:+a.right||0,wrong:+a.wrong||0,at:a.at||new Date(a.atMs||Date.now()).toISOString(),atMs:+a.atMs||0};});}
+    function renderAdminLive(){
+      var allAt=toTypingRows(adminLiveRows.typing),allMat=toMockRows(adminLiveRows.mocks), profiles=adminLiveRows.users.slice(), byId={};
+      profiles.forEach(function(p){byId[p.userId||p.id]=Object.assign({},p,{id:p.userId||p.id,login:p.email||"",at:p.createdAt||p.updatedAt||new Date(p.atMs||Date.now()).toISOString()});});
+      allAt.concat(allMat).forEach(function(a){var id=a.userId;if(!id)return;if(!byId[id])byId[id]={id:id,userId:id,name:a.name||"Student",login:"",exam:a.exam||"",at:a.at};else if(!byId[id].name&&a.name)byId[id].name=a.name;});
+      var students=Object.keys(byId).map(function(id){var x=byId[id],tl=allAt.filter(function(a){return a.userId===id;}),ml=allMat.filter(function(a){return a.userId===id;}),best=tl.slice().sort(function(a,b){return b.net-a.net;})[0];return Object.assign({},x,{typingCount:tl.length,mockCount:ml.length,best:best?best.net:null});}).sort(function(a,b){return (b.atMs||Date.parse(b.at)||0)-(a.atMs||Date.parse(a.at)||0);});
+      var k1=$("adminKpiStudents"),k2=$("adminKpiTyping"),k3=$("adminKpiMocks");
+      if(k1)k1.textContent=students.length;if(k2)k2.textContent=allAt.length;if(k3)k3.textContent=allMat.length;
+      var recent=$("adminRecentTyping");if(recent)recent.innerHTML=historyTable(allAt.slice().sort(function(a,b){return b.atMs-a.atMs;}).slice(0,6));
+      var studentTable=$("adminStudentsTable");
+      if(studentTable){studentTable.innerHTML=students.length?'<table class="table"><thead><tr><th>नाम</th><th>Login</th><th>परीक्षा</th><th>टाइपिंग</th><th>मॉक</th><th>Best Net</th><th>जुड़े</th></tr></thead><tbody>'+students.map(function(x){return '<tr><td>'+esc(x.name||"Student")+'</td><td>'+esc(x.login||"—")+'</td><td>'+esc((exam(x.exam)||{}).name||x.exam||"—")+'</td><td>'+x.typingCount+'</td><td>'+x.mockCount+'</td><td>'+(x.best==null?"—":n2(x.best))+'</td><td>'+fmtDate(x.at)+'</td></tr>';}).join("")+'</tbody></table>':'<div class="empty">अभी कोई छात्र या टेस्ट परिणाम उपलब्ध नहीं है। नए Registration और टेस्ट सबमिट होने पर यहाँ दिखेंगे।</div>';}
+      var status=$("adminStudentStatus");if(status)status.textContent=adminLiveErrors.length?"कुछ डेटा लोड नहीं हुआ: "+adminLiveErrors.join(" · "):"Live Firestore data · "+students.length+" students · "+allAt.length+" typing · "+allMat.length+" mock attempts";
+      var rt=$("adminResultsTyping"),rm=$("adminResultsMock"),rs=$("adminResultsStatus");
+      if(rt)rt.innerHTML="<h2>टाइपिंग</h2>"+historyTable(allAt.slice().sort(function(a,b){return b.atMs-a.atMs;}));
+      if(rm)rm.innerHTML=mockTable(allMat.slice().sort(function(a,b){return b.atMs-a.atMs;}));
+      if(rs)rs.textContent=adminLiveErrors.length?"कुछ परिणाम लोड नहीं हुए: "+adminLiveErrors.join(" · "):"Live Firestore results · "+allAt.length+" typing · "+allMat.length+" mock";
+    }
+    var stopAdminLive=[];
+    if(["dash","users","results"].indexOf(tab)>=0){
+      stopAdminLive.push(watchLiveCollection("typing_site_attempts",function(rows,err){adminLiveRows.typing=err?[]:rows;if(err)adminLiveErrors.push("typing: "+err.code);renderAdminLive();}));
+      stopAdminLive.push(watchLiveCollection("typing_site_mock_attempts",function(rows,err){adminLiveRows.mocks=err?[]:rows;if(err)adminLiveErrors.push("mock: "+err.code);renderAdminLive();}));
+      stopAdminLive.push(watchLiveCollection("typing_site_users",function(rows,err){adminLiveRows.users=err?[]:rows;if(err)adminLiveErrors.push("students: "+err.code);renderAdminLive();}));
+    }
     if (tab === "admins" && u.role === "owner") {
       body = '<div class="grid g2"><div class="card pad"><h2>नया Admin जोड़ें</h2><p class="muted small">पहले से registered Firebase account का UID डालें।</p><form id="adminAdd" class="form"><label class="field"><span>Firebase UID</span><input name="uid" required minlength="8" placeholder="Firebase Authentication UID"></label><label class="field"><span>Email</span><input name="email" type="email" required placeholder="admin@example.com"></label><label class="field"><span>नाम</span><input name="name" maxlength="60" placeholder="Admin का नाम"></label><button class="btn btn-p" type="submit">Admin जोड़ें</button></form><p class="muted small">UID Firebase Console → Authentication → Users में मिलेगा।</p></div><div class="card pad"><h2>Admin सूची</h2><div id="adminList">सूची लोड हो रही है…</div></div></div>';
     }
@@ -947,6 +978,7 @@
     if (jf) jf.onsubmit = function (ev) { ev.preventDefault(); var fd = new FormData(jf), js = get("jobs", []); js.unshift({ id: "u-" + uid(), t: String(fd.get("t")).trim(), org: String(fd.get("org")).trim(), cat: fd.get("cat"), st: fd.get("st"), q: String(fd.get("q")).trim(), dates: String(fd.get("dates")).trim(), exam: fd.get("exam") }); put("jobs", js); toast("सूचना जोड़ी गई"); route(); };
     var nf = $("nf");
     if (nf) nf.onsubmit = function (ev) { ev.preventDefault(); var fd = new FormData(nf), n = get("notices", []); n.unshift({ d: new Date().toISOString().slice(0, 10), t: String(fd.get("t")).trim(), tag: String(fd.get("tag")).trim() || "नया" }); put("notices", n); toast("Notice जोड़ा गया"); route(); };
+    if(stopAdminLive.length)return {destroy:function(){stopAdminLive.forEach(function(stop){if(typeof stop==="function")stop();});}};
   };
 
 

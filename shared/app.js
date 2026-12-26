@@ -58,7 +58,7 @@
   var LAYOUT_FULL = { kruti: "हिंदी कृतिदेव (Remington)", inscript: "हिंदी मंगल (Inscript)", en: "English" };
   var LAYOUT_SUB = { kruti: "Remington Gail · Krutidev 010", inscript: "Unicode · Inscript कीबोर्ड", en: "QWERTY · SSC / DEO पैटर्न" };
   var EXAMS = [
-    { id: "upsssc", name: "UPSSSC कनिष्ठ सहायक", en: "Junior Assistant", icon: "clip", layouts: ["kruti", "inscript", "en"], min: 10, target: { hi: 25, en: 30 }, about: "उत्तर प्रदेश की लिपिकीय भर्तियों जैसा टाइपिंग टेस्ट, हिंदी कृतिदेव, मंगल और English में।" },
+    { id: "upsssc", name: "UPSSSC कनिष्ठ सहायक", en: "Junior Assistant", icon: "clip", layouts: ["kruti", "inscript", "en"], min: 5, target: { hi: 25, en: 30 }, about: "उत्तर प्रदेश की लिपिकीय भर्तियों जैसा टाइपिंग टेस्ट, हिंदी कृतिदेव, मंगल और English में।" },
     { id: "highcourt", name: "High Court / Civil Court", en: "Court Clerk & Assistant", icon: "scale", layouts: ["kruti", "inscript", "en"], min: 10, target: { hi: 25, en: 30 }, about: "कोर्ट क्लर्क, सहायक और कनिष्ठ लिपिक पदों के लिए न्यायालय से जुड़े विषयों पर पैसेज।" },
     { id: "ssc", name: "SSC CHSL / CGL (DEST)", en: "SSC Skill Test", icon: "keyboard", layouts: ["en", "inscript"], min: 15, target: { hi: 30, en: 35 }, about: "SSC स्किल टेस्ट जैसा अभ्यास, English और हिंदी यूनिकोड (मंगल) में।" },
     { id: "cpct", name: "CPCT अभ्यास", en: "CPCT Practice", icon: "grid", layouts: ["en", "inscript"], min: 15, target: { hi: 20, en: 30 }, about: "कंप्यूटर दक्षता प्रमाणन जैसी टाइपिंग का अभ्यास, English और मंगल में।" },
@@ -150,7 +150,7 @@
           if (p.lang !== langOf(lay)) return;
           if (p.exams && p.exams.length && p.exams.indexOf(ex.id) < 0) return;
           n++;
-          out.push({ id: ex.id + "~" + p.id + "~" + lay, exam: ex.id, pid: p.id, layout: lay, min: p.min || ex.min, title: "Test " + n + ": " + p.title, words: p.text.split(/\s+/).length, custom: !!p.custom, hidden: !!ex.hidden });
+          out.push({ id: ex.id + "~" + p.id + "~" + lay, exam: ex.id, pid: p.id, layout: lay, min: ex.id === "upsssc" ? 5 : (p.min || ex.min), title: "Test " + n + ": " + p.title, words: p.text.split(/\s+/).length, custom: !!p.custom, hidden: !!ex.hidden });
         });
       });
     });
@@ -164,6 +164,24 @@
   function jobs() { return get("jobs", []).concat(JOBS.map(function (j) { j.sample = true; return j; })); }
   function attempts() { return get("attempts", []); }
   function mockAttempts() { return get("mockAttempts", []); }
+  function liveDb() { return window.JA_DB || null; }
+  function saveLiveAttempt(a) {
+    var db=liveDb(); if(!db||!a||!a.user)return Promise.resolve(false);
+    var stamp=Date.parse(a.at||new Date().toISOString())||Date.now();
+    var data={userId:a.user,name:String(a.name||"Student").slice(0,60),exam:a.exam||"practice",layout:a.layout||"en",title:String(a.title||"Typing Test").slice(0,120),net:+a.net||0,gross:+a.gross||0,accuracy:+a.acc||0,full:+a.full||0,half:+a.half||0,at:a.at||new Date().toISOString(),atMs:stamp,dailyKey:a.daily?new Date(stamp).toLocaleDateString("en-CA"):""};
+    return db.collection("typing_site_attempts").doc(a.id).set(data).then(function(){return true;});
+  }
+  function saveLiveMockAttempt(a) {
+    var db=liveDb(); if(!db||!a||!a.user)return Promise.resolve(false);
+    var stamp=Date.parse(a.at||new Date().toISOString())||Date.now();
+    var data={userId:a.user,name:String(a.name||"Student").slice(0,60),mock:a.mock,title:String(a.title||"Mock Test").slice(0,120),score:+a.score||0,max:+a.max||0,right:+a.right||0,wrong:+a.wrong||0,at:a.at||new Date().toISOString(),atMs:stamp};
+    return db.collection("typing_site_mock_attempts").doc(a.id).set(data).then(function(){return true;});
+  }
+  function watchLiveCollection(name,callback) {
+    var db=liveDb(); if(!db){callback([],new Error("Firestore SDK unavailable"));return function(){};}
+    try{return db.collection(name).orderBy("atMs","desc").limit(500).onSnapshot(function(snap){callback(snap.docs.map(function(doc){return Object.assign({id:doc.id},doc.data());}),null);},function(err){callback([],err);});}
+    catch(err){callback([],err);return function(){};}
+  }
   function mocks() {
     var extra = get("mockExtra", {});
     return (window.JA_MOCKS || []).map(function (m) {
@@ -466,20 +484,23 @@
   VIEWS.test = function (id, flag) {
     var t = test(id); if (!t) return VIEWS.notfound();
     var e = exam(t.exam), p = passage(t.pid), u = user(), prefs = get("prefs", { bs: true, hl: true });
-    var preset = flag && flag.charAt(0) === "m" ? +flag.slice(1) : t.min;
+    var isUpJr = e.id === "upsssc";
+    var preset = isUpJr ? 5 : (flag && flag.charAt(0) === "m" ? +flag.slice(1) : t.min);
     html(head("टेस्ट निर्देश", "", '<a href="#/">होम</a> / <a href="#/typing">टाइपिंग</a> / ' + (e.hidden ? "फ्री प्रैक्टिस" : '<a href="#/exam/' + e.id + '">' + esc(e.name) + "</a>")) +
       '<div class="grid g2 pre"><div class="card pad"><span class="kicker">' + esc(e.name) + "</span><h2>" + esc(t.title) + '</h2><div class="kv"><span>लेआउट</span><b>' + LAYOUT_FULL[t.layout] + "</b><span>शब्द</span><b>" + t.words + "</b><span>अभ्यर्थी</span><b>" + esc(u ? u.name : "Guest") + "</b></div>" +
-      '<div class="field"><span>समय</span><div class="seg" id="durSeg">' + [2, 5, 10, 15, 20].map(function (m) { return '<button type="button" data-m="' + m + '" class="' + (m === preset ? "on" : "") + '">' + m + " मि.</button>"; }).join("") + "</div></div>" +
-      '<label class="switch"><input type="checkbox" id="bs"' + (prefs.bs ? " checked" : "") + '><i></i><span>Backspace चालू</span></label><label class="switch"><input type="checkbox" id="hl"' + (prefs.hl ? " checked" : "") + "><i></i><span>टाइप करते समय सही/गलत रंग</span></label>" +
+      (isUpJr ? '<div class="field"><span>समय</span><div class="seg"><button type="button" class="on" disabled>5 मिनट · निर्धारित</button></div></div>' : '<div class="field"><span>समय</span><div class="seg" id="durSeg">' + [2, 5, 10, 15, 20].map(function (m) { return '<button type="button" data-m="' + m + '" class="' + (m === preset ? "on" : "") + '">' + m + " मि.</button>"; }).join("") + "</div></div>") +
+      (isUpJr ? "" : '<label class="switch"><input type="checkbox" id="bs"' + (prefs.bs ? " checked" : "") + '><i></i><span>Backspace चालू</span></label>') + '<label class="switch"><input type="checkbox" id="hl"' + (prefs.hl ? " checked" : "") + "><i></i><span>टाइप करते समय सही/गलत रंग</span></label>" +
       (u ? "" : '<p class="muted small">' + ic("lock") + ' Login करेंगे तो नतीजा आपके नाम से सेव होगा और Leaderboard में आएगा। <a href="#/login">Login</a></p>') +
       '<button class="btn btn-p lg block" id="go">' + ic("play") + " टेस्ट शुरू करें</button></div>" +
-      '<div class="card pad"><h2>निर्देश</h2><ol class="ins"><li>पहला अक्षर टाइप करते ही समय शुरू होगा।</li><li>ऊपर का पैसेज नीचे के बॉक्स में हूबहू टाइप करें।</li><li>Copy, paste, arrow keys और mouse से cursor हटाना बंद है।</li>' +
+      '<div class="card pad"><h2>निर्देश</h2>' + (isUpJr ?
+      '<ol class="ins"><li>टेस्ट की अवधि निश्चित <b>5 मिनट</b> है। टाइपिंग स्क्रीन खुलते ही टाइमर शुरू होगा।</li><li>ऊपर दिया गया पैसेज नीचे वाले बॉक्स में टाइप करें।</li><li>Copy, paste, right-click, drag और Ctrl shortcuts बंद हैं।</li><li>5 keystrokes = 1 शब्द।</li><li>पहली 5 गलतियाँ माफ हैं; इसके बाद हर अतिरिक्त पूरी गलती पर 6 शब्द घटेंगे (गलत शब्द + 5)।</li><li>Qualifying speed हिंदी में <b>25 WPM</b> और English में <b>30 WPM</b> है।</li><li>गलत, छूटा, अतिरिक्त, दोहराया या अधूरा शब्द = पूरी गलती।</li><li>Spacing, punctuation, word order और paragraph slip = आधी गलती।</li><li>Backspace केवल वर्तमान और उससे पिछले शब्द तक काम करेगा; पुराने शब्द lock रहेंगे।</li><li>समय पूरा होने पर टेस्ट अपने आप submit होगा।</li><li>Cancel करने पर result save नहीं होगा।</li><li>पैसेज के शब्द पूरे होने के बाद नया शब्द नहीं जोड़ा जा सकेगा।</li><li>Login रहने पर result Typing History और Live Leaderboard में save होगा।</li></ol><div class="rule"><b>Scoring</b>Net words = keystrokes ÷ 5 − (पहली 5 के बाद weighted mistakes × 6); Net WPM = Net words ÷ 5 मिनट।</div>'
+      : '<ol class="ins"><li>पहला अक्षर टाइप करते ही समय शुरू होगा।</li><li>ऊपर का पैसेज नीचे के बॉक्स में हूबहू टाइप करें।</li><li>Copy, paste, arrow keys और mouse से cursor हटाना बंद है।</li>' +
       (t.layout === "kruti" ? "<li>सामान्य English कीबोर्ड पर कृतिदेव (Remington) लेआउट से टाइप करें। स्क्रीन पर यूनिकोड हिंदी बनेगी।</li>" : t.layout === "inscript" ? "<li>Inscript लेआउट साइट में है। कंप्यूटर का हिंदी कीबोर्ड भी चलेगा।</li>" : "<li>English में capital letters और विराम चिह्न भी जाँचे जाते हैं।</li>") +
-      '<li>समय पूरा होते ही टेस्ट अपने आप जमा होगा।</li></ol><div class="rule"><b>Scoring</b>5 keystrokes = 1 शब्द · गलत/छूटा/अतिरिक्त = पूरी गलती · विराम चिह्न/capital = आधी गलती · Net = Gross − (गलतियाँ ÷ मिनट)</div></div></div>');
+      '<li>समय पूरा होते ही टेस्ट अपने आप जमा होगा।</li></ol><div class="rule"><b>Scoring</b>5 keystrokes = 1 शब्द · गलत/छूटा/अतिरिक्त = पूरी गलती · विराम चिह्न/capital = आधी गलती · Net = Gross − (गलतियाँ ÷ मिनट)</div>') + "</div></div>");
     var dur = preset;
-    on("#durSeg button", "click", function () { dur = +this.getAttribute("data-m"); [].forEach.call($app.querySelectorAll("#durSeg button"), function (b) { b.classList.toggle("on", +b.getAttribute("data-m") === dur); }); });
+    if (!isUpJr) on("#durSeg button", "click", function () { dur = +this.getAttribute("data-m"); [].forEach.call($app.querySelectorAll("#durSeg button"), function (b) { b.classList.toggle("on", +b.getAttribute("data-m") === dur); }); });
     $("go").onclick = function () {
-      var cfg = { min: dur, bs: $("bs").checked, hl: $("hl").checked };
+      var cfg = { min: dur, bs: isUpJr ? true : $("bs").checked, backspaceWindow: isUpJr ? 2 : 0, maxWords: isUpJr ? t.words : 0, upssscRule: isUpJr, hl: $("hl").checked };
       put("prefs", { bs: cfg.bs, hl: cfg.hl });
       current = runTest(t, p, cfg, flag === "daily");
     };
@@ -496,9 +517,9 @@
       (C.keyboard ? '<div class="kb" id="kb"></div>' : "") + "</div>");
     var kb = C.keyboard ? keyboard($("kb"), t.layout) : null;
     var upd, eng = new JA.Engine({
-      passage: p.text, mode: t.layout, minutes: cfg.min, backspace: cfg.bs,
+      passage: p.text, mode: t.layout, minutes: cfg.min, backspace: cfg.bs, backspaceWindow: cfg.backspaceWindow || 0, maxWords: cfg.maxWords || 0, upssscRule: !!cfg.upssscRule,
       onKey: kb ? kb.onKey : null,
-      onStart: function () { $("hint").innerHTML = ic("zap") + (cfg.bs ? " टेस्ट चल रहा है।" : " टेस्ट चल रहा है। Backspace बंद है।"); },
+      onStart: function () { $("hint").innerHTML = ic("zap") + (cfg.backspaceWindow ? " टेस्ट चल रहा है। Backspace केवल वर्तमान और पिछले शब्द तक काम करेगा।" : (cfg.bs ? " टेस्ट चल रहा है।" : " टेस्ट चल रहा है। Backspace बंद है।")); },
       onTick: function (left, l) {
         $("timer").textContent = JA.fmtTime(left);
         $("timer").classList.toggle("low", left <= 60);
@@ -514,6 +535,7 @@
           words: r.typedWords, correct: r.correct, ks: r.keystrokes, bsp: r.backspaces, elapsed: Math.round(r.elapsed), errPct: +r.errorPct.toFixed(2), reason: r.reason,
           ops: r.ops.slice(0, 2500), samples: samples, daily: isDaily ? new Date().toDateString() : null };
         var all = attempts(); all.unshift(a); put("attempts", all.slice(0, 60));
+        saveLiveAttempt(a).catch(function(err){console.warn("Typing result cloud save failed",err);});
         go("#/result/" + a.id);
       }
     });
@@ -595,6 +617,7 @@
       var score = Math.max(0, right * m.plus - wrong * m.minus);
       var at = { id: uid(), at: new Date().toISOString(), mock: m.id, title: m.title, user: u ? u.id : null, name: u ? u.name : "Guest", ans: ans, right: right, wrong: wrong, skip: n - right - wrong, score: +score.toFixed(2), max: n * m.plus, secs: Math.round((Date.now() - t0) / 1000) };
       var all = mockAttempts(); all.unshift(at); put("mockAttempts", all.slice(0, 60));
+      saveLiveMockAttempt(at).catch(function(err){console.warn("Mock result cloud save failed",err);});
       go("#/mockresult/" + at.id);
     }
     var tm = setInterval(function () { left--; var el = $("mt"); if (el) { el.textContent = JA.fmtTime(Math.max(0, left)); el.classList.toggle("low", left <= 60); } if (left <= 0) finish(); }, 1000);
@@ -615,25 +638,22 @@
 
   /* ---------- leaderboard ---------- */
   VIEWS.leaderboard = function (kind) {
-    kind = kind || "kruti";
-    var list;
-    if (kind === "mock") {
-      var best = {}; mockAttempts().forEach(function (a) { if (!a.user) return; var p = a.score / a.max * 100; if (!best[a.user] || best[a.user][1] < p) best[a.user] = [a.name, p, a.right]; });
-      list = Object.keys(best).map(function (k) { return [best[k][0], best[k][1], best[k][2] + " सही", false]; }).concat(SAMPLE_NAMES.map(function (nm, i) { return ["नमूना: " + nm, 92 - i * 4.5, (18 - i) + " सही", true]; }));
-    } else {
-      var bt = {}; attempts().filter(function (a) { return a.layout === kind && a.user; }).forEach(function (a) { if (!bt[a.user] || bt[a.user].net < a.net) bt[a.user] = a; });
-      list = Object.keys(bt).map(function (k) { var a = bt[k]; return [a.name, a.net, n2(a.acc) + "%", false]; }).concat(SAMPLE_NAMES.map(function (nm, i) { return ["नमूना: " + nm, (kind === "en" ? 47 : 41) - i * 1.9, (97.6 - i * 0.5).toFixed(1) + "%", true]; }));
+    kind=kind||"kruti";var isMock=kind==="mock",rows=[],stop=function(){};
+    var tabs=[["kruti","कृतिदेव"],["inscript","मंगल"],["en","English"],["mock","मॉक टेस्ट"]];
+    html(head("Live Leaderboard","वास्तविक logged-in students के नतीजे। नया result आते ही सूची update होगी।",'<a href="#/">होम</a> / Leaderboard')+
+      '<div class="seg">'+tabs.map(function(x){return '<a href="#/leaderboard/'+x[0]+'" class="'+(x[0]===kind?"on":"")+'">'+x[1]+"</a>";}).join("")+"</div>"+
+      '<div class="card pad" id="liveBoard">Live results लोड हो रहे हैं…</div>');
+    function draw(err){var el=$("liveBoard");if(!el)return;if(err){el.innerHTML='<div class="empty">Leaderboard database से connect नहीं हो पाया। Firestore rules जाँचें।</div>';return;}
+      var best={};rows.filter(function(a){return isMock?!!a.userId:a.layout===kind;}).forEach(function(a){var score=isMock?(a.max?(+a.score||0)/a.max*100:0):(+a.net||0),key=a.userId;if(!best[key]||score>best[key].score)best[key]={name:a.name,score:score,detail:isMock?(a.right+" सही"):(n2(a.accuracy)+"%")};});
+      var list=Object.keys(best).map(function(k){return best[k];}).sort(function(a,b){return b.score-a.score;}).slice(0,50);
+      if(!list.length){el.innerHTML='<div class="empty"><p>अभी कोई वास्तविक result नहीं है। Login करके पहला टेस्ट दें।</p><a class="btn btn-p" href="#/exams">टेस्ट शुरू करें</a></div>';return;}
+      var unit=isMock?"%":" WPM",top=list.slice(0,3);
+      el.innerHTML='<div class="podium">'+[1,0,2].map(function(i){var r=top[i];if(!r)return "";return '<div class="pod p'+(i+1)+'"><span class="av">'+esc(r.name.charAt(0))+'</span><b>'+esc(r.name)+'</b><em>'+n2(r.score)+unit+'</em><div class="pod-bar"><span>'+(i+1)+'</span></div></div>';}).join("")+'</div>'+
+      '<div class="card table-wrap"><table class="table board"><thead><tr><th>रैंक</th><th>नाम</th><th>'+(isMock?"स्कोर":"Net speed")+'</th><th>'+(isMock?"सही":"Accuracy")+'</th></tr></thead><tbody>'+
+      list.map(function(r,i){return '<tr><td><span class="rank r'+(i+1)+'">'+(i+1)+'</span></td><td>'+esc(r.name)+'</td><td><b>'+n2(r.score)+'</b>'+unit+'</td><td>'+r.detail+'</td></tr>';}).join("")+'</tbody></table></div><p class="muted small">Live · वास्तविक परिणामों से स्वतः अपडेट</p>';
     }
-    list.sort(function (a, b) { return b[1] - a[1]; });
-    var unit = kind === "mock" ? "%" : " WPM";
-    var tabs = [["kruti", "कृतिदेव"], ["inscript", "मंगल"], ["en", "English"], ["mock", "मॉक टेस्ट"]];
-    var top = list.slice(0, 3);
-    html(head("Leaderboard", "हर लेआउट और मॉक में सबसे अच्छे नतीजे। अपना नाम लाने के लिए Login करके टेस्ट दें।", '<a href="#/">होम</a> / Leaderboard') +
-      '<div class="seg">' + tabs.map(function (x) { return '<a href="#/leaderboard/' + x[0] + '" class="' + (x[0] === kind ? "on" : "") + '">' + x[1] + "</a>"; }).join("") + "</div>" +
-      '<div class="podium">' + [1, 0, 2].map(function (i) { var r = top[i]; if (!r) return ""; return '<div class="pod p' + (i + 1) + '"><span class="av">' + esc(r[0].replace("नमूना: ", "").charAt(0)) + '</span><b>' + esc(r[0]) + "</b><em>" + n2(r[1]) + unit + '</em><div class="pod-bar"><span>' + (i + 1) + "</span></div></div>"; }).join("") + "</div>" +
-      '<div class="card table-wrap"><table class="table board"><thead><tr><th>रैंक</th><th>नाम</th><th>' + (kind === "mock" ? "स्कोर %" : "Net speed") + "</th><th>" + (kind === "mock" ? "सही" : "Accuracy") + "</th></tr></thead><tbody>" +
-      list.map(function (r, i) { return '<tr class="' + (r[3] ? "sample" : "me") + '"><td><span class="rank r' + (i + 1) + '">' + (i + 1) + "</span></td><td>" + esc(r[0]) + (r[3] ? "" : ' <span class="badge">आप</span>') + "</td><td><b>" + n2(r[1]) + "</b>" + unit + "</td><td>" + r[2] + "</td></tr>"; }).join("") +
-      "</tbody></table></div>" + demoNote('"नमूना" वाली पंक्तियाँ सिर्फ़ दिखाने के लिए हैं। असली साइट में सभी छात्रों के नतीजे सर्वर से आएँगे।'));
+    stop=watchLiveCollection(isMock?"typing_site_mock_attempts":"typing_site_attempts",function(data,err){rows=data;draw(err);});
+    return {destroy:stop};
   };
 
   /* ---------- learn ---------- */
@@ -915,17 +935,14 @@
 
   /* ================= simple (blue) layout ================= */
   var SGROUP = { study: "study", home: "home", exams: "exams", aayog: "exams", exam: "exams", test: "exams", result: "results", results: "results", daily: "daily", courses: "courses", plans: "courses", login: "login", register: "login" };
-  var SAMPLE_RESULTS = [["राहुल वर्मा", "upsssc", "kruti", 31.4, 29.2], ["प्रिया सिंह", "highcourt", "en", 38.2, 36.5], ["अमित यादव", "ssc", "en", 41.0, 38.6], ["नेहा गुप्ता", "upsssc", "inscript", 27.9, 25.1], ["सौरभ मिश्रा", "police", "kruti", 33.5, 31.8], ["काजल पाल", "deo", "en", 44.6, 42.9], ["विकास कुमार", "endurance", "kruti", 29.3, 26.4], ["अंकिता शुक्ला", "cpct", "inscript", 26.2, 24.7], ["रोहित तिवारी", "highcourt", "kruti", 30.8, 28.0], ["पूजा मौर्य", "upsssc", "en", 36.1, 34.4]];
   function keysFor(t) { var e = exam(t.exam); return t.min * (e ? e.target[langOf(t.layout)] : 25) * 5; }
   function pickTests(n) {
     var seen = {}, out = [];
     visibleTests().forEach(function (t) { var k = t.exam + t.layout; if (!seen[k]) { seen[k] = 1; out.push(t); } });
     return n ? out.slice(0, n) : out;
   }
-  function resultRows() {
-    var real = attempts().filter(function (a) { return a.exam !== "practice" && !a.sample; }).map(function (a) { var e = exam(a.exam); return { name: a.name, exam: (e ? e.name : "") + " · " + LAYOUT[a.layout], g: a.gross, n: a.net, id: a.id, ex: a.exam }; });
-    var smp = SAMPLE_RESULTS.map(function (r) { var e = exam(r[1]); return { name: r[0], exam: e.name + " · " + LAYOUT[r[2]], g: r[3], n: r[4], sample: true, ex: r[1] }; });
-    return real.concat(smp);
+  function resultRows(data) {
+    return (data||[]).filter(function(a){return a.exam!=="practice";}).map(function(a){var e=exam(a.exam);return {name:a.name,exam:(e?e.name:a.title)+" · "+(LAYOUT[a.layout]||a.layout),g:a.gross,n:a.net,id:null,ex:a.exam};}).sort(function(a,b){return b.n-a.n;});
   }
   function resultTable(rows, page, per) {
     var start = page * per, list = rows.slice(start, start + per), pages = Math.max(1, Math.ceil(rows.length / per));
@@ -936,6 +953,10 @@
   function bindTable(el, rows, per) {
     function draw(p) { el.innerHTML = resultTable(rows, p, per); [].forEach.call(el.querySelectorAll("[data-pg]"), function (b) { b.onclick = function () { draw(+this.getAttribute("data-pg")); }; }); }
     draw(0);
+  }
+  function bindLiveTable(el,per) {
+    if(!el)return function(){};
+    return watchLiveCollection("typing_site_attempts",function(data,err){if(!el.isConnected)return;if(err){el.innerHTML='<div class="empty">Live speed board अभी उपलब्ध नहीं है। Firestore rules जाँचें।</div>';return;}var rows=resultRows(data);if(!rows.length){el.innerHTML='<div class="empty">अभी कोई वास्तविक typing result नहीं है। Login करके पहला टेस्ट दें।</div>';return;}bindTable(el,rows,per);});
   }
   function mascot(cls, wave) {
     return '<svg class="mascot ' + (cls || "") + '" viewBox="0 0 160 170" aria-hidden="true">' +
@@ -1028,9 +1049,10 @@
       '<section class="wrap s-sec"><div class="s-board card"><div class="s-board-h"><div><h2>🏁 स्पीड बोर्ड</h2><p>छात्रों के हाल के टेस्ट: Gross और Net speed।</p></div><a class="btn s-soft" href="#/leaderboard">पूरा Leaderboard ' + ic("arrow") + '</a></div><div id="rtHome"></div></div></section>' +
       '<section class="wrap s-sec"><div class="s-feats">' + feats.map(function (f) { return '<div class="s-feat t-' + f[0] + '"><b>' + f[1] + "</b><span>" + f[2] + "</span></div>"; }).join("") + "</div></section>" +
       '<section class="wrap s-sec"><div class="s-tiles"><a class="s-tile t-peach" href="#/leaderboard">' + ic("trophy") + '<b>Leaderboard</b><p>टॉप टाइपिस्ट और All India Rank</p></a><a class="s-tile t-mint" href="#/mocks">' + ic("clip") + '<b>मॉक टेस्ट</b><p>Job Alert की फ़्री टेस्ट सीरीज़</p></a><a class="s-tile t-butter" href="#/learn">' + ic("book") + "<b>टाइपिंग सीखें</b><p>होम रो से वाक्य तक, स्क्रीन कीबोर्ड के साथ</p></a></div></section>" + bookStrip() + joinBlock(), true);
-    bindTable($("rtHome"), resultRows(), 5);
+    var stopHomeBoard=bindLiveTable($("rtHome"),5);
     runStrip($("bmq"));
     $("hsf").onsubmit = function (ev) { ev.preventDefault(); var q = $("hsq").value.trim(); location.hash = "#/exams/" + encodeURIComponent(q || ""); };
+    return {destroy:stopHomeBoard};
   }
   function sExams(pre) {
     var all = visibleTests();

@@ -901,7 +901,7 @@
   /* ---------- admin ---------- */
   VIEWS.admin = function (tab) {
     var u = user();
-    if (!u || !u.admin) { html(head("Admin Panel", "सिर्फ़ अधिकृत Admin खाते के लिए।") + '<div class="card pad lock-box"><h2>Admin access आवश्यक है</h2><p>' + (u ? "आपका खाता Admin सूची में नहीं है या role verify नहीं हुआ।" : "पहले अपने registered Firebase खाते से Login करें।") + '</p><a class="btn btn-p lg" href="#/login">Login</a><p class="muted small">Owner Email: tripathilalla24@gmail.com</p></div>'); return; }
+    if (!u || !u.admin) { html(head("Admin Panel", "सिर्फ़ अधिकृत Admin खाते के लिए।") + '<div class="card pad lock-box"><h2>Admin access आवश्यक है</h2><p>' + (u ? "आपका खाता Admin सूची में नहीं है या role verify नहीं हुआ।" : "पहले अपने registered Firebase खाते से Login करें।") + '</p><a class="btn btn-p lg" href="#/login">Login</a><p class="muted small">यदि Admin access की आवश्यकता है, तो साइट संचालक से संपर्क करें।</p></div>'); return; }
     tab = tab || "dash";
     var tabs = [["dash", "grid", "Dashboard"], ["passages", "file", "पैसेज / टेस्ट"], ["mocks", "clip", "मॉक टेस्ट"], ["mocksite", "layers", "Mock Website"], ["jobs", "brief", "जॉब अलर्ट"], ["notices", "bell", "Notices"], ["users", "users", "Students"], ["results", "chart", "Results"], ["messages", "mail", "संदेश"]].concat(u.role === "owner" ? [["admins", "shield", "Admin Management"]] : []);
     var body = "", at = attempts(), mat = mockAttempts(), us = get("users", []);

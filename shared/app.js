@@ -207,7 +207,8 @@
     var rank=1; list.forEach(function(a){if(+a.net>+mine.net)rank++;});
     return {rank:rank,total:list.length,pct:((list.length-rank+1)*100/list.length)};
   }
-  function mockRank(a) { return {rank:0,pct:0}; }
+  function demoRank(score,mean,sd){var z=(score-mean)/sd,t=1/(1+0.2316419*Math.abs(z)),d=0.3989423*Math.exp(-z*z/2),p=d*t*(0.3193815+t*(-0.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));var pct=z>0?1-p:p;return {rank:Math.max(1,Math.round(25000*(1-pct))+1),pct:Math.max(0.01,Math.min(99.99,pct*100)),total:25000};}
+  function mockRank(a) { return demoRank(a.max? a.score/a.max*100:0,52,17); }
 
   /* ================= router + shell ================= */
   var GROUP = { exams: "typing", exam: "typing", test: "typing", result: "typing", daily: "typing", learn: "typing", lesson: "typing", custom: "typing", practice: "typing", typing: "typing", mocks: "mocks", mock: "mocks", mockresult: "mocks", jobs: "jobs", job: "jobs", notices: "jobs", courses: "courses", leaderboard: "leaderboard", dashboard: "dashboard", history: "dashboard", login: "dashboard", register: "dashboard", home: "home" };
@@ -329,8 +330,8 @@
     var d = "M" + pts.map(function (p) { return p[0].toFixed(1) + " " + p[1].toFixed(1); }).join(" L");
     return '<svg class="spark" viewBox="0 0 600 120" preserveAspectRatio="none"><defs><linearGradient id="sg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="var(--brand)" stop-opacity=".35"/><stop offset="1" stop-color="var(--brand)" stop-opacity="0"/></linearGradient></defs><path d="' + d + ' L595 120 L5 120Z" fill="url(#sg)"/><path class="sl" d="' + d + '" vector-effect="non-scaling-stroke"/></svg>' + (labels ? '<div class="spark-x"><span>' + labels[0] + "</span><span>" + labels[1] + "</span></div>" : "");
   }
-  function rankCard(r, note) {
-    return '<div class="card rank-card" id="airRankCard"><div class="rk-top">' + ic("trophy") + '<span>All India Rank</span><i class="pill">LIVE</i></div><b class="rk-num" id="airRankNumber">' + (r ? "#"+inr(r.rank) : "—") + '</b><div class="rk-pct"><div class="bar"><i id="airRankBar" style="width:' + (r ? r.pct.toFixed(1) : "0") + '%"></i></div><span id="airRankPct">' + (r ? r.pct.toFixed(1)+" percentile · "+inr(r.total)+" में से" : "वास्तविक रैंक लोड हो रही है…") + '</span></div><small id="airRankNote">' + (note || "समान keyboard layout के वास्तविक छात्रों के best net speed के आधार पर।") + "</small></div>";
+  function rankCard(r, note, isLive) {
+    return '<div class="card rank-card" id="airRankCard"><div class="rk-top">' + ic("trophy") + '<span>All India Rank</span><i class="pill">' + (isLive===false?"डेमो":"LIVE") + '</i></div><b class="rk-num" id="airRankNumber">' + (r ? "#"+inr(r.rank) : "—") + '</b><div class="rk-pct"><div class="bar"><i id="airRankBar" style="width:' + (r ? r.pct.toFixed(1) : "0") + '%"></i></div><span id="airRankPct">' + (r ? r.pct.toFixed(1)+" percentile · "+inr(r.total)+" में से" : "वास्तविक रैंक लोड हो रही है…") + '</span></div><small id="airRankNote">' + (note || "समान keyboard layout के वास्तविक छात्रों के best net speed के आधार पर।") + "</small></div>";
   }
   function paintLiveRank(r,err) {
     var num=$("airRankNumber"),bar=$("airRankBar"),pct=$("airRankPct"),note=$("airRankNote"); if(!num)return;

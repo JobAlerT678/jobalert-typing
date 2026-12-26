@@ -258,7 +258,17 @@
       var l = this.text.length; try { this.ta.setSelectionRange(l, l); } catch (e) {}
       this.ta.scrollTop = this.ta.scrollHeight;
     }
-    if (this.opt.onUpdate) this.opt.onUpdate(this.live());
+    if (this.opt.onUpdate) {
+      var self = this;
+      if (!this._updateQueued) {
+        this._updateQueued = true;
+        var schedule = window.requestAnimationFrame || function (fn) { return setTimeout(fn, 16); };
+        this._updateFrame = schedule(function () {
+          self._updateQueued = false;
+          if (!self.finished && self.opt.onUpdate) self.opt.onUpdate(self.live());
+        });
+      }
+    }
   };
   Engine.prototype.typedKeystrokes = function () { return this.mode === "kruti" ? this.raw.length : Array.from(this.text).length; };
   Engine.prototype.live = function () {
@@ -312,7 +322,7 @@
     if (this.opt.onFinish) this.opt.onFinish(res);
     return res;
   };
-  Engine.prototype.destroy = function () { clearInterval(this.timer); this.finished = true; if (this.ac) this.ac.abort(); };
+  Engine.prototype.destroy = function () { clearInterval(this.timer); if(this._updateFrame){(window.cancelAnimationFrame||clearTimeout)(this._updateFrame);this._updateFrame=null;} this._updateQueued=false; this.finished = true; if (this.ac) this.ac.abort(); };
 
   /* ---------- Helpers for pages ---------- */
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
@@ -320,11 +330,11 @@
     el.innerHTML = engine.pWords.map(function (w, i) { return '<span class="w" data-i="' + i + '">' + esc(w) + "</span>"; }).join(" ");
     var spans = el.querySelectorAll(".w"), last = { cur: -1, n: 0 };
     return function update(live, highlight) {
-      var cur = live.current;
-      for (var i = 0; i < Math.max(live.states.length, last.n); i++) {
+      var cur = live.current, end = live.states.length, lo = Math.min(last.n, end), hi = Math.max(last.n, end);
+      for (var i = lo; i < hi; i++) {
         var s = spans[i]; if (!s) continue;
-        s.classList.remove("ok", "bad", "cur");
-        if (highlight !== false && i < live.states.length) s.classList.add(live.states[i] ? "ok" : "bad");
+        s.classList.remove("ok", "bad");
+        if (highlight !== false && i < end) s.classList.add(live.states[i] ? "ok" : "bad");
       }
       if (spans[last.cur]) spans[last.cur].classList.remove("cur", "warn");
       if (spans[cur]) {
@@ -333,7 +343,7 @@
         var top = spans[cur].offsetTop - el.offsetTop, h = el.clientHeight;
         if (top < el.scrollTop + 8 || top > el.scrollTop + h * 0.55) el.scrollTop = Math.max(0, top - h * 0.3);
       }
-      last.cur = cur; last.n = live.states.length;
+      last.cur = cur; last.n = end;
     };
   }
   function renderDiff(ops) {

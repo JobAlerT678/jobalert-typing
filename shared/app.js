@@ -846,7 +846,7 @@
     $("f").onsubmit = async function (ev) {
       ev.preventDefault(); var fd = new FormData(this), id = String(fd.get("id")).trim().toLowerCase(), pw = String(fd.get("pw"));
       $("authSubmit").disabled = true; $("err").textContent = "Login हो रहा है…";
-      try { var cred = await window.JA_AUTH.signInWithEmailAndPassword(id, pw); var saved=get("session",null); await saveLiveProfile(cred.user,cred.user.displayName||cred.user.email,saved&&saved.id===cred.user.uid?saved.exam:""); put("session", { id: cred.user.uid, name: cred.user.displayName || cred.user.email, login: cred.user.email, admin: false }); go("#/dashboard"); }
+      try { var cred = await window.JA_AUTH.signInWithEmailAndPassword(id, pw); var saved=get("session",null);  put("session", { id: cred.user.uid, name: cred.user.displayName || cred.user.email, login: cred.user.email, admin: false }); go("#/dashboard"); saveLiveProfile(cred.user,cred.user.displayName||cred.user.email,saved&&saved.id===cred.user.uid?saved.exam:"").catch(function(e){console.warn("Profile sync delayed",e);}); }
       catch (e) { $("err").textContent = authError(e); }
       finally { $("authSubmit").disabled = false; }
     };
@@ -862,9 +862,10 @@
       try {
         var cred = await window.JA_AUTH.createUserWithEmailAndPassword(id, pw);
         await cred.user.updateProfile({ displayName: name });
-        await saveLiveProfile(cred.user,name,fd.get("exam"));
+        
         put("session", { id: cred.user.uid, name: name, login: cred.user.email, exam: fd.get("exam"), admin: false });
         go("#/dashboard");
+        saveLiveProfile(cred.user,name,fd.get("exam")).catch(function(e){console.warn("Profile sync delayed",e);});
       } catch (e) { $("err").textContent = authError(e); }
       finally { $("authSubmit").disabled = false; }
     };

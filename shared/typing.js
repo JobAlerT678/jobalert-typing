@@ -257,7 +257,7 @@
     var curWord = endsSpace ? "" : (tw[tw.length - 1] || ""), target = this.pWords[cur] || "";
     return {
       current: Math.max(cur, 0), states: states, wrongLive: wrong, typedWords: tw.length,
-      gross: gross, net: this.upssscRule ? Math.max(0, ((this.typedKeystrokes() / 5) - Math.max(0, wrong - 5) * 6) / mins) : Math.max(0, gross - wrong / mins), curOk: target.indexOf(curWord) === 0,
+      gross: gross, net: this.upssscRule ? Math.max(0, ((this.typedKeystrokes() / 5) - Math.max(0, wrong - 5) * 5) / mins) : Math.max(0, gross - wrong / mins), curOk: target.indexOf(curWord) === 0,
       remaining: this.total - this.elapsed, elapsed: this.elapsed
     };
   };
@@ -271,7 +271,7 @@
     var ks = this.typedKeystrokes();
     var gross = this.started ? (ks / 5) / mins : 0;
     var errors = c.full + c.half / 2;
-    var upPenalty = Math.max(0, errors - 5) * 6;
+    var upPenalty = Math.max(0, errors - 5) * 5;
     var net = this.upssscRule ? Math.max(0, ((ks / 5) - upPenalty) / (this.total / 60)) : Math.max(0, gross - errors / mins);
     var res = {
       reason: why || "submit", minutes: mins, elapsed: this.elapsed, totalTime: this.total,

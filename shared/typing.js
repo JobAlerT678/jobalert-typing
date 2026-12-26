@@ -103,6 +103,7 @@
       else if (y + 1 < m && looseEq(A[y] + A[y + 1], B[x])) { raw.push(["half", A[y] + " " + A[y + 1], B[x]]); x++; y += 2; }
       else if (x + 1 < n && y + 1 < m && B[x] === A[y + 1] && B[x + 1] === A[y]) { raw.push(["half", A[y] + " " + A[y + 1], B[x] + " " + B[x + 1]]); x += 2; y += 2; }
       else if (B[x] === A[y]) { raw.push(["ok", A[y], B[x]]); x++; y++; }
+      else if (looseEq(B[x], A[y])) { raw.push(["half", A[y], B[x]]); x++; y++; }
       else if (dp[(x + 1) * W + y] >= dp[x * W + y + 1]) { raw.push(["ins", null, B[x]]); x++; }
       else { raw.push(["del", A[y], null]); y++; }
     }

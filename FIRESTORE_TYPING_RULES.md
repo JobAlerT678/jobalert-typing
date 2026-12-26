@@ -72,8 +72,9 @@ match /typing_site_admins/{adminUid} {
       && request.resource.data.email is string
       && request.resource.data.email.size() > 3
     );
-  allow update, delete: if isTypingOwner() && resource.data.role == "admin"
-    && (request.method == "delete" || request.resource.data.role == "admin");
+  allow update: if isTypingOwner() && resource.data.role == "admin"
+    && request.resource.data.role == "admin";
+  allow delete: if isTypingOwner() && resource.data.role == "admin";
 }
 ```
 

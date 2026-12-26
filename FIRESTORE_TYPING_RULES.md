@@ -76,6 +76,26 @@ match /typing_site_admins/{adminUid} {
     && request.resource.data.role == "admin";
   allow delete: if isTypingOwner() && resource.data.role == "admin";
 }
+
+function isTypingAdmin() {
+  return request.auth != null
+    && exists(/databases/$(database)/documents/typing_site_admins/$(request.auth.uid))
+    && get(/databases/$(database)/documents/typing_site_admins/$(request.auth.uid)).data.role in ["owner", "admin"];
+}
+match /typing_site_users/{studentUid} {
+  allow get: if request.auth != null
+    && (request.auth.uid == studentUid || isTypingAdmin());
+  allow list: if isTypingAdmin();
+  allow create, update: if request.auth != null
+    && request.auth.uid == studentUid
+    && request.resource.data.userId == studentUid
+    && request.resource.data.keys().hasOnly(["userId","name","email","exam","updatedAt","atMs"])
+    && request.resource.data.name is string
+    && request.resource.data.email is string
+    && request.resource.data.exam is string
+    && request.resource.data.atMs is number;
+  allow delete: if isTypingAdmin();
+}
 ```
 
-These rules let any visitor read public leaderboard rows, but only an authenticated student can create a row under their own Firebase UID. Students cannot edit or delete submitted leaderboard entries. The `typing_site_admins` block adds the Owner bootstrap for `tripathilalla24@gmail.com` and lets that Owner manage Admin role documents.
+These rules let any visitor read public leaderboard rows, but only an authenticated student can create a row under their own Firebase UID. Students cannot edit or delete submitted leaderboard entries. The `typing_site_admins` block adds the Owner bootstrap for `tripathilalla24@gmail.com` and lets that Owner manage Admin role documents. The `typing_site_users` block lets students sync their own basic profile and lets Admins read the student directory.

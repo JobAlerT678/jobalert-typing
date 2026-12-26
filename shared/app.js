@@ -1222,7 +1222,7 @@
       C = opts || {}; NS = "ja_" + (C.ns || "site");
       if (C.simple) sShell(); else shell();
       window.addEventListener("hashchange", route);
-      if(window.JA_AUTH&&window.JA_AUTH.onAuthStateChanged){window.JA_AUTH.onAuthStateChanged(function(fb){ADMIN_CHECK_UID=fb?fb.uid:"";ADMIN_ROLE=null;if(fb)checkAdminRole(fb).then(function(){if(document.body.getAttribute("data-page")==="admin")route();updateUserBox();});else{if(document.body.getAttribute("data-page")==="admin")route();updateUserBox();}});}
+      if(window.JA_AUTH&&window.JA_AUTH.onAuthStateChanged){window.JA_AUTH.onAuthStateChanged(function(fb){ADMIN_CHECK_UID=fb?fb.uid:"";ADMIN_ROLE=null;if(fb){var ss=get("session",null);saveLiveProfile(fb,fb.displayName||fb.email,ss&&ss.id===fb.uid?ss.exam:"");checkAdminRole(fb).then(function(){if(document.body.getAttribute("data-page")==="admin")route();updateUserBox();});}else{if(document.body.getAttribute("data-page")==="admin")route();updateUserBox();}});}
       route();
     }
   };

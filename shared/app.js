@@ -128,7 +128,7 @@
   /* ================= storage ================= */
   function get(k, d) { try { var v = localStorage.getItem(NS + "_" + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
   function put(k, v) { try { localStorage.setItem(NS + "_" + k, JSON.stringify(v)); } catch (e) {} }
-  function user() { var fb = window.JA_AUTH && window.JA_AUTH.currentUser; return fb ? { id: fb.uid, name: fb.displayName || fb.email || "Student", login: fb.email || "", admin: false, email: fb.email || "" } : get("session", null); }
+  function user() { var fb = window.JA_AUTH && window.JA_AUTH.currentUser, ss = get("session", null); return fb ? { id: fb.uid, name: fb.displayName || (ss && ss.id === fb.uid && ss.name) || "Student", login: fb.email || "", admin: false, email: fb.email || "" } : ss; }
   function uid() { return Math.random().toString(36).slice(2, 9); }
   async function sha(s) {
     if (window.crypto && crypto.subtle) {

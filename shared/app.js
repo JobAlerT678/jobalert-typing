@@ -256,14 +256,14 @@
       (C.topbar ? '<div class="topbar"><div class="wrap tb-in"><span>' + ic("bell") + " " + C.topbar + '</span><a href="#/jobs">सभी अपडेट ' + ic("arrow") + "</a></div></div>" : "") +
       '<header class="hdr"><div class="wrap hdr-in">' +
       '<button class="iconbtn" id="menuBtn" aria-label="मेनू">' + ic("menu") + "</button>" +
-      '<a class="logo" href="#/"><img src="../assets/logo-mark.png" alt="Job Alert"><span><b>' + (b.name || "Job Alert") + "</b><small>" + (b.tag || "Typing · Mock · Exams") + "</small></span></a>" +
+      '<a class="logo" href="#/"><img src="../assets/logo-mark.jpg" alt="Job Alert"><span><b>' + (b.name || "Job Alert") + "</b><small>" + (b.tag || "Typing · Mock · Exams") + "</small></span></a>" +
       '<nav class="nav">' + navHtml + "</nav>" +
       '<div class="hdr-act"><button class="iconbtn" id="themeBtn" aria-label="थीम बदलें"></button><div id="userBox"></div></div></div></header>' +
-      '<aside class="drawer" id="drawer"><div class="dr-head"><a class="logo" href="#/"><img src="../assets/logo-mark.png" alt=""><span><b>' + (b.name || "Job Alert") + "</b><small>" + (b.tag || "") + '</small></span></a><button class="iconbtn" id="drClose" aria-label="बंद करें">' + ic("x") + '</button></div><div id="drawerUser" class="dr-user"></div><nav>' +
+      '<aside class="drawer" id="drawer"><div class="dr-head"><a class="logo" href="#/"><img src="../assets/logo-mark.jpg" alt=""><span><b>' + (b.name || "Job Alert") + "</b><small>" + (b.tag || "") + '</small></span></a><button class="iconbtn" id="drClose" aria-label="बंद करें">' + ic("x") + '</button></div><div id="drawerUser" class="dr-user"></div><nav>' +
       drawerLinks.map(function (l) { return '<a href="' + l[3] + '" data-nav="' + l[0] + '">' + ic(l[1]) + "<span>" + l[2] + "</span>" + ic("chev", "ch") + "</a>"; }).join("") + '</nav></aside><div class="scrim" id="scrim"></div>' +
       '<main id="app"></main>' +
       '<section class="tg-band"><div class="wrap tg-in"><div><h3>' + ic("send") + " Telegram पर सबसे पहले अपडेट</h3><p>नई भर्ती, एडमिट कार्ड, रिज़ल्ट और रोज़ का टाइपिंग पैसेज, सीधे चैनल पर।</p></div><a class=\"btn btn-light\" href=\"#/contact\">चैनल से जुड़ें " + ic("arrow") + "</a></div></section>" +
-      '<footer class="ftr"><div class="wrap ftr-grid"><div class="f-brand"><a class="logo" href="#/"><img src="../assets/logo-mark.png" alt=""><span><b>' + (b.name || "Job Alert") + "</b><small>" + (b.tag || "") + "</small></span></a><p>सरकारी नौकरी की तैयारी के लिए टाइपिंग टेस्ट, मॉक टेस्ट और जॉब अलर्ट, एक ही जगह।</p></div>" +
+      '<footer class="ftr"><div class="wrap ftr-grid"><div class="f-brand"><a class="logo" href="#/"><img src="../assets/logo-mark.jpg" alt=""><span><b>' + (b.name || "Job Alert") + "</b><small>" + (b.tag || "") + "</small></span></a><p>सरकारी नौकरी की तैयारी के लिए टाइपिंग टेस्ट, मॉक टेस्ट और जॉब अलर्ट, एक ही जगह।</p></div>" +
       '<div><h4>टाइपिंग</h4><a href="#/typing">टाइपिंग ज़ोन</a><a href="#/exams">परीक्षा-वार टेस्ट</a><a href="#/daily">Daily Live</a><a href="#/learn">टाइपिंग सीखें</a><a href="#/custom">अपना पैसेज</a></div>' +
       '<div><h4>तैयारी</h4><a href="#/mocks">मॉक टेस्ट</a><a href="#/leaderboard">Leaderboard</a><a href="#/jobs">जॉब अलर्ट</a><a href="#/courses">कोर्स और प्लान</a><a href="#/dashboard">डैशबोर्ड</a></div>' +
       '<div><h4>मदद</h4><a href="#/about">हमारे बारे में</a><a href="#/faq">FAQ</a><a href="#/contact">संपर्क</a><a href="#/admin">Admin</a><a href="../">तीनों डिज़ाइन</a></div></div>' +
@@ -787,7 +787,7 @@
     var brandName = ((C.brand || {}).name || "Job Alert");
     var ticks = ["एक ही Firebase खाते से Login", "हर टेस्ट का नतीजा आपके नाम से", "स्टूडेंट डैशबोर्ड और प्रगति", "JobAlert App वाला वही ID और Password"]
       .map(function (x) { return "<li>" + ic("check") + x + "</li>"; }).join("");
-    return '<div class="auth"><div class="auth-side"><a class="logo" href="#/"><img src="../assets/logo-mark.png" alt=""><span><b>' +
+    return '<div class="auth"><div class="auth-side"><a class="logo" href="#/"><img src="../assets/logo-mark.jpg" alt=""><span><b>' +
       brandName + '</b></span></a><h2>तैयारी का पूरा हिसाब, एक खाते में</h2><ul class="ticks">' + ticks +
       '</ul></div><div class="auth-main card"><h1>' + title + '</h1><p class="muted">' + sub + '</p>' + form + '</div></div>';
   }
@@ -975,7 +975,7 @@
     var b = C.brand || {};
     var nav = [["home", "होम", "#/"], ["exams", "Exam Select", "#/exams"], ["daily", "<i class=\"dot\"></i> Live Typing", "#/daily"], ["study", "Study Material", "#/study"], ["mocks", "मॉक टेस्ट", "#/mocks"], ["leaderboard", "Leaderboard", "#/leaderboard"], ["courses", "Pricing", "#/courses"]];
     var more = [["books", "book", "किताबें (Job Alert)", "#/books"], ["mocks", "clip", "मॉक टेस्ट", "#/mocks"], ["learn", "book", "टाइपिंग सीखें", "#/learn"], ["leaderboard", "trophy", "Leaderboard", "#/leaderboard"], ["jobs", "brief", "जॉब अलर्ट", "#/jobs"], ["dashboard", "user", "मेरा डैशबोर्ड", "#/dashboard"], ["custom", "pen", "अपना पैसेज", "#/custom"], ["faq", "file", "FAQ", "#/faq"], ["contact", "send", "Job Alert से जुड़ें / संपर्क", "#/contact"], ["admin", "gear", "Admin Panel", "#/admin"]];
-    var logo = '<a class="logo" href="#/"><img src="../assets/logo-mark.png" alt="JobAlertTyping">' + brandMark(b) + "</a>";
+    var logo = '<a class="logo" href="#/"><img src="../assets/logo-mark.jpg" alt="JobAlertTyping">' + brandMark(b) + "</a>";
     document.body.innerHTML =
       '<header class="hdr s-hdr"><div class="wrap hdr-in"><button class="iconbtn" id="menuBtn" aria-label="मेनू">' + ic("menu") + "</button>" + logo + '<nav class="nav">' + nav.map(function (n) { return '<a href="' + n[2] + '" data-nav="' + n[0] + '">' + n[1] + "</a>"; }).join("") + '</nav><div class="hdr-act"><a class="rbtn rb-res" href="#/results" aria-label="मेरे रिज़ल्ट" title="मेरे रिज़ल्ट">' + ic("chart") + '<span>मेरे रिज़ल्ट</span></a><div id="userBox"></div></div></div></header>' +
       '<aside class="drawer" id="drawer"><div class="dr-head">' + logo + '<button class="iconbtn" id="drClose" aria-label="बंद करें">' + ic("x") + '</button></div><div id="drawerUser" class="dr-user"></div><nav>' +

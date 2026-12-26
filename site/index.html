@@ -270,13 +270,9 @@ body.testing .side-res,body[data-page="result"] .side-res,body[data-page="mockre
       measurementId: "G-ZB0DSLD992"
     };
     if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+    // Shared Firebase Authentication only. Student dashboard/session data
+    // stays namespaced inside this website (JASite ns:"s1").
     window.JA_AUTH = firebase.auth();
-    window.JA_AUTH.onAuthStateChanged(function (fbUser) {
-      try {
-        if (fbUser) localStorage.setItem("ja_p1_session", JSON.stringify({id:fbUser.uid,name:fbUser.displayName||fbUser.email,login:fbUser.email,admin:false}));
-        else localStorage.removeItem("ja_p1_session");
-      } catch (e) {}
-    });
   })();
 </script>
 <script src="../shared/passages.js?v=30"></script>

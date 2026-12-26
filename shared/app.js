@@ -784,7 +784,7 @@
     put("mockAttempts", ma.slice(0, 60));
   }
   function authShell(title, sub, form) {
-    return '<div class="auth"><div class="auth-side"><a class="logo" href="#/"><img src="../assets/logo-mark.png" alt=""><span><b>' + ((C.brand || {}).name || "Job Alert") + '</b></span></a><h2>तैयारी का पूरा हिसाब, एक खाते में</h2><ul class="ticks">' + ["एक ही Firebase खाते से Login", "हर टेस्ट का नतीजा आपके नाम से", "स्टूडेंट डैशबोर्ड और प्रगति", "JobAlert App वाला वही ID और Password"].map(function (x) { return "<li>" + ic("check") + x + "</li>"; }).join("") + "</ul></div><div class="auth-main card"><h1>' + title + "</h1><p class=\"muted\">" + sub + '</p>' + form + '</div></div>';
+    return '<div class="auth"><div class="auth-side"><a class="logo" href="#/"><img src="../assets/logo-mark.png" alt=""><span><b>' + ((C.brand || {}).name || "Job Alert") + '</b></span></a><h2>तैयारी का पूरा हिसाब, एक खाते में</h2><ul class="ticks">' + ["एक ही Firebase खाते से Login", "हर टेस्ट का नतीजा आपके नाम से", "स्टूडेंट डैशबोर्ड और प्रगति", "JobAlert App वाला वही ID और Password"].map(function (x) { return "<li>" + ic("check") + x + "</li>"; }).join("") + "</ul></div><div class=\"auth-main card\"><h1>' + title + "</h1><p class=\"muted\">" + sub + '</p>' + form + '</div></div>';
   }
   function authError(err) {
     var code = err && err.code || "";

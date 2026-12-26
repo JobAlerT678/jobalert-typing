@@ -112,6 +112,16 @@
       var dels = [], ins = [];
       while (k < raw.length && raw[k][0] !== "ok") { (raw[k][0] === "del" ? dels : ins).push(raw[k]); k++; }
       k--;
+      var joinedExpected = dels.map(function (d) { return d[1]; }).join("");
+      var joinedTyped = ins.map(function (v) { return v[2]; }).join("");
+      if (dels.length > 1 && ins.length === 1 && looseEq(joinedExpected, ins[0][2])) {
+        ops.push(["half", dels.map(function (d) { return d[1]; }).join(" "), ins[0][2]]);
+        continue;
+      }
+      if (ins.length > 1 && dels.length === 1 && looseEq(dels[0][1], joinedTyped)) {
+        ops.push(["half", dels[0][1], ins.map(function (v) { return v[2]; }).join(" ")]);
+        continue;
+      }
       var pairs = Math.min(dels.length, ins.length);
       for (var z = 0; z < pairs; z++) {
         var a = dels[z][1], b = ins[z][2];

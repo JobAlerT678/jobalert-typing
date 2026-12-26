@@ -59,7 +59,9 @@
   var LAYOUT_SUB = { kruti: "Remington Gail · Krutidev 010", inscript: "Unicode · Inscript कीबोर्ड", en: "QWERTY · SSC / DEO पैटर्न" };
   var EXAMS = [
     { id: "upsssc", name: "UPSSSC कनिष्ठ सहायक", en: "Junior Assistant", icon: "clip", layouts: ["kruti", "inscript", "en"], min: 5, target: { hi: 25, en: 30 }, about: "UPSSSC कनिष्ठ सहायक की अर्हकारी टंकण परीक्षा के अभ्यास हेतु: हिंदी 25 WPM, English 30 WPM; प्रत्येक भाषा के लिए 5 मिनट।" },
-    { id: "highcourt", name: "High Court / Civil Court", en: "Court Clerk & Assistant", icon: "scale", layouts: ["kruti", "inscript", "en"], min: 10, target: { hi: 25, en: 30 }, about: "कोर्ट क्लर्क, सहायक और कनिष्ठ लिपिक पदों के लिए न्यायालय से जुड़े विषयों पर पैसेज।" },
+    { id: "ahc-groupc", name: "AHC Junior Assistant / Paid Apprentice", en: "Group C Typing Test", icon: "scale", layouts: ["inscript", "en"], min: 10, target: { hi: 25, en: 30 }, ahc: "groupc", about: "Allahabad High Court Group C: English 300 शब्द / 10 मिनट / 30 WPM और Hindi Mangal Inscript 250 शब्द / 10 मिनट / 25 WPM. प्रत्येक भाषा 25 अंक।" },
+    { id: "ahc-steno", name: "AHC Stenographer Grade-III", en: "Stenographer Typing Practice", icon: "keyboard", layouts: ["inscript", "en"], min: 10, target: { hi: 25, en: 30 }, ahc: "steno", about: "AHC Stenographer Grade-III के English और Hindi typing practice sections. Stenography dictation/transcription इस typing module का हिस्सा नहीं है।" },
+    { id: "ahc-roaro", name: "AHC RO / ARO / Computer Assistant", en: "RO / ARO Computer Test", icon: "file", layouts: ["en"], min: 20, target: { hi: 25, en: 25 }, ahc: "roaro", about: "AHC RO/ARO/Computer Assistant: English computer passage, लगभग 500 शब्द, 20 मिनट, 50 अंक; qualifying target 25 अंक।" },
     { id: "ssc", name: "SSC CHSL / CGL (DEST)", en: "SSC Skill Test", icon: "keyboard", layouts: ["en", "inscript"], min: 15, target: { hi: 30, en: 35 }, about: "SSC स्किल टेस्ट जैसा अभ्यास, English और हिंदी यूनिकोड (मंगल) में।" },
     { id: "cpct", name: "CPCT अभ्यास", en: "CPCT Practice", icon: "grid", layouts: ["en", "inscript"], min: 15, target: { hi: 20, en: 30 }, about: "कंप्यूटर दक्षता प्रमाणन जैसी टाइपिंग का अभ्यास, English और मंगल में।" },
     { id: "police", name: "UP Police लिपिक / ASI", en: "Police Clerk Typing", icon: "shield", layouts: ["kruti", "en"], min: 10, target: { hi: 25, en: 30 }, about: "पुलिस विभाग की लिपिकीय भर्तियों जैसा टाइपिंग अभ्यास।" },
@@ -86,7 +88,7 @@
   ];
   var JOBS = [
     { id: "j1", t: "कनिष्ठ सहायक (टाइपिंग वाली भर्ती)", org: "राज्य अधीनस्थ सेवा चयन आयोग", cat: "राज्य", q: "12वीं + हिंदी टाइपिंग", st: "आवेदन जारी", exam: "upsssc" },
-    { id: "j2", t: "कोर्ट क्लर्क / कनिष्ठ लिपिक", org: "ज़िला न्यायालय", cat: "कोर्ट", q: "स्नातक + टाइपिंग टेस्ट", st: "जल्द आएगी", exam: "highcourt" },
+    { id: "j2", t: "AHC Junior Assistant / RO-ARO", org: "Allahabad High Court", cat: "कोर्ट", q: "पोस्ट-वार टाइपिंग टेस्ट", st: "अभ्यास उपलब्ध", exam: "ahc-groupc" },
     { id: "j3", t: "Data Entry Operator", org: "केंद्रीय विभाग", cat: "केंद्र", q: "12वीं + DEO स्पीड टेस्ट", st: "आवेदन जारी", exam: "deo" },
     { id: "j4", t: "पुलिस लिपिक / ASI (लिपिक)", org: "पुलिस भर्ती बोर्ड", cat: "पुलिस", q: "12वीं + टाइपिंग टेस्ट", st: "एडमिट कार्ड", exam: "police" },
     { id: "j5", t: "LDC / JSA स्किल टेस्ट", org: "कर्मचारी चयन आयोग", cat: "केंद्र", q: "12वीं + DEST", st: "रिज़ल्ट", exam: "ssc" },
@@ -154,9 +156,9 @@
       ex.layouts.forEach(function (lay) {
         passages().forEach(function (p) {
           if (p.lang !== langOf(lay)) return;
-          if (p.exams && p.exams.length && p.exams.indexOf(ex.id) < 0) return;
+          if (ex.ahc ? (!p.exams || p.exams.indexOf(ex.id) < 0) : (p.exams && p.exams.length && p.exams.indexOf(ex.id) < 0)) return;
           n++;
-          out.push({ id: ex.id + "~" + p.id + "~" + lay, exam: ex.id, pid: p.id, layout: lay, min: ex.id === "upsssc" ? 5 : (p.min || ex.min), title: "Test " + n + ": " + p.title, words: p.text.split(/\s+/).length, custom: !!p.custom, hidden: !!ex.hidden });
+          out.push({ id: ex.id + "~" + p.id + "~" + lay, exam: ex.id, pid: p.id, layout: lay, min: (ex.id === "upsssc" || ex.ahc) ? ex.min : (p.min || ex.min), title: "Test " + n + ": " + p.title, words: p.text.split(/\s+/).length, custom: !!p.custom, hidden: !!ex.hidden });
         });
       });
     });
@@ -468,7 +470,7 @@
   };
 
   function dailyTest() {
-    var ts = tests().filter(function (t) { return t.exam === "upsssc" || t.exam === "highcourt"; });
+    var ts = tests().filter(function (t) { return t.exam === "upsssc" || !!(exam(t.exam) && exam(t.exam).ahc); });
     return ts.length ? ts[dayIndex() % ts.length] : null;
   }
   VIEWS.daily = function () {
@@ -512,12 +514,12 @@
   VIEWS.test = function (id, flag) {
     var t = test(id); if (!t) return VIEWS.notfound();
     var e = exam(t.exam), p = passage(t.pid), u = user(), prefs = get("prefs", { bs: true, hl: true });
-    var isUpJr = e.id === "upsssc";
-    var preset = isUpJr ? 5 : (flag && flag.charAt(0) === "m" ? +flag.slice(1) : t.min);
+    var isUpJr = e.id === "upsssc", isAhc = !!(e && e.ahc);
+    var preset = (isUpJr || isAhc) ? e.min : (flag && flag.charAt(0) === "m" ? +flag.slice(1) : t.min);
     html(head("टेस्ट निर्देश", "", '<a href="#/">होम</a> / <a href="#/typing">टाइपिंग</a> / ' + (e.hidden ? "फ्री प्रैक्टिस" : '<a href="#/exam/' + e.id + '">' + esc(e.name) + "</a>")) +
       '<div class="grid g2 pre"><div class="card pad"><span class="kicker">' + esc(e.name) + "</span><h2>" + esc(t.title) + '</h2><div class="kv"><span>लेआउट</span><b>' + LAYOUT_FULL[t.layout] + "</b><span>शब्द</span><b>" + t.words + "</b><span>अभ्यर्थी</span><b>" + esc(u ? u.name : "Guest") + "</b></div>" +
-      (isUpJr ? '<div class="field"><span>समय</span><div class="seg"><button type="button" class="on" disabled>5 मिनट · निर्धारित</button></div></div>' : '<div class="field"><span>समय</span><div class="seg" id="durSeg">' + [2, 5, 10, 15, 20].map(function (m) { return '<button type="button" data-m="' + m + '" class="' + (m === preset ? "on" : "") + '">' + m + " मि.</button>"; }).join("") + "</div></div>") +
-      (isUpJr ? "" : '<label class="switch"><input type="checkbox" id="bs"' + (prefs.bs ? " checked" : "") + '><i></i><span>Backspace चालू</span></label>') + '<label class="switch"><input type="checkbox" id="hl"' + (prefs.hl ? " checked" : "") + "><i></i><span>टाइप करते समय सही/गलत रंग</span></label>" +
+      (isUpJr || isAhc ? '<div class="field"><span>समय</span><div class="seg"><button type="button" class="on" disabled>' + e.min + ' मिनट · निर्धारित</button></div></div>' : '<div class="field"><span>समय</span><div class="seg" id="durSeg">' + [2, 5, 10, 15, 20].map(function (m) { return '<button type="button" data-m="' + m + '" class="' + (m === preset ? "on" : "") + '">' + m + " मि.</button>"; }).join("") + "</div></div>") +
+      ((isUpJr || isAhc) ? "" : '<label class="switch"><input type="checkbox" id="bs"' + (prefs.bs ? " checked" : "") + '><i></i><span>Backspace चालू</span></label>') + '<label class="switch"><input type="checkbox" id="hl"' + (prefs.hl ? " checked" : "") + "><i></i><span>टाइप करते समय सही/गलत रंग</span></label>" +
       (u ? "" : '<p class="muted small">' + ic("lock") + ' Login करेंगे तो नतीजा आपके नाम से सेव होगा और Leaderboard में आएगा। <a href="#/login">Login</a></p>') +
       '<button class="btn btn-p lg block" id="go">' + ic("play") + " टेस्ट शुरू करें</button></div>" +
       '<div class="card pad"><h2>निर्देश</h2>' + (isUpJr ?
@@ -528,7 +530,7 @@
     var dur = preset;
     if (!isUpJr) on("#durSeg button", "click", function () { dur = +this.getAttribute("data-m"); [].forEach.call($app.querySelectorAll("#durSeg button"), function (b) { b.classList.toggle("on", +b.getAttribute("data-m") === dur); }); });
     $("go").onclick = function () {
-      var cfg = { min: dur, bs: isUpJr ? true : $("bs").checked, backspaceWindow: isUpJr ? 2 : 0, maxWords: isUpJr ? t.words : 0, upssscRule: isUpJr, hl: $("hl").checked };
+      var cfg = { min: dur, bs: (isUpJr || isAhc) ? true : $("bs").checked, backspaceWindow: isUpJr ? 2 : 0, maxWords: isUpJr ? t.words : 0, upssscRule: isUpJr, ahcRule: isAhc, hl: isAhc ? false : $("hl").checked };
       put("prefs", { bs: cfg.bs, hl: cfg.hl });
       current = runTest(t, p, cfg, flag === "daily");
     };
@@ -1080,7 +1082,7 @@
 
   var AAYOG = [
     { id: "upsssc", short: "UPSSSC", name: "उ.प्र. अधीनस्थ सेवा चयन आयोग", ini: "UP", tint: "sky", posts: [["upsssc", "कनिष्ठ सहायक / लिपिक"], ["deo", "कंप्यूटर व डेटा एंट्री ऑपरेटर"]] },
-    { id: "court", short: "High Court", name: "हाई कोर्ट व सिविल कोर्ट", ini: "HC", tint: "peach", posts: [["highcourt", "RO/ARO, कनिष्ठ लिपिक, कोर्ट क्लर्क"]] },
+    { id: "court", short: "AHC", name: "Allahabad High Court (AHC)", ini: "AHC", tint: "peach", posts: [["ahc-groupc", "Junior Assistant / Paid Apprentice"], ["ahc-steno", "Stenographer Grade-III"], ["ahc-roaro", "RO / ARO / Computer Assistant"]] },
     { id: "ssc", short: "SSC", name: "कर्मचारी चयन आयोग", ini: "SSC", tint: "mint", posts: [["ssc", "CHSL / CGL स्किल टेस्ट (DEST)"], ["deo", "CHSL DEO स्पीड टेस्ट"]] },
     { id: "police", short: "UP Police", name: "पुलिस भर्ती एवं प्रोन्नति बोर्ड", ini: "UPP", tint: "butter", posts: [["police", "लिपिक / ASI (लिपिक)"]] },
     { id: "cpct", short: "CPCT", name: "कंप्यूटर दक्षता प्रमाणन टेस्ट", ini: "CP", tint: "lav", posts: [["cpct", "CPCT टाइपिंग"]] },

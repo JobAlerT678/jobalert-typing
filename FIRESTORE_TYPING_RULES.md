@@ -120,3 +120,24 @@ match /mock_website_content/{contentId} {
 ```
 
 Publish this additional rule in Firebase Console → Firestore Database → Rules without replacing your existing rules. The Admin Panel writes to `mock_website_content/public`, and the JobAlerT Mock Website reads that document.
+
+
+## Contact form messages
+Add this match block inside the existing `match /databases/{database}/documents {` block. It allows visitors to submit messages, but only signed-in typing admins/owners to read or delete them. Do not replace your existing rules.
+```javascript
+match /typing_site_messages/{messageId} {
+  allow create: if request.resource.data.keys().hasOnly(["name", "from", "msg", "at", "status"])
+    && request.resource.data.name is string
+    && request.resource.data.name.size() > 0
+    && request.resource.data.name.size() <= 80
+    && request.resource.data.from is string
+    && request.resource.data.from.size() > 0
+    && request.resource.data.from.size() <= 120
+    && request.resource.data.msg is string
+    && request.resource.data.msg.size() > 0
+    && request.resource.data.msg.size() <= 4000
+    && request.resource.data.at is string
+    && request.resource.data.status == "new";
+  allow read, update, delete: if isTypingAdmin();
+}
+```

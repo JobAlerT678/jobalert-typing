@@ -99,7 +99,9 @@
     }
     var x = 0, y = 0, raw = [];
     while (x < n && y < m) {
-      if (x + 1 < n && y + 1 < m && B[x] === A[y + 1] && B[x + 1] === A[y]) { raw.push(["half", A[y] + " " + A[y + 1], B[x] + " " + B[x + 1]]); x += 2; y += 2; }
+      if (x + 1 < n && looseEq(A[y], B[x] + B[x + 1])) { raw.push(["half", A[y], B[x] + " " + B[x + 1]]); x += 2; y++; }
+      else if (y + 1 < m && looseEq(A[y] + A[y + 1], B[x])) { raw.push(["half", A[y] + " " + A[y + 1], B[x]]); x++; y += 2; }
+      else if (x + 1 < n && y + 1 < m && B[x] === A[y + 1] && B[x + 1] === A[y]) { raw.push(["half", A[y] + " " + A[y + 1], B[x] + " " + B[x + 1]]); x += 2; y += 2; }
       else if (B[x] === A[y]) { raw.push(["ok", A[y], B[x]]); x++; y++; }
       else if (dp[(x + 1) * W + y] >= dp[x * W + y + 1]) { raw.push(["ins", null, B[x]]); x++; }
       else { raw.push(["del", A[y], null]); y++; }
@@ -108,9 +110,9 @@
     // pair neighbouring del/ins into substitutions
     for (var k = 0; k < raw.length; k++) {
       var o = raw[k];
-      if (o[0] === "ok") { ops.push(o); continue; }
+      if (o[0] === "ok" || o[0] === "half") { ops.push(o); continue; }
       var dels = [], ins = [];
-      while (k < raw.length && raw[k][0] !== "ok") { (raw[k][0] === "del" ? dels : ins).push(raw[k]); k++; }
+      while (k < raw.length && raw[k][0] !== "ok" && raw[k][0] !== "half") { (raw[k][0] === "del" ? dels : ins).push(raw[k]); k++; }
       k--;
       var joinedExpected = dels.map(function (d) { return d[1]; }).join("");
       var joinedTyped = ins.map(function (v) { return v[2]; }).join("");

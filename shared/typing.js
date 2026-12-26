@@ -131,6 +131,7 @@
       else if (o[0] === "ins") { r.full++; r.extra++; }
       if (o[0] !== "ins") r.attempted++;
     });
+    r.half += (typed.match(/ {2,}/g) || []).length;
     return r;
   }
 
@@ -217,7 +218,7 @@
     while (p < cur.length && p < val.length && cur[p] === val[p]) p++;
     if (val.length < cur.length && p === val.length) {
       if (this.opt.backspace === false) { this.render(); return; }
-      if(this.backspaceWindow===2){var re=/\S+/g,m,starts=[];while((m=re.exec(this.raw)))starts.push(m.index);var cutoff=starts.length>2?starts[starts.length-2]:0;if(val.length<cutoff){this.render();return;}}
+      if(this.backspaceWindow===2){var visible=this.mode==="kruti"?krutiToUnicode(this.raw):this.raw;var re=/\S+/g,m,starts=[];while((m=re.exec(visible)))starts.push(m.index);var cutoff=starts.length>2?starts[starts.length-2]:0;if(val.length<cutoff){this.render();return;}}
       if (this.mode === "kruti") { while (this.raw && krutiToUnicode(this.raw).length > val.length) this.raw = this.raw.slice(0, -1); }
       else this.raw = val;
       this.backspaces++; this.render(); return;

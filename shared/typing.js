@@ -99,7 +99,8 @@
     }
     var x = 0, y = 0, raw = [];
     while (x < n && y < m) {
-      if (B[x] === A[y]) { raw.push(["ok", A[y], B[x]]); x++; y++; }
+      if (x + 1 < n && y + 1 < m && B[x] === A[y + 1] && B[x + 1] === A[y]) { raw.push(["half", A[y] + " " + A[y + 1], B[x] + " " + B[x + 1]]); x += 2; y += 2; }
+      else if (B[x] === A[y]) { raw.push(["ok", A[y], B[x]]); x++; y++; }
       else if (dp[(x + 1) * W + y] >= dp[x * W + y + 1]) { raw.push(["ins", null, B[x]]); x++; }
       else { raw.push(["del", A[y], null]); y++; }
     }
@@ -144,7 +145,7 @@
     this.total = (opt.minutes || 10) * 60;
     this.maxWords = +opt.maxWords || 0; this.backspaceWindow = +opt.backspaceWindow || 0; this.upssscRule = !!opt.upssscRule;
     this.elapsed = 0; this.t0 = 0;
-    this.keystrokes = 0; this.backspaces = 0;
+    this.keystrokes = 0; this.backspaces = 0; this.paragraphSlips = 0;
   }
   Engine.prototype.attach = function (ta) {
     var self = this; this.ta = ta;
@@ -167,7 +168,7 @@
       if (!e.cancelable) return; // composition on mobile: handled in "input"
       var t = e.inputType;
       if (t === "insertText") { e.preventDefault(); self.insert(e.data || ""); }
-      else if (t === "insertLineBreak" || t === "insertParagraph") { e.preventDefault(); self.insert(" "); }
+      else if (t === "insertLineBreak" || t === "insertParagraph") { e.preventDefault(); self.paragraphSlips++; self.insert(" "); }
       else if (t === "deleteContentBackward") { e.preventDefault(); self.backspace(1); }
       else if (t === "deleteWordBackward") { e.preventDefault(); self.backspace("word"); }
       else { e.preventDefault(); }
@@ -264,6 +265,7 @@
     clearInterval(this.timer);
     if (this.started) this.elapsed = Math.min(this.total, (Date.now() - this.t0) / 1000);
     var c = compare(this.passage, this.text);
+    if(this.paragraphSlips)c.half+=this.paragraphSlips;
     var mins = Math.max(this.elapsed, 1) / 60;
     var ks = this.typedKeystrokes();
     var gross = this.started ? (ks / 5) / mins : 0;

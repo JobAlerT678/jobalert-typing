@@ -139,7 +139,11 @@
     }
     return s.split("").reverse().join("");
   }
-  function passages() { return (window.JA_PASSAGES || []).concat(get("passages", [])); }
+  var CLOUD_ADMIN_CONTENT = {passages:[],mocks:[],mockExtra:{},jobs:[],notices:[]}, CLOUD_ADMIN_READY=false;
+  function adminContentPayload(){return {passages:get("passages",[]),mocks:get("mocks",[]),mockExtra:get("mockExtra",{}),jobs:get("jobs",[]),notices:get("notices",[]),updatedAt:new Date().toISOString()};}
+  function saveAdminContent(){var db=liveDb(),fb=window.JA_AUTH&&window.JA_AUTH.currentUser;if(!db||!fb||!ADMIN_ROLE||!ADMIN_ROLE.role)return Promise.resolve(false);var data=adminContentPayload();return db.collection("typing_site_content").doc("public").set(data).then(function(){CLOUD_ADMIN_CONTENT=data;CLOUD_ADMIN_READY=true;return true;}).catch(function(err){console.error("Admin content save failed",err);toast("Cloud में सेव नहीं हुआ: Firestore Rules जाँचें");return false;});}
+  function watchAdminContent(){var db=liveDb();if(!db)return function(){};return db.collection("typing_site_content").doc("public").onSnapshot(function(doc){if(doc.exists){var d=doc.data()||{};CLOUD_ADMIN_CONTENT={passages:Array.isArray(d.passages)?d.passages:[],mocks:Array.isArray(d.mocks)?d.mocks:[],mockExtra:d.mockExtra||{},jobs:Array.isArray(d.jobs)?d.jobs:[],notices:Array.isArray(d.notices)?d.notices:[]};CLOUD_ADMIN_READY=true;if(document.body.getAttribute("data-page")!=="admin")route();else if(["passages","mocks","jobs","notices"].indexOf((location.hash.split("/")[2]||"dash"))>=0)route();}else{CLOUD_ADMIN_READY=true;}},function(err){console.error("Admin content read failed",err);});}
+  function passages() {var all=(window.JA_PASSAGES||[]).concat(get("passages",[]),CLOUD_ADMIN_CONTENT.passages||[]),seen={};return all.filter(function(p){if(seen[p.id])return false;seen[p.id]=1;return true;});}
   function passage(id) { return passages().filter(function (p) { return p.id === id; })[0]; }
   function langOf(layout) { return layout === "en" ? "en" : "hi"; }
   function tests() {
@@ -161,8 +165,8 @@
   function test(id) { return tests().filter(function (t) { return t.id === id; })[0]; }
   function exam(id) { return EXAMS.filter(function (e) { return e.id === id; })[0]; }
   function shownExams() { return EXAMS.filter(function (e) { return !e.hidden; }); }
-  function notices() { return get("notices", []).concat(BASE_NOTICES); }
-  function jobs() { return get("jobs", []).concat(JOBS.map(function (j) { j.sample = true; return j; })); }
+  function notices() { return (CLOUD_ADMIN_CONTENT.notices||[]).concat(get("notices", [])).concat(BASE_NOTICES); }
+  function jobs() { return (CLOUD_ADMIN_CONTENT.jobs||[]).concat(get("jobs", [])).concat(JOBS.map(function (j) { j.sample = true; return j; })); }
   function attempts() { return get("attempts", []); }
   function mockAttempts() { return get("mockAttempts", []); }
   function liveDb() { return window.JA_DB || null; }
@@ -189,10 +193,10 @@
     catch(err){callback([],err);return function(){};}
   }
   function mocks() {
-    var extra = get("mockExtra", {});
+    var extra = Object.assign({}, CLOUD_ADMIN_CONTENT.mockExtra||{}, get("mockExtra", {}));
     return (window.JA_MOCKS || []).map(function (m) {
       return Object.assign({}, m, { qs: m.qs.concat(extra[m.id] || []) });
-    }).concat(get("mocks", []).map(function (m) { m.custom = true; return m; }));
+    }).concat((CLOUD_ADMIN_CONTENT.mocks||[]).concat(get("mocks", [])).map(function (m) { m.custom = true; return m; }));
   }
   function mock(id) { return mocks().filter(function (m) { return m.id === id; })[0]; }
   function dayIndex() { var d = new Date(); return Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 864e5); }
@@ -900,7 +904,7 @@
         '<div class="grid g2-1"><div class="card pad"><h2>पिछले 7 दिन की गतिविधि</h2><div class="bars">' + days.map(function (x) { return '<div><i style="height:' + (x[1] / mx * 100) + '%"><em>' + x[1] + "</em></i><span>" + x[0] + "</span></div>"; }).join("") + '</div></div><div class="card pad"><h2>सामग्री</h2><table class="table kvt"><tr><th>पैसेज</th><td>' + passages().length + "</td></tr><tr><th>मॉक / प्रश्न</th><td>" + mocks().length + " / " + mocks().reduce(function (s, m) { return s + m.qs.length; }, 0) + "</td></tr><tr><th>जॉब अलर्ट</th><td>" + jobs().length + "</td></tr><tr><th>Notices</th><td>" + notices().length + "</td></tr><tr><th>संदेश</th><td>" + get("messages", []).length + "</td></tr></table></div></div>" +
         '<div class="sec"><h2>हाल के टाइपिंग टेस्ट</h2><div id="adminRecentTyping">' + historyTable(at.slice(0, 6)) + '</div></div>';
     }
-    if (tab === "passages") body = '<div class="grid g2"><div class="card pad"><h2>नया पैसेज जोड़ें</h2><form id="pf" class="form"><label class="field"><span>शीर्षक</span><input name="title" required></label><label class="field"><span>भाषा</span><select name="lang"><option value="hi">हिंदी (यूनिकोड; कृतिदेव और मंगल दोनों में टेस्ट बनेंगे)</option><option value="en">English</option></select></label><label class="field"><span>परीक्षाएँ</span><select name="exams" multiple size="5">' + shownExams().map(function (e) { return '<option value="' + e.id + '" selected>' + esc(e.name) + "</option>"; }).join("") + '</select></label><label class="field"><span>समय (मिनट)</span><select name="min"><option value="">परीक्षा के अनुसार</option><option>5</option><option>10</option><option>15</option><option>20</option></select></label><label class="field"><span>पैसेज (बड़ा रखें, 20 मिनट के टेस्ट के लिए 1000+ शब्द)</span><textarea name="text" rows="8" required></textarea></label><p class="muted small" id="wc">0 शब्द</p><button class="btn btn-p">' + ic("plus") + ' पैसेज जोड़ें</button></form></div>' +
+    if (tab === "passages") body = '<div class="grid g2"><div class="card pad"><h2>नया पैसेज जोड़ें</h2><form id="pf" class="form"><label class="field"><span>शीर्षक</span><input name="title" required></label><label class="field"><span>भाषा</span><select name="lang"><option value="hi">हिंदी (यूनिकोड; कृतिदेव और मंगल दोनों में टेस्ट बनेंगे)</option><option value="en">English</option></select></label><label class="field"><span>परीक्षाएँ</span><select name="exams" multiple size="5">' + shownExams().map(function (e) { return '<option value="' + e.id + '">' + esc(e.name) + "</option>"; }).join("") + '</select><small class="muted">किसी एक/कुछ परीक्षा के लिए वही चुनें। कुछ भी select न करने पर पैसेज सभी परीक्षाओं में दिखेगा। मोबाइल में कई चुनने के लिए विकल्पों को एक-एक करके चुनें।</small></label><label class="field"><span>समय (मिनट)</span><select name="min"><option value="">परीक्षा के अनुसार</option><option>5</option><option>10</option><option>15</option><option>20</option></select></label><label class="field"><span>पैसेज (बड़ा रखें, 20 मिनट के टेस्ट के लिए 1000+ शब्द)</span><textarea name="text" rows="8" required></textarea></label><p class="muted small" id="wc">0 शब्द</p><button class="btn btn-p">' + ic("plus") + ' पैसेज जोड़ें</button></form></div>' +
       '<div class="card table-wrap"><div class="card-h"><h2>सभी पैसेज</h2></div><table class="table"><thead><tr><th>शीर्षक</th><th>भाषा</th><th>शब्द</th><th></th></tr></thead><tbody>' + passages().map(function (p) { return "<tr><td>" + esc(p.title) + "</td><td>" + (p.lang === "hi" ? "हिंदी" : "English") + "</td><td>" + p.text.split(/\s+/).length + "</td><td>" + (p.custom ? '<button class="btn btn-g sm" data-del="' + p.id + '">हटाएँ</button>' : '<span class="muted small">built-in</span>') + "</td></tr>"; }).join("") + "</tbody></table></div></div>";
     if (tab === "mocks") body = '<div class="grid g2"><div class="card pad"><h2>प्रश्न जोड़ें</h2><form id="qf" class="form"><label class="field"><span>मॉक</span><select name="mock">' + mocks().map(function (m) { return '<option value="' + m.id + '">' + esc(m.title) + " (" + m.qs.length + ")</option>"; }).join("") + '<option value="__new">+ नया मॉक बनाएँ</option></select></label><label class="field" id="nm" hidden><span>नए मॉक का नाम</span><input name="title" maxlength="60"></label><label class="field"><span>प्रश्न</span><textarea name="q" rows="3" required></textarea></label><div class="row2"><label class="field"><span>विकल्प A</span><input name="o0" required></label><label class="field"><span>विकल्प B</span><input name="o1" required></label><label class="field"><span>विकल्प C</span><input name="o2" required></label><label class="field"><span>विकल्प D</span><input name="o3" required></label></div><label class="field"><span>सही उत्तर</span><select name="a"><option value="0">A</option><option value="1">B</option><option value="2">C</option><option value="3">D</option></select></label><button class="btn btn-p">' + ic("plus") + ' प्रश्न जोड़ें</button></form></div>' +
       '<div class="card table-wrap"><div class="card-h"><h2>सभी मॉक</h2></div><table class="table"><thead><tr><th>मॉक</th><th>प्रश्न</th><th>समय</th><th>प्रयास</th></tr></thead><tbody>' + mocks().map(function (m) { return "<tr><td>" + esc(m.title) + (m.custom ? ' <span class="badge">नया</span>' : "") + "</td><td>" + m.qs.length + "</td><td>" + m.min + " मि.</td><td>" + mat.filter(function (a) { return a.mock === m.id; }).length + "</td></tr>"; }).join("") + "</tbody></table></div></div>";
@@ -959,9 +963,9 @@
       pf.onsubmit = function (ev) {
         ev.preventDefault(); var fd = new FormData(pf), ps = get("passages", []);
         ps.push({ id: "c-" + uid(), custom: true, title: String(fd.get("title")).trim(), lang: fd.get("lang"), text: String(fd.get("text")).replace(/\s+/g, " ").trim(), exams: fd.getAll("exams"), min: fd.get("min") ? +fd.get("min") : null });
-        put("passages", ps); toast("पैसेज जोड़ा गया, टेस्ट बन गए"); route();
+        put("passages", ps); saveAdminContent().then(function(ok){toast(ok?"पैसेज सभी छात्रों के लिए प्रकाशित":"पैसेज इस ब्राउज़र में सेव हुआ; Cloud publish जाँचें");route();});
       };
-      on("[data-del]", "click", function () { var id = this.getAttribute("data-del"); put("passages", get("passages", []).filter(function (p) { return p.id !== id; })); route(); });
+      on("[data-del]", "click", function () { var id = this.getAttribute("data-del"); put("passages", get("passages", []).filter(function (p) { return p.id !== id; })); saveAdminContent().then(function(){route();}); });
     }
     var qf = $("qf");
     if (qf) {
@@ -971,13 +975,13 @@
         if (mid === "__new") { var ms = get("mocks", []); ms.push({ id: "m-" + uid(), title: String(fd.get("title") || "नया मॉक").trim() || "नया मॉक", en: "Custom mock", min: 10, plus: 1, minus: 0.25, tag: "नया", qs: [q] }); put("mocks", ms); }
         else if ((get("mocks", []).filter(function (m) { return m.id === mid; })[0])) { var ms2 = get("mocks", []); ms2.forEach(function (m) { if (m.id === mid) m.qs.push(q); }); put("mocks", ms2); }
         else { var ex = get("mockExtra", {}); (ex[mid] = ex[mid] || []).push(q); put("mockExtra", ex); }
-        toast("प्रश्न जोड़ा गया"); route();
+        saveAdminContent().then(function(){toast("प्रश्न जोड़ा गया");route();});
       };
     }
     var jf = $("jf");
-    if (jf) jf.onsubmit = function (ev) { ev.preventDefault(); var fd = new FormData(jf), js = get("jobs", []); js.unshift({ id: "u-" + uid(), t: String(fd.get("t")).trim(), org: String(fd.get("org")).trim(), cat: fd.get("cat"), st: fd.get("st"), q: String(fd.get("q")).trim(), dates: String(fd.get("dates")).trim(), exam: fd.get("exam") }); put("jobs", js); toast("सूचना जोड़ी गई"); route(); };
+    if (jf) jf.onsubmit = function (ev) { ev.preventDefault(); var fd = new FormData(jf), js = get("jobs", []); js.unshift({ id: "u-" + uid(), t: String(fd.get("t")).trim(), org: String(fd.get("org")).trim(), cat: fd.get("cat"), st: fd.get("st"), q: String(fd.get("q")).trim(), dates: String(fd.get("dates")).trim(), exam: fd.get("exam") }); put("jobs", js); saveAdminContent().then(function(){toast("भर्ती सूचना जोड़ी गई");route();}); };
     var nf = $("nf");
-    if (nf) nf.onsubmit = function (ev) { ev.preventDefault(); var fd = new FormData(nf), n = get("notices", []); n.unshift({ d: new Date().toISOString().slice(0, 10), t: String(fd.get("t")).trim(), tag: String(fd.get("tag")).trim() || "नया" }); put("notices", n); toast("Notice जोड़ा गया"); route(); };
+    if (nf) nf.onsubmit = function (ev) { ev.preventDefault(); var fd = new FormData(nf), n = get("notices", []); n.unshift({ d: new Date().toISOString().slice(0, 10), t: String(fd.get("t")).trim(), tag: String(fd.get("tag")).trim() || "नया" }); put("notices", n); saveAdminContent().then(function(){toast("Notice जोड़ा गया");route();}); };
     if(stopAdminLive.length)return {destroy:function(){stopAdminLive.forEach(function(stop){if(typeof stop==="function")stop();});}};
   };
 
@@ -1223,6 +1227,7 @@
       if (C.simple) sShell(); else shell();
       window.addEventListener("hashchange", route);
       if(window.JA_AUTH&&window.JA_AUTH.onAuthStateChanged){window.JA_AUTH.onAuthStateChanged(function(fb){ADMIN_CHECK_UID=fb?fb.uid:"";ADMIN_ROLE=null;if(fb){var ss=get("session",null);saveLiveProfile(fb,fb.displayName||fb.email,ss&&ss.id===fb.uid?ss.exam:"");checkAdminRole(fb).then(function(){if(document.body.getAttribute("data-page")==="admin")route();updateUserBox();});}else{if(document.body.getAttribute("data-page")==="admin")route();updateUserBox();}});}
+      if(window.JA_DB){window.JASiteAdminContentStop=watchAdminContent();}
       route();
     }
   };

@@ -156,6 +156,7 @@
   var SSC_EN_PASSAGES = ["en-1","ahc-en","en-3","en-4","ssc-en-5"];
   var SSC_CHSL_EN_PASSAGES = ["chsl-en-1","en-1","ahc-en","en-3","en-4"];
   var SSC_HI_PASSAGES = ["hi-1","ahc-hi","hi-3","hi-4","hi-5"];
+  var SSC_DEO_PASSAGES = ["deo-en-1","deo-en-2","deo-en-3","deo-en-4","deo-en-5"];
   function tests() {
     var out = [];
     EXAMS.forEach(function (ex) {
@@ -165,7 +166,7 @@
           if (p.lang !== langOf(lay)) return;
           var isSSC = ["ssc-cgl","chsl-deo","chsl-english","chsl-deo-8000","chsl-deo-15000"].indexOf(ex.id) >= 0;
           if (isSSC) {
-            var allowed = lay === "en" ? (ex.id === "chsl-english" ? SSC_CHSL_EN_PASSAGES : SSC_EN_PASSAGES) : SSC_HI_PASSAGES;
+            var allowed = lay === "en" ? (isDeo ? SSC_DEO_PASSAGES : (ex.id === "chsl-english" ? SSC_CHSL_EN_PASSAGES : SSC_EN_PASSAGES)) : SSC_HI_PASSAGES;
             if (allowed.indexOf(p.id) < 0) return;
           } else if (ex.ahc ? (!p.exams || p.exams.indexOf(ex.id) < 0) : (p.exams && p.exams.length && p.exams.indexOf(ex.id) < 0)) return;
           n++;

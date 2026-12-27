@@ -1213,6 +1213,40 @@ body{background:linear-gradient(180deg,#f4f1e8 0%,#efecdf 55%,#f4f0e6 100%)!impo
 .jd-course-column .agrid>.jd-exam-box:nth-child(6n+5){background:linear-gradient(115deg,#bd7186,#9e536b)!important;border-color:#9e536b!important}
 .jd-course-column .agrid>.jd-exam-box:nth-child(6n){background:linear-gradient(115deg,#528f9b,#397581)!important;border-color:#397581!important}
 
+
+/* Give the three Exam Practice Room cards distinct soft colors */
+.jd-room-grid .jd-room:nth-child(1){
+ background:linear-gradient(140deg,#dce9ff 0%,#eef4ff 100%)!important;
+ border-color:#a9c2ee!important;box-shadow:0 5px 14px rgba(52,91,145,.10)!important
+}
+.jd-room-grid .jd-room:nth-child(2){
+ background:linear-gradient(140deg,#dcefe4 0%,#f0f8f1 100%)!important;
+ border-color:#afd0b9!important;box-shadow:0 5px 14px rgba(57,118,94,.10)!important
+}
+.jd-room-grid .jd-room:nth-child(3){
+ background:linear-gradient(140deg,#f7e4c9 0%,#fff5e8 100%)!important;
+ border-color:#e4c49a!important;box-shadow:0 5px 14px rgba(183,123,53,.10)!important
+}
+.jd-room-grid .jd-room:nth-child(1) .jd-room-ic{background:#c3d8ff!important;color:#244f91!important}
+.jd-room-grid .jd-room:nth-child(2) .jd-room-ic{background:#c4e3ce!important;color:#286448!important}
+.jd-room-grid .jd-room:nth-child(3) .jd-room-ic{background:#f1d4aa!important;color:#8c5a20!important}
+.jd-room-grid .jd-room h3{color:#20324c!important}
+.jd-room-grid .jd-room p{color:#53647b!important}
+.jd-room-grid .jd-room>a{background:rgba(255,255,255,.58)!important;border-color:rgba(80,100,130,.22)!important;color:#294b78!important}
+.jd-room-grid .jd-room:hover{transform:translateY(-2px);box-shadow:0 9px 18px rgba(45,65,90,.14)!important}
+/* Lipibot assistant panel gets a gentle lavender-blue identity */
+.jd-assistant{
+ background:linear-gradient(135deg,#e7e1fa 0%,#e4edff 55%,#f3f0ff 100%)!important;
+ border-color:#c5b9e8!important;
+ box-shadow:0 10px 24px rgba(91,77,151,.13)!important
+}
+.jd-assistant:after{background:radial-gradient(circle,#c8d8ff 0%,rgba(200,216,255,0) 70%)!important}
+.jd-assistant-head{border-bottom-color:rgba(105,91,157,.18)!important}
+.jd-bot-icon{background:#d4cbf1!important}
+.jd-assistant-head b,.jd-assistant h3{color:#263d70!important}
+.jd-assistant p,.jd-assistant-head small{color:#56658a!important}
+.jd-assistant-links a{background:rgba(255,255,255,.62)!important;border:1px solid rgba(105,91,157,.16)!important;color:#34558e!important}
+
 </style>
 </head>
 <body>
@@ -1249,7 +1283,7 @@ body{background:linear-gradient(180deg,#f4f1e8 0%,#efecdf 55%,#f4f0e6 100%)!impo
 <script src="../shared/passages.js?v=39"></script>
 <script src="../shared/typing.js?v=41"></script>
 <script src="../shared/mocks.js?v=31"></script>
-<script src="../shared/app.js?v=90"></script>
+<script src="../shared/app.js?v=91"></script>
 <script>
 JASite.init({ns:"s1",simple:true,theme:"light",brand:{name:"JobAlertTyping"}});
 (function(){

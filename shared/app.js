@@ -580,7 +580,8 @@
       onTick: function (left, l) {
         $("timer").textContent = JA.fmtTime(left);
         $("timer").classList.toggle("low", left <= 60);
-        $("sp").innerHTML = Math.round(l.gross) + " <small>WPM</small>";\n        if(isSscCgl){$("sscTypedKeys").textContent=eng.keystrokes;$("sscBackspaces").textContent=eng.backspaces;$("sscKeyErrors").textContent=Math.max(0,eng.keystrokes-eng.typedKeystrokes());$("sscWordErrors").textContent=l.wrongLive;$("sscPending").textContent=Math.max(0,words-(l.typedWords||0));}
+        $("sp").innerHTML = Math.round(l.gross) + " <small>WPM</small>";
+        if(isSscCgl){$("sscTypedKeys").textContent=eng.keystrokes;$("sscBackspaces").textContent=eng.backspaces;$("sscKeyErrors").textContent=Math.max(0,eng.keystrokes-eng.typedKeystrokes());$("sscWordErrors").textContent=l.wrongLive;$("sscPending").textContent=Math.max(0,words-(l.typedWords||0));}
         $("pg").style.width = (100 * (1 - left / (cfg.min * 60))) + "%";
         if (l.elapsed - last >= 5) { last = l.elapsed; samples.push([Math.round(l.elapsed), Math.round(l.gross * 10) / 10]); }
       },

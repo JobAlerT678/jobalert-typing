@@ -1400,7 +1400,7 @@
   function sHome() {
     var daily = dailyTest(), n = visibleTests().length, b = C.brand || {};
     var dp = daily ? passage(daily.pid) : null;
-    var live = daily ? '<a class="jd-live" href="#/daily"><span class="jd-live-dot"></span><span><b>आज का Live Typing पैसेज</b><small>' + esc(dp ? dp.title : daily.title) + ' · ' + LAYOUT[daily.layout] + ' · ' + daily.min + ' मिनट</small></span><strong>अभी टाइप करें ' + ic("arrow") + '</strong></a>' : '';
+    var live = daily ? '<a class="jd-live" href="#/daily"><span class="jd-live-dot"></span><span><b>आज का <span class="jd-live-label">Live</span> Typing पैसेज</b><small>' + esc(dp ? dp.title : daily.title) + ' · ' + LAYOUT[daily.layout] + ' · ' + daily.min + ' मिनट</small></span><strong>अभी टाइप करें ' + ic("arrow") + '</strong></a>' : '';
     var srch = '<form class="s-search jd-search" id="hsf" role="search"><span class="ss-ic">' + ic("search") + '</span><input id="hsq" placeholder="टेस्ट खोजें — UPSSSC, कोर्ट, SSC, मंगल..." aria-label="टेस्ट खोजें"><button class="btn s-main">खोजें</button></form>';
     var chips = [["UPSSSC","UPSSSC"],["SSC CHSL/CGL","SSC"],["High Court","AHC"],["UP Police","UP Police"],["Railway","Railway"],["CPCT","CPCT"]];
     var quick = chips.map(function(x){return '<a class="jd-chip" href="#/exams/' + encodeURIComponent(x[1]) + '">' + x[0] + '</a>';}).join("");

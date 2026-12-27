@@ -613,7 +613,7 @@
     $("quickFontDown").onclick=function(){fontSize=Math.max(14,fontSize-1);setTypingFont();};
     $("quickFontReset").onclick=function(){fontSize=20;setTypingFont();};
     $("quickFontUp").onclick=function(){fontSize=Math.min(32,fontSize+1);setTypingFont();};
-    function setTypingFont(){ $("ta").style.fontSize=fontSize+"px"; $("passage").style.fontSize=(t.layout==="en"?fontSize-1:fontSize)+"px"; $("tsFontValue").textContent=fontSize; fitPassage(); }
+    function setTypingFont(){ $("passage").style.fontSize=(t.layout==="en"?fontSize-1:fontSize)+"px"; $("tsFontValue").textContent=fontSize; fitPassage(); }
     function fitPassage(){var box=$("passage"),base=(t.layout==="en"?fontSize-1:fontSize);box.classList.toggle("fit-compact",true);box.style.fontSize=base+"px";var floor=t.layout==="en"?13:15;while(box.scrollHeight>box.clientHeight+2&&base>floor){base-=1;box.style.fontSize=base+"px";}}
     window.addEventListener("resize",fitPassage);
 

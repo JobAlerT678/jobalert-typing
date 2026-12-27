@@ -282,7 +282,6 @@ body.testing .side-res,body[data-page="result"] .side-res,body[data-page="mockre
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-storage-compat.js"></script>
 <script>
   (function () {
     // Firebase is optional for rendering the public site. If a CDN script
@@ -305,7 +304,6 @@ body.testing .side-res,body[data-page="result"] .side-res,body[data-page="mockre
       // Shared Firebase Authentication only; student data remains namespaced.
       window.JA_AUTH = firebase.auth();
       window.JA_DB = firebase.firestore();
-      window.JA_STORAGE = firebase.storage();
     } catch (e) {
       console.error("Firebase initialization failed; public site will still load.", e);
     }

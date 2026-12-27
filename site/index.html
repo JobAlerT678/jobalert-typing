@@ -1149,6 +1149,47 @@ body{background:linear-gradient(180deg,#fff 0%,#fbfaff 48%,#f7f8ff 100%)!importa
  .jd-course-column .jd-exam-box{border-radius:13px;padding:11px!important}
 }
 
+
+/* Warm ivory + rich dashboard palette inspired by the reference */
+html,body{background:#f1eee4!important}
+body{background:linear-gradient(180deg,#f4f1e8 0%,#efecdf 55%,#f4f0e6 100%)!important}
+.s-hero,.jd-hero{background:linear-gradient(125deg,#f0ede2 0%,#f6f2e8 55%,#eae7dc 100%)!important}
+.jd-search-wrap{background:transparent!important}
+.jd-assistant,.jd-course-column{background:linear-gradient(145deg,#f8f5eb 0%,#eeeadd 100%)!important;border-color:#d9d2bf!important}
+.jd-room{background:#faf8f0!important;border-color:#d8d0bd!important}
+.jd-feature.jd-rose{background:#f3d0bd!important;border-color:#d9a58e!important}
+.jd-feature.jd-mint{background:#d5e5d8!important;border-color:#a9c5b0!important}
+.jd-feature.jd-blue{background:#c7d8ee!important;border-color:#91add1!important}
+.jd-feature.jd-gold{background:#f1dfb1!important;border-color:#d6bd7d!important}
+.s-board{background:#faf8f0!important;border-color:#d9d2bf!important}
+.s-board-h{background:linear-gradient(110deg,#e9e1ce,#e8e5d9)!important}
+.s-board .lb-entry{background:#fbfaf5!important}
+.s-ftr-body{background:#282722!important}
+.s-ftr,.s-ftr h4{color:#f7f3e8!important}
+.s-ftr a{color:#e1d8c5!important}
+/* Course selection cards use deeper, high-contrast fills */
+.jd-course-column .jd-exam-box,.jd-hero .jd-course-column .jd-exam-box{
+  border:1px solid transparent!important;
+  box-shadow:0 4px 11px rgba(40,38,30,.13)!important;
+}
+.jd-course-column .agrid>.jd-exam-box:nth-child(6n+1){background:linear-gradient(115deg,#345b91,#244574)!important;border-color:#244574!important}
+.jd-course-column .agrid>.jd-exam-box:nth-child(6n+2){background:linear-gradient(115deg,#39765e,#285b48)!important;border-color:#285b48!important}
+.jd-course-column .agrid>.jd-exam-box:nth-child(6n+3){background:linear-gradient(115deg,#b77b35,#936026)!important;border-color:#936026!important}
+.jd-course-column .agrid>.jd-exam-box:nth-child(6n+4){background:linear-gradient(115deg,#7452a3,#583b82)!important;border-color:#583b82!important}
+.jd-course-column .agrid>.jd-exam-box:nth-child(6n+5){background:linear-gradient(115deg,#a94f67,#85384f)!important;border-color:#85384f!important}
+.jd-course-column .agrid>.jd-exam-box:nth-child(6n){background:linear-gradient(115deg,#347b89,#245d69)!important;border-color:#245d69!important}
+.jd-course-column .jd-exam-initial{background:rgba(255,255,255,.17)!important;color:#fff!important;box-shadow:none!important;border:1px solid rgba(255,255,255,.22)}
+.jd-course-column .jd-exam-name b,.jd-course-column .jd-exam-name small,
+.jd-course-column .jd-exam-count,.jd-course-column .jd-exam-open{color:#fff!important}
+.jd-course-column .jd-exam-name b{font-weight:900!important}
+.jd-course-column .jd-exam-name small,.jd-course-column .jd-exam-count{opacity:.86}
+.jd-course-column .jd-exam-box:hover{filter:brightness(1.08) saturate(1.08);transform:translateY(-2px);box-shadow:0 8px 17px rgba(40,38,30,.2)!important}
+.bnav{background:rgba(250,248,240,.98)!important}
+@media(max-width:760px){
+ body{background:#f1eee4!important}
+ .jd-course-column{background:#eeeadd!important}
+}
+
 </style>
 </head>
 <body>
@@ -1185,7 +1226,7 @@ body{background:linear-gradient(180deg,#fff 0%,#fbfaff 48%,#f7f8ff 100%)!importa
 <script src="../shared/passages.js?v=39"></script>
 <script src="../shared/typing.js?v=41"></script>
 <script src="../shared/mocks.js?v=31"></script>
-<script src="../shared/app.js?v=88"></script>
+<script src="../shared/app.js?v=89"></script>
 <script>
 JASite.init({ns:"s1",simple:true,theme:"light",brand:{name:"JobAlertTyping"}});
 (function(){

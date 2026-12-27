@@ -159,11 +159,11 @@
         passages().forEach(function (p) {
           if (p.lang !== langOf(lay)) return;
            if (ex.id === "ssc-cgl" && p.id !== "en-1") return;
-           if (ex.id === "chsl-english" && p.id !== "chsl-en-1") return;
+           if (ex.id === "chsl-english" && p.id !== "en-1") return;
            if (ex.id === "chsl-deo" && p.id !== "hi-1") return;
           if (ex.ahc ? (!p.exams || p.exams.indexOf(ex.id) < 0) : (p.exams && p.exams.length && p.exams.indexOf(ex.id) < 0)) return;
           n++;
-          var wordLimit = ex.id === "chsl-english" ? 350 : ex.id === "chsl-deo" ? 300 : ex.ahc === "roaro" ? 500 : ex.ahc ? (lay === "en" ? 300 : 250) : (ex.id === "upsssc" ? (lay === "en" ? 350 : 225) : 0);
+          var wordLimit = ex.id === "chsl-english" ? 400 : ex.id === "chsl-deo" ? 350 : ex.ahc === "roaro" ? 500 : ex.ahc ? (lay === "en" ? 300 : 250) : (ex.id === "upsssc" ? (lay === "en" ? 350 : 225) : 0);
            var charLimit = ex.id === "ssc-cgl" ? 2000 : 0;
           var passageWords = p.text.trim().split(/\s+/);
           out.push({ id: ex.id + "~" + p.id + "~" + lay, exam: ex.id, pid: p.id, layout: lay, min: (ex.id === "upsssc" || ex.ahc) ? ex.min : (p.min || ex.min), title: "Test " + n + ": " + p.title, words: wordLimit ? Math.min(wordLimit, passageWords.length) : (charLimit ? p.text.trim().slice(0,charLimit).replace(/\s+\S*$/,"").trim().split(/\s+/).filter(Boolean).length : passageWords.length), wordLimit: wordLimit, charLimit: charLimit, custom: !!p.custom, hidden: !!ex.hidden });

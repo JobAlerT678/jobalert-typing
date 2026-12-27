@@ -306,7 +306,7 @@
     document.body.classList.toggle("guest", !u);
     if (!el) return;
     el.innerHTML = u ? '<a href="#/dashboard" class="ubtn user"><span class="av">' + esc(u.name.charAt(0).toUpperCase()) + "</span><span class=\"un\">" + esc(u.name.split(" ")[0]) + "</span></a>"
-      : '<a href="#/login" class="ubtn ghost">Login</a><a href="#/register" class="ubtn solid">फ्री रजिस्टर</a>';
+      : '<a href="#/login" class="ubtn solid auth-entry">Login / Sign up</a>';
     var d = $("drawerUser");
     if (d) d.innerHTML = u ? '<div class="du"><span class="av">' + esc(u.name.charAt(0)) + "</span><div><b>" + esc(u.name) + "</b><small>" + (u.admin ? "Admin" : "Student") + '</small></div></div><button class="btn btn-g sm" id="dOut">' + ic("logout") + " Logout</button>"
       : '<a class="btn btn-p" href="#/login">Login / Register</a>';
@@ -1405,7 +1405,7 @@
       '<section class="wrap s-sec"><div class="s-steps">' + steps.map(function (s, i) { return '<div class="s-step t-' + s[0] + '"><i>' + (i + 1) + "</i>" + ic(s[1]) + "<b>" + s[2] + "</b><p>" + s[3] + "</p></div>"; }).join("") + "</div></section>" +
       '<section class="wrap s-sec"><div class="s-board card"><div class="s-board-h"><div><h2>🏁 स्पीड बोर्ड</h2><p>छात्रों के हाल के टेस्ट: Gross और Net speed।</p></div><a class="btn s-soft" href="#/leaderboard">पूरा Leaderboard ' + ic("arrow") + '</a></div><div id="rtHome"></div></div></section>' +
       '<section class="wrap s-sec"><div class="s-feats">' + feats.map(function (f) { return '<div class="s-feat t-' + f[0] + '"><b>' + f[1] + "</b><span>" + f[2] + "</span></div>"; }).join("") + "</div></section>" +
-      '<section class="wrap s-sec"><div class="s-tiles"><a class="s-tile t-peach" href="#/leaderboard">' + ic("trophy") + '<b>Leaderboard</b><p>टॉप टाइपिस्ट और All India Rank</p></a><a class="s-tile t-mint" href="#/mocks">' + ic("clip") + '<b>मॉक टेस्ट</b><p>Job Alert की फ़्री टेस्ट सीरीज़</p></a><a class="s-tile t-butter" href="#/learn">' + ic("book") + "<b>टाइपिंग सीखें</b><p>होम रो से वाक्य तक, स्क्रीन कीबोर्ड के साथ</p></a></div></section>" + bookStrip() + joinBlock(), true);
+      '<section class="wrap s-sec"><div class="s-tiles"><a class="s-tile t-peach" href="#/leaderboard">' + ic("trophy") + '<b>Leaderboard</b><p>टॉप टाइपिस्ट और All India Rank</p></a><a class="s-tile t-mint" href="#/mocks">' + ic("clip") + '<b>मॉक टेस्ट</b><p>Job Alert की फ़्री टेस्ट सीरीज़</p></a><a class="s-tile t-butter" href="#/learn">' + ic("book") + "<b>टाइपिंग सीखें</b><p>होम रो से वाक्य तक, स्क्रीन कीबोर्ड के साथ</p></a></div></section>" + bookStrip(), true);
     var stopHomeBoard=bindLiveTable($("rtHome"),5);
     runStrip($("bmq"));
     $("hsf").onsubmit = function (ev) { ev.preventDefault(); var q = $("hsq").value.trim(); location.hash = "#/exams/" + encodeURIComponent(q || ""); };

@@ -241,6 +241,7 @@
   };
   Engine.prototype.resync = function () {
     var val = this.ta.value;
+    if(this.maxChars && val.length>this.maxChars)val=val.slice(0,this.maxChars);
     if (val === this.text) return;
     if (this.finished) { this.render(); return; }
     var cur = this.text, p = 0;

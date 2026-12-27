@@ -178,7 +178,7 @@
     });
     ta.addEventListener("keydown", function (e) {
       if (self.finished) { e.preventDefault(); return; }
-      if (/^(Arrow|Home|End|PageUp|PageDown)/.test(e.key)) e.preventDefault();
+      if (/^(Arrow|Home|End|PageUp|PageDown)/.test(e.key) && !self.opt.allowArrows) e.preventDefault();
       if ((e.ctrlKey || e.metaKey) && /^[azxcv]$/i.test(e.key)) e.preventDefault();
       if (e.key === "Tab") e.preventDefault();
       if (self.opt.onKey) self.opt.onKey(e, true);
@@ -308,21 +308,21 @@
     if (this.finished) return; this.finished = true;
     clearInterval(this.timer);
     if (this.started) this.elapsed = Math.min(this.total, (Date.now() - this.t0) / 1000);
-    var c = compare(this.passage, this.text, this.ahcRule, this.sscRule);
+    var c = compare(this.passage, this.text, this.ahcRule || this.opt.cpctRule, this.sscRule);
     if(this.paragraphSlips){if(this.ahcRule)c.full+=this.paragraphSlips;else c.half+=this.paragraphSlips;}
     var mins = (this.ahcRule ? this.total : Math.max(this.elapsed, 1)) / 60;
     var ks = this.typedKeystrokes();
     var gross = this.started ? (ks / 5) / mins : 0;
     var errors = c.full + c.half / 2;
     var upPenalty = Math.max(0, errors - 5) * 5;
-    var net = this.upssscRule ? Math.max(0, ((ks / 5) - upPenalty) / (this.total / 60)) : (this.sscRule ? gross : Math.max(0, gross - errors / mins));
+    var net = this.opt.cpctRule ? c.correct / 15 : (this.upssscRule ? Math.max(0, ((ks / 5) - upPenalty) / (this.total / 60)) : (this.sscRule ? gross : Math.max(0, gross - errors / mins)));
     var res = {
       reason: why || "submit", minutes: mins, elapsed: this.elapsed, totalTime: this.total,
       keystrokes: ks, backspaces: this.backspaces, passageWords: this.pWords.length,
       typedWords: c.typedWords, correct: c.correct, full: c.full, half: c.half,
       wrong: c.wrong, omitted: c.omitted, extra: c.extra, errors: errors,
       gross: gross, net: net, penaltyWords: upPenalty,
-      wordSpeed: c.typedWords / mins,
+      wordSpeed: this.opt.cpctRule ? c.correct / 15 : c.typedWords / mins,
       accuracy: c.typedWords ? Math.max(0, 100 * c.correct / Math.max(1, c.correct + c.full + c.half)) : 0,
       errorPct: this.sscRule ? (this.pWords.length ? 100 * errors / this.pWords.length : 0) : (c.typedWords ? 100 * errors / c.typedWords : 0),
       totalKeyDepressions: this.keystrokes, keyDepressionsTyped: Array.from(this.text).length,

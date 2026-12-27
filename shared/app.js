@@ -62,9 +62,9 @@
     { id: "ahc-groupc", name: "AHC Junior Assistant / Paid Apprentice", en: "Group C Typing Test", icon: "scale", layouts: ["inscript", "en"], min: 10, target: { hi: 25, en: 30 }, ahc: "groupc", about: "Allahabad High Court Group C: English 300 शब्द / 10 मिनट / 30 WPM और Hindi Mangal Inscript 250 शब्द / 10 मिनट / 25 WPM. प्रत्येक भाषा 25 अंक।" },
     { id: "ahc-steno", name: "AHC Stenographer Grade-III", en: "Stenographer Typing Practice", icon: "keyboard", layouts: ["inscript", "en"], min: 10, target: { hi: 25, en: 30 }, ahc: "steno", about: "AHC Stenographer Grade-III के English और Hindi typing practice sections. Stenography dictation/transcription इस typing module का हिस्सा नहीं है।" },
     { id: "ahc-roaro", name: "AHC RO / ARO / Computer Assistant", en: "RO / ARO Computer Test", icon: "file", layouts: ["en"], min: 20, target: { hi: 25, en: 25 }, ahc: "roaro", about: "AHC RO/ARO/Computer Assistant: English computer passage, लगभग 500 शब्द, 20 मिनट, 50 अंक; qualifying target 25 अंक।" },
-    { id: "ssc-cgl", name: "SSC CGL DEST", en: "English Data Entry Skill Test", icon: "keyboard", layouts: ["en"], min: 15, target: { hi: 0, en: 35 }, about: "SSC CGL DEST English typing / data entry skill test अभ्यास। निर्धारित अवधि 15 मिनट; TCS Layout को ON या OFF करके दोनों प्रकार के interface में अभ्यास करें।" },
-    { id: "chsl-deo", name: "SSC CHSL DEO", en: "Hindi DEO Typing Practice", icon: "keyboard", layouts: ["inscript"], min: 15, target: { hi: 30, en: 0 }, about: "SSC CHSL DEO के लिए हिंदी मंगल (Inscript) typing practice।" },
-    { id: "chsl-english", name: "SSC CHSL English", en: "English Typing Test", icon: "keyboard", layouts: ["en"], min: 10, target: { hi: 0, en: 36 }, about: "SSC CHSL JSA/LDC English typing practice: लगभग 1800 key depressions, 10 मिनट, word-based या keystroke-based अभ्यास और अधिकतम 500 शब्द।" },
+    { id: "ssc-cgl", name: "SSC CGL DEST", en: "English Data Entry Skill Test", icon: "keyboard", layouts: ["en"], min: 15, target: { hi: 0, en: 0 }, about: "SSC CGL DEST: 15 मिनट, लगभग 2,000 key depressions; qualifying test. Category-wise error limits लागू होते हैं।" },
+    { id: "chsl-deo", name: "SSC CHSL Hindi (LDC/JSA)", en: "Hindi Typing Test · Mangal", icon: "keyboard", layouts: ["inscript"], min: 10, target: { hi: 30, en: 0 }, about: "SSC CHSL LDC/JSA Hindi typing: 10 मिनट, 30 WPM (लगभग 9,000 key depressions/hour); Mangal font only. यह DEO Skill Test नहीं है।" },
+    { id: "chsl-english", name: "SSC CHSL English (LDC/JSA)", en: "English Typing Test", icon: "keyboard", layouts: ["en"], min: 10, target: { hi: 0, en: 35 }, about: "SSC CHSL LDC/JSA English typing: 10 मिनट, 35 WPM (लगभग 10,500 key depressions/hour)." },
     { id: "cpct", name: "CPCT अभ्यास", en: "CPCT Practice", icon: "grid", layouts: ["en", "inscript"], min: 15, target: { hi: 20, en: 30 }, about: "कंप्यूटर दक्षता प्रमाणन जैसी टाइपिंग का अभ्यास, English और मंगल में।" },
     { id: "police", name: "UP Police लिपिक / ASI", en: "Police Clerk Typing", icon: "shield", layouts: ["kruti", "en"], min: 10, target: { hi: 25, en: 30 }, about: "पुलिस विभाग की लिपिकीय भर्तियों जैसा टाइपिंग अभ्यास।" },
     { id: "deo", name: "Data Entry Operator", en: "DEO Speed Test", icon: "chart", layouts: ["en", "inscript"], min: 15, target: { hi: 25, en: 35 }, about: "डेटा एंट्री ऑपरेटर पदों के लिए तेज़ और शुद्ध टाइपिंग।" },
@@ -158,11 +158,15 @@
       ex.layouts.forEach(function (lay) {
         passages().forEach(function (p) {
           if (p.lang !== langOf(lay)) return;
+           if (ex.id === "ssc-cgl" && p.id !== "en-1") return;
+           if (ex.id === "chsl-english" && p.id !== "chsl-en-1") return;
+           if (ex.id === "chsl-deo" && p.id !== "hi-1") return;
           if (ex.ahc ? (!p.exams || p.exams.indexOf(ex.id) < 0) : (p.exams && p.exams.length && p.exams.indexOf(ex.id) < 0)) return;
           n++;
-          var wordLimit = ex.ahc === "roaro" ? 500 : ex.ahc ? (lay === "en" ? 300 : 250) : (ex.id === "upsssc" ? (lay === "en" ? 350 : 225) : 0);
+          var wordLimit = ex.id === "chsl-english" ? 350 : ex.id === "chsl-deo" ? 300 : ex.ahc === "roaro" ? 500 : ex.ahc ? (lay === "en" ? 300 : 250) : (ex.id === "upsssc" ? (lay === "en" ? 350 : 225) : 0);
+           var charLimit = ex.id === "ssc-cgl" ? 2000 : 0;
           var passageWords = p.text.trim().split(/\s+/);
-          out.push({ id: ex.id + "~" + p.id + "~" + lay, exam: ex.id, pid: p.id, layout: lay, min: (ex.id === "upsssc" || ex.ahc) ? ex.min : (p.min || ex.min), title: "Test " + n + ": " + p.title, words: wordLimit ? Math.min(wordLimit, passageWords.length) : passageWords.length, wordLimit: wordLimit, custom: !!p.custom, hidden: !!ex.hidden });
+          out.push({ id: ex.id + "~" + p.id + "~" + lay, exam: ex.id, pid: p.id, layout: lay, min: (ex.id === "upsssc" || ex.ahc) ? ex.min : (p.min || ex.min), title: "Test " + n + ": " + p.title, words: wordLimit ? Math.min(wordLimit, passageWords.length) : passageWords.length, wordLimit: wordLimit, charLimit: charLimit, custom: !!p.custom, hidden: !!ex.hidden });
         });
       });
     });
@@ -519,12 +523,14 @@
     var t = test(id); if (!t) return VIEWS.notfound();
     var e = exam(t.exam), p = passage(t.pid), u = user(), prefs = get("prefs", { bs: true, hl: true });
     if (!e || !p || typeof p.text !== "string") return VIEWS.notfound();
-    var isUpJr = e.id === "upsssc", isAhc = !!(e && e.ahc), isChslEnglish = e.id === "chsl-english", isSscCgl = /^ssc-|^chsl-/.test(e.id);
+    var isUpJr = e.id === "upsssc", isAhc = !!(e && e.ahc), isChslEnglish = e.id === "chsl-english", isChslHindi = e.id === "chsl-deo", isSscCgl = /^ssc-|^chsl-/.test(e.id);
     if (isAhc && t.wordLimit) p = Object.assign({}, p, { text: p.text.trim().split(/\s+/).slice(0, t.wordLimit).join(" ") });
-    var preset = (isUpJr || isAhc || isChslEnglish) ? e.min : (flag && flag.charAt(0) === "m" ? +flag.slice(1) : t.min);
+     if (isSscCgl && t.charLimit) { var cglText=p.text.trim().slice(0,t.charLimit); cglText=cglText.slice(0,Math.max(0,cglText.lastIndexOf(" "))); p=Object.assign({},p,{text:cglText}); }
+     if ((isChslEnglish || isChslHindi) && t.wordLimit) p=Object.assign({},p,{text:p.text.trim().split(/\s+/).slice(0,t.wordLimit).join(" ")});
+    var preset = (isUpJr || isAhc || isSscCgl) ? e.min : (flag && flag.charAt(0) === "m" ? +flag.slice(1) : t.min);
     html(head("टेस्ट निर्देश", "", '<a href="#/">होम</a> / <a href="#/typing">टाइपिंग</a> / ' + (e.hidden ? "फ्री प्रैक्टिस" : '<a href="#/exam/' + e.id + '">' + esc(e.name) + "</a>")) +
       '<div class="grid g2 pre"><div class="card pad"><span class="kicker">' + esc(e.name) + "</span><h2>" + esc(t.title) + '</h2><div class="kv"><span>लेआउट</span><b>' + LAYOUT_FULL[t.layout] + "</b><span>शब्द</span><b>" + t.words + "</b><span>अभ्यर्थी</span><b>" + esc(u ? u.name : "Guest") + "</b></div>" +
-      (isUpJr || isAhc || isChslEnglish ? '<div class="field"><span>समय</span><div class="seg"><button type="button" class="on" disabled>' + e.min + ' मिनट · निर्धारित</button></div></div>' : '<div class="field"><span>समय</span><div class="seg" id="durSeg">' + [2, 5, 10, 15, 20].map(function (m) { return '<button type="button" data-m="' + m + '" class="' + (m === preset ? "on" : "") + '">' + m + " मि.</button>"; }).join("") + "</div></div>") +
+      (isUpJr || isAhc || isSscCgl ? '<div class="field"><span>समय</span><div class="seg"><button type="button" class="on" disabled>' + e.min + ' मिनट · निर्धारित</button></div></div>' : '<div class="field"><span>समय</span><div class="seg" id="durSeg">' + [2, 5, 10, 15, 20].map(function (m) { return '<button type="button" data-m="' + m + '" class="' + (m === preset ? "on" : "") + '">' + m + " मि.</button>"; }).join("") + "</div></div>") +
       ((isUpJr || isAhc) ? "" : '<label class="switch"><input type="checkbox" id="bs"' + (prefs.bs ? " checked" : "") + '><i></i><span>Backspace चालू</span></label>') + (isAhc ? "" : '<label class="switch"><input type="checkbox" id="hl"' + (prefs.hl ? " checked" : "") + "><i></i><span>टाइप करते समय सही/गलत रंग</span></label>") +
       (u ? "" : '<p class="muted small">' + ic("lock") + ' Login करेंगे तो नतीजा आपके नाम से सेव होगा और Leaderboard में आएगा। <a href="#/login">Login</a></p>') +
       '<button class="btn btn-p lg block" id="go">' + ic("play") + " टेस्ट शुरू करें</button></div>" +
@@ -534,9 +540,9 @@
       (t.layout === "kruti" ? "<li>सामान्य English कीबोर्ड पर कृतिदेव (Remington) लेआउट से टाइप करें। स्क्रीन पर यूनिकोड हिंदी बनेगी।</li>" : t.layout === "inscript" ? "<li>Inscript लेआउट साइट में है। कंप्यूटर का हिंदी कीबोर्ड भी चलेगा।</li>" : "<li>English में capital letters और विराम चिह्न भी जाँचे जाते हैं।</li>") +
       '<li>समय पूरा होते ही टेस्ट अपने आप जमा होगा।</li></ol><div class="rule"><b>Scoring</b>5 keystrokes = 1 शब्द · गलत/छूटा/अतिरिक्त = पूरी गलती · विराम चिह्न/capital = आधी गलती · Net = Gross − (गलतियाँ ÷ मिनट)</div>'))) + "</div></div>");
     var dur = preset;
-    if (!isUpJr && !isAhc) on("#durSeg button", "click", function () { dur = +this.getAttribute("data-m"); [].forEach.call($app.querySelectorAll("#durSeg button"), function (b) { b.classList.toggle("on", +b.getAttribute("data-m") === dur); }); });
+    if (!isUpJr && !isAhc && !isSscCgl) on("#durSeg button", "click", function () { dur = +this.getAttribute("data-m"); [].forEach.call($app.querySelectorAll("#durSeg button"), function (b) { b.classList.toggle("on", +b.getAttribute("data-m") === dur); }); });
     $("go").onclick = function () {
-      var cfg = { sscCglRule: isSscCgl, min: dur, bs: (isUpJr || isAhc) ? true : $("bs").checked, backspaceWindow: isUpJr ? 2 : 0, maxWords: isUpJr ? t.words : (isChslEnglish ? 500 : 0), upssscRule: isUpJr, ahcRule: isAhc, ahcKind: isAhc ? e.ahc : null, hl: isAhc ? false : $("hl").checked };
+      var cfg = { sscCglRule: isSscCgl, sscRule: isSscCgl, sscType: isSscCgl ? e.id : null, maxChars: t.charLimit || 0, min: dur, bs: (isUpJr || isAhc) ? true : $("bs").checked, backspaceWindow: isUpJr ? 2 : 0, maxWords: isUpJr ? t.words : (isSscCgl ? t.words : 0), upssscRule: isUpJr, ahcRule: isAhc, ahcKind: isAhc ? e.ahc : null, hl: isAhc ? false : $("hl").checked };
       put("prefs", { bs: cfg.bs, hl: cfg.hl });
       current = runTest(t, p, cfg, flag === "daily");
     };

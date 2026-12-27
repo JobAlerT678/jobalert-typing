@@ -655,3 +655,49 @@ body.testing .ahc-test.lang-hi .t-main textarea{font-family:var(--font-hi)!impor
 body.testing .ahc-test .w.ok,body.testing .ahc-test .w.bad,body.testing .ahc-test .w.cur{background:transparent!important;color:inherit!important;text-decoration:none!important;box-shadow:none!important}
 body.testing .ahc-test .t-main textarea:focus{border-color:#2e8b57;box-shadow:0 0 0 3px rgba(46,139,87,.16)}
 @media(max-width:700px){body.testing .ahc-test .passage{padding:12px 14px;font-size:16px;line-height:1.6}body.testing .ahc-test .t-main textarea{flex:0 0 26vh;height:26vh;min-height:145px;max-height:30vh;margin:6px 8px;width:calc(100% - 16px);padding:12px;font-size:16px}body.testing .ahc-test.lang-hi .t-main textarea{font-size:19px}}
+
+
+/* ---------- soft colourful typing result dashboard ---------- */
+.res-grid>.res-main{
+  background:linear-gradient(145deg,#eaf3ff 0%,#dceaff 100%);
+  color:#244477;border:1px solid #cbdcf6;border-radius:20px;
+  box-shadow:0 8px 22px rgba(75,115,170,.07)
+}
+.res-grid>.res-main.fail{
+  background:linear-gradient(145deg,#fff1f1 0%,#ffe4e8 100%);
+  color:#91445a;border:1px solid #f5cbd3
+}
+.res-grid>.rank-card{
+  background:linear-gradient(145deg,#f3efff 0%,#e9e4ff 100%);
+  border:1px solid #dcd3fb;border-radius:20px;
+  box-shadow:0 8px 22px rgba(112,92,170,.06)
+}
+.res-grid>.rank-card .rk-num{
+  background:none;-webkit-text-fill-color:#6553ad;color:#6553ad
+}
+.res-grid>.rank-card .bar{background:#ded8f5;border-color:#d2c9f0}
+.res-grid>.rank-card .bar i{background:linear-gradient(90deg,#a99ae8,#7966ce)}
+.res-grid>.kpis>.kpi{
+  border:1px solid transparent;border-radius:16px;
+  box-shadow:0 5px 16px rgba(65,85,120,.045)
+}
+.res-grid>.kpis>.kpi:nth-child(4n+1){background:#edf7ff;border-color:#d6eafa}
+.res-grid>.kpis>.kpi:nth-child(4n+2){background:#eef9f2;border-color:#d5efdf}
+.res-grid>.kpis>.kpi:nth-child(4n+3){background:#fff6e9;border-color:#f6e6c9}
+.res-grid>.kpis>.kpi:nth-child(4n){background:#f5f0ff;border-color:#e5dcfb}
+.res-grid>.kpis>.kpi span{color:#64748b}
+.res-grid>.kpis>.kpi b{color:#29466e}
+.res-grid+.grid.top>.card,
+.res-grid~.card{
+  border:1px solid #e0e8f2;border-radius:18px;
+  box-shadow:0 6px 20px rgba(65,85,120,.045)
+}
+.res-grid+.grid.top>.card:first-child{background:#f1f8ff}
+.res-grid+.grid.top>.card:nth-child(2){background:#f3f9f4}
+.res-grid~.card .card-h{background:#f7f9ff;border-radius:18px 18px 0 0}
+.res-grid~.card .diff{background:#fff}
+.res-grid~.card .table tbody tr:nth-child(odd){background:#f8fbff}
+@media(max-width:700px){
+  .res-grid>.res-main,.res-grid>.rank-card{border-radius:16px}
+  .res-grid>.kpis>.kpi{border-radius:13px;padding:12px}
+}

@@ -561,6 +561,18 @@ html,body{width:100%;max-width:100%;min-width:0}
  .s-ftr-nav{gap:12px 19px}
 }
 
+/* Header alignment: brand stays left, one auth button stays right */
+.s-hdr .hdr-in{justify-content:flex-start}
+.s-hdr .logo{margin-left:0;margin-right:auto}
+.s-hdr .hdr-act{margin-left:0}
+.s-hdr .auth-entry{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;min-height:38px;padding:8px 15px;border-radius:999px;background:#f5d978;color:#17364a;border:1.5px solid #d9b84c;font-weight:800;font-size:13px;text-decoration:none}
+@media(max-width:760px){
+ .s-hdr .hdr-in{gap:8px}
+ .s-hdr .logo{margin-left:0!important;margin-right:auto!important;flex:0 1 auto}
+ .s-hdr .hdr-act{margin-left:0!important;flex:0 0 auto}
+ .s-hdr .auth-entry{min-height:36px;padding:7px 11px;font-size:12px}
+}
+
 </style>
 </head>
 <body>

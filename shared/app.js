@@ -1173,7 +1173,7 @@
   var AAYOG = [
     { id: "upsssc", short: "UPSSSC", name: "उ.प्र. अधीनस्थ सेवा चयन आयोग", ini: "UP", tint: "sky", posts: [["upsssc", "कनिष्ठ सहायक / लिपिक"], ["deo", "कंप्यूटर व डेटा एंट्री ऑपरेटर"]] },
     { id: "court", short: "AHC", name: "Allahabad High Court (AHC)", ini: "AHC", tint: "peach", posts: [["ahc-groupc", "Junior Assistant / Paid Apprentice"], ["ahc-steno", "Stenographer Grade-III"], ["ahc-roaro", "RO / ARO / Computer Assistant"]] },
-    { id: "ssc", short: "SSC", name: "कर्मचारी चयन आयोग", ini: "SSC", tint: "mint", posts: [["ssc", "CHSL / CGL स्किल टेस्ट (DEST)"], ["deo", "CHSL DEO स्पीड टेस्ट"]] },
+    { id: "ssc", short: "SSC", name: "कर्मचारी चयन आयोग", ini: "SSC", tint: "mint", posts: [["ssc-cgl", "CGL Data Entry Skill Test (DEST)"], ["chsl-deo", "CHSL DEO हिंदी टाइपिंग"]] },
     { id: "police", short: "UP Police", name: "पुलिस भर्ती एवं प्रोन्नति बोर्ड", ini: "UPP", tint: "butter", posts: [["police", "लिपिक / ASI (लिपिक)"]] },
     { id: "cpct", short: "CPCT", name: "कंप्यूटर दक्षता प्रमाणन टेस्ट", ini: "CP", tint: "lav", posts: [["cpct", "CPCT टाइपिंग"]] },
     { id: "long", short: "Long Passage", name: "20 मिनट के बड़े पैसेज वाले टेस्ट", ini: "20", tint: "rose", posts: [["endurance", "लंबा पैसेज टेस्ट"]] }

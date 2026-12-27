@@ -580,7 +580,7 @@
       onTick: function (left, l) {
         $("timer").textContent = JA.fmtTime(left);
         $("timer").classList.toggle("low", left <= 60);
-        $("sp").innerHTML = Math.round(l.gross) + " <small>WPM</small>";\n        if(isSscCgl){var el; el=$("sscTypedKeys");if(el)el.textContent=l.keystrokes||l.typedKeystrokes||0;el=$("sscBackspaces");if(el)el.textContent=l.backspaces||0;el=$("sscKeyErrors");if(el)el.textContent=l.keyErrors||l.errors||0;el=$("sscWordErrors");if(el)el.textContent=l.wrongLive||l.full||0;el=$("sscPending");if(el)el.textContent=Math.max(0,words-(l.typedWords||0));}
+        $("sp").innerHTML = Math.round(l.gross) + " <small>WPM</small>";\n        if(isSscCgl){$("sscTypedKeys").textContent=eng.keystrokes;$("sscBackspaces").textContent=eng.backspaces;$("sscKeyErrors").textContent=Math.max(0,eng.keystrokes-eng.typedKeystrokes());$("sscWordErrors").textContent=l.wrongLive;$("sscPending").textContent=Math.max(0,words-(l.typedWords||0));}
         $("pg").style.width = (100 * (1 - left / (cfg.min * 60))) + "%";
         if (l.elapsed - last >= 5) { last = l.elapsed; samples.push([Math.round(l.elapsed), Math.round(l.gross * 10) / 10]); }
       },
@@ -604,7 +604,7 @@
     $("tsBackspace").checked = cfg.bs !== false;
     $("tsHighlight").checked = highlightEnabled;
     $("tsCurrent").checked = currentHighlight;
-    $("tsLimitCancel").checked = true;\n    if(isSscCgl){$("tsTcsLayout").checked=false;document.querySelector(".test-shell").classList.add("ssc-cgl-test");}
+    $("tsLimitCancel").checked = true;\n    if(isSscCgl){$("tsTcsLayout").checked=false;document.querySelector(".test-shell").classList.add("ssc-cgl-test");$("sscTotalKeys").textContent=p.text.length;$("sscPending").textContent=words;}
     function closeTypingSettings(){ $("typingSettings").hidden=true; }
     $("typingSettingsBtn").onclick=function(){ $("typingSettings").hidden=!$("typingSettings").hidden; };
     $("typingSettingsClose").onclick=closeTypingSettings;

@@ -316,9 +316,7 @@ body.testing .side-res,body[data-page="result"] .side-res,body[data-page="mockre
 <script>
 JASite.init({ns:"s1",simple:true,theme:"light",brand:{name:"JobAlertTyping"}});
 (function(){
-  var KEY="ja_typing_launch_welcome_2027_seen";
   function showWelcome(){
-    try{if(localStorage.getItem(KEY)==="1")return;}catch(e){}
     if(document.getElementById("jaLaunchWelcome"))return;
     var wrap=document.createElement("div");
     wrap.id="jaLaunchWelcome";
@@ -328,7 +326,6 @@ JASite.init({ns:"s1",simple:true,theme:"light",brand:{name:"JobAlertTyping"}});
     wrap.setAttribute("aria-label","JobAlert Typing New Year welcome");
     wrap.innerHTML='<div class="ja-launch-backdrop"></div><section class="ja-launch-panel"><button class="ja-launch-close" type="button" aria-label="Close welcome popup">×</button><div class="ja-launch-card"><div class="ja-launch-topline">✦ &nbsp; JOBALERT OFFICIAL &nbsp; ✦</div><div class="ja-launch-seal">JA</div><div class="ja-launch-eyebrow">A NEW CHAPTER BEGINS</div><h2>Welcome to our<br><em>new typing website.</em></h2><div class="ja-launch-rule"><span>✧</span></div><p class="ja-launch-main">No big promises,<br>just a clean place to practice.</p><p class="ja-launch-detail">Work on your speed. Cut down mistakes.<br>Test yourself the way exams actually do.</p><div class="ja-launch-url">jobalertofficial.com</div><p class="ja-launch-habit">Start your daily habit here.</p><div class="ja-launch-newyear">Happy New Year <strong>2027</strong></div><div class="ja-launch-flourish">❀ &nbsp; ✧ &nbsp; ❀</div></div><button class="ja-launch-dismiss" type="button">Continue to website <span>→</span></button></section>';
     function close(){
-      try{localStorage.setItem(KEY,"1");}catch(e){}
       wrap.classList.add("ja-launch-closing");
       setTimeout(function(){if(wrap.parentNode)wrap.parentNode.removeChild(wrap);document.body.classList.remove("ja-launch-open");},180);
       document.removeEventListener("keydown",onKey);
@@ -342,6 +339,11 @@ JASite.init({ns:"s1",simple:true,theme:"light",brand:{name:"JobAlertTyping"}});
     document.body.classList.add("ja-launch-open");
     wrap.querySelector(".ja-launch-close").focus();
   }
+  function onHomeRoute(){
+    var route=(location.hash||"#/").replace(/^#\/?/,"").split("/")[0];
+    if(!route||route==="home")showWelcome();
+  }
+  window.addEventListener("hashchange",onHomeRoute);
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",showWelcome,{once:true});
   else showWelcome();
 })();

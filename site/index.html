@@ -1466,8 +1466,13 @@ body{background:linear-gradient(180deg,#f4f1e8 0%,#efecdf 55%,#f4f0e6 100%)!impo
  display:inline-block!important;position:relative!important;
  margin:0 2px 3px!important;padding:1px 2px!important;
  opacity:1!important;filter:none!important;
- animation:jdWordTravel 2.4s cubic-bezier(.42,0,.25,1) infinite!important;
+ animation-name:jdWordTravel!important;
+ animation-duration:2.4s!important;
+ animation-timing-function:cubic-bezier(.42,0,.25,1)!important;
+ animation-iteration-count:infinite!important;
+ animation-play-state:running!important;
  animation-delay:calc(var(--word-i)*.14s)!important;
+ transform:translateX(-18px);
  will-change:transform;
 }
 .jd-hero-copy .jd-hero-animated .jd-word:nth-child(3n+1){color:#315f9c!important}
@@ -1479,8 +1484,14 @@ body{background:linear-gradient(180deg,#f4f1e8 0%,#efecdf 55%,#f4f0e6 100%)!impo
  58%{transform:translateX(12px) scale(1)}
  82%,100%{transform:translateX(0) scale(1)}
 }
+/* Keep this requested text motion active even when device-wide reduced motion is enabled. */
 @media(prefers-reduced-motion:reduce){
- .jd-hero-copy .jd-hero-animated .jd-word{animation:none!important;transform:none!important}
+ .jd-hero-copy .jd-hero-animated .jd-word{
+  animation-name:jdWordTravel!important;
+  animation-duration:2.4s!important;
+  animation-iteration-count:infinite!important;
+  animation-play-state:running!important;
+ }
 }
 
 </style>

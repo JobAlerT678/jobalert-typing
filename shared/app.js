@@ -552,7 +552,7 @@
       '<div class="typing-quick-tools" aria-label="Typing quick controls"><button type="button" id="quickSound" title="Sound on/off" aria-label="Sound on/off">◖♪</button><button type="button" id="quickFullscreen" title="Toggle fullscreen" aria-label="Toggle fullscreen">⛶</button><button type="button" id="quickFontDown" title="Decrease text size" aria-label="Decrease text size">A−</button><button type="button" id="quickFontReset" title="Reset text size" aria-label="Reset text size">↶</button><button type="button" id="quickFontUp" title="Increase text size" aria-label="Increase text size">A</button></div>' +
       '<div class="t-body"><aside class="t-side"><div class="ts-u"><span class="av">' + esc((u ? u.name : "G").charAt(0)) + "</span><div><small>अभ्यर्थी</small><b>" + esc(u ? u.name : "Guest") + '</b></div></div><div><span>Speed</span><b id="sp">0 <small>WPM</small></b></div><div><span>टाइप शब्द</span><b id="wd">0</b></div><div><span>गलत (live)</span><b id="wr">0</b></div><div><span>कुल शब्द</span><b>' + words + '</b></div><div class="ssc-only"><span>Keystrokes Count</span><b id="sscTotalKeys">0</b></div><div class="ssc-only"><span>Keystrokes Typed</span><b id="sscTypedKeys">0</b></div><div class="ssc-only"><span>Backspace Count</span><b id="sscBackspaces">0</b></div><div class="ssc-only"><span>Keystrokes Error</span><b id="sscKeyErrors">0</b></div><div class="ssc-only"><span>Total Word Error</span><b id="sscWordErrors">0</b></div><div class="ssc-only"><span>Pending Word Count</span><b id="sscPending">0</b></div><div class="prog"><i id="pg"></i></div></aside>' +
       '<div class="t-main"><div class="passage" id="passage"></div><textarea id="ta" aria-label="Typing area" placeholder="यहाँ टाइप करना शुरू करें…"></textarea>' +
-      '<div class="t-bar"><span id="hint">' + ic("clock") + ' पहला अक्षर दबाते ही समय शुरू होगा।</span><button class="btn btn-g" id="quit">' + (cfg.upssscRule ? "Cancel" : "छोड़ें") + '</button><button class="btn btn-p" id="sub">Submit</button></div></div></div>' +
+      '<div class="t-bar"><span id="hint">' + ic("clock") + ' पहला अक्षर दबाते ही समय शुरू होगा।</span><button type="button" class="btn btn-g" id="quit">' + (cfg.upssscRule ? "Cancel" : "छोड़ें") + '</button><button type="button" class="btn btn-p" id="sub">Submit</button></div></div></div>' +
       (C.keyboard ? '<div class="kb" id="kb"></div>' : "") +
       '<button type="button" class="typing-settings-fab" id="typingSettingsBtn" aria-label="Typing Settings" title="Typing Settings">' + ic("gear") + '</button>' +
       '<section class="typing-settings" id="typingSettings" aria-label="Typing Settings" hidden><header><b>Typing Settings</b><button type="button" id="typingSettingsClose" aria-label="Close">×</button></header>' +
@@ -564,14 +564,10 @@
       '<label class="ts-switch"><span>Limit Cancel (On)</span><input type="checkbox" id="tsLimitCancel" checked><i></i></label></div></div>' +
       '<div class="ts-group"><button type="button" class="ts-group-head" data-ts-group="sound">▣　Sound &amp; View <span>⌄</span></button><div class="ts-group-body" id="tsSound" hidden>' +
       '<button type="button" class="ts-action" id="tsPlaySound">Play Typing Sound</button><button type="button" class="ts-action secondary" id="tsFullscreen">Toggle Fullscreen</button></div></div></section></div>');
-    // Enter immersive full-screen typing mode immediately from the user's Start click.
+    // Keep the test in the app's CSS immersive layout. Native fullscreen is
+    // opt-in via the visible fullscreen control so browser fullscreen transitions
+    // cannot interfere with touch interaction on mobile devices.
     var testRoot = document.querySelector(".test-shell");
-    if (testRoot && testRoot.requestFullscreen) {
-      try {
-        var fsRequest = testRoot.requestFullscreen({ navigationUI: "hide" });
-        if (fsRequest && typeof fsRequest.catch === "function") fsRequest.catch(function () {});
-      } catch (fsError) { /* CSS immersive mode remains active if fullscreen API is unavailable. */ }
-    }
     var kb = C.keyboard ? keyboard($("kb"), t.layout) : null;
     var highlightEnabled = cfg.hl !== false, currentHighlight = true, fontSize = 20;
     var upd, eng = new JA.Engine({

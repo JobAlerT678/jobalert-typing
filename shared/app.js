@@ -975,16 +975,16 @@
     var db=liveDb();
     function draw(){html(head("कोर्स और प्लान", "अपनी परीक्षा के हिसाब से पैक चुनें। शुरुआत हमेशा मुफ़्त।", '<a href="#/">होम</a> / कोर्स') +
       '<div class="grid g4 courses">' + allCourses().map(function (c) {
-        var features=Array.isArray(c.f)?c.f:[];
+        var features=Array.isArray(c.f)?c.f:(Array.isArray(c.features)?c.features:[]);
         return '<div class="card course' + (c.hot ? " hot" : "") + '">' + (c.hot ? '<span class="ribbon">बेस्टसेलर</span>' : "") + '<span class="ec-ic">' + ic(c.icon||"award") + "</span><b>" + esc(c.t) + "</b><small>" + esc(c.sub||"") + '</small><ul class="ticks">' + features.map(function (x) { return "<li>" + ic("check") + esc(x) + "</li>"; }).join("") + '</ul><div class="c-price"><b>₹' + (+c.price||0) + "</b><s>₹" + (+c.mrp||+c.price||0) + "</s></div><a class="btn btn-p block" href="#/enroll/' + encodeURIComponent(c.id) + '">Request for Enrollment</a></div>';
       }).join("") + '</div><div class="sec"><div class="sec-head center"><div><span class="kicker">प्लान</span><h2>सब्सक्रिप्शन</h2></div></div><div class="grid g3 plans">' + planCards() + "</div></div>");}
-    if(db)db.collection("typing_site_courses").get().then(function(snap){EXTRA_COURSES=snap.docs.map(function(d){var x=d.data()||{};return Object.assign({id:d.id},x);}).filter(function(x){return x.active!==false;});draw();}).catch(function(e){console.error("Custom courses load failed",e);draw();});else draw();
+    if(db)db.collection("typing_site_courses").get().then(function(snap){EXTRA_COURSES=snap.docs.map(function(d){var x=d.data()||{};return {id:d.id,t:x.title||x.t||"",sub:x.sub||"",price:+x.price||0,mrp:+x.mrp||+x.price||0,icon:x.icon||"award",f:Array.isArray(x.features)?x.features:(Array.isArray(x.f)?x.f:[]),active:x.active!==false};}).filter(function(x){return x.active!==false;});draw();}).catch(function(e){console.error("Custom courses load failed",e);draw();});else draw();
   };
 
   /* ---------- course enrollment ---------- */
   VIEWS.enroll = function (courseId) {
     var u=user(), c=allCourses().filter(function(x){return x.id===courseId;})[0];
-    if(!c){var cdb=liveDb();if(cdb){html(head("Course Enrollment","कोर्स की जानकारी लोड हो रही है…"));cdb.collection("typing_site_courses").doc(courseId).get().then(function(d){if(!d.exists)return VIEWS.notfound();var x=Object.assign({id:d.id},d.data()||{});EXTRA_COURSES=EXTRA_COURSES.filter(function(y){return y.id!==x.id;}).concat([x]);VIEWS.enroll(courseId);}).catch(function(){VIEWS.notfound();});return;}return VIEWS.notfound();}
+    if(!c){var cdb=liveDb();if(cdb){html(head("Course Enrollment","कोर्स की जानकारी लोड हो रही है…"));cdb.collection("typing_site_courses").doc(courseId).get().then(function(d){if(!d.exists)return VIEWS.notfound();var raw=d.data()||{},x={id:d.id,t:raw.title||raw.t||"",sub:raw.sub||"",price:+raw.price||0,mrp:+raw.mrp||+raw.price||0,icon:raw.icon||"award",f:Array.isArray(raw.features)?raw.features:(Array.isArray(raw.f)?raw.f:[]),active:raw.active!==false};EXTRA_COURSES=EXTRA_COURSES.filter(function(y){return y.id!==x.id;}).concat([x]);VIEWS.enroll(courseId);}).catch(function(){VIEWS.notfound();});return;}return VIEWS.notfound();}
     if(!u){toast("Enrollment के लिए पहले Login करें");go("#/login");return;}
     var db=liveDb();
     html(head("Course Enrollment", "भुगतान का विवरण भरकर आवेदन भेजें। Admin की मंजूरी के बाद course access मिलेगा।", '<a href="#/">होम</a> / <a href="#/courses">Courses</a> / Enrollment')+

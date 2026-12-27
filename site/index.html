@@ -1072,6 +1072,43 @@ input:focus,select:focus,textarea:focus{border-color:#6da3ec!important;box-shado
  .jd-exam-name b{font-size:12px}
 }
 
+
+/* Header-attached primary navigation: visible across desktop and mobile */
+.bnav{
+  display:flex!important;
+  position:sticky!important;
+  top:0!important;
+  left:auto!important;right:auto!important;bottom:auto!important;
+  z-index:45!important;
+  width:100%;box-sizing:border-box;
+  justify-content:center;align-items:stretch;gap:clamp(4px,1.5vw,18px);
+  padding:8px max(12px,env(safe-area-inset-left))!important;
+  background:rgba(255,255,255,.97)!important;
+  border-top:0!important;border-bottom:1px solid #dce6f2!important;
+  box-shadow:0 5px 16px rgba(25,54,95,.07)!important;
+}
+.bnav a{
+  flex:1 1 0;min-width:0;max-width:190px;
+  display:flex;flex-direction:row!important;align-items:center;justify-content:center;
+  gap:8px;padding:9px 10px!important;border-radius:11px;
+  color:#65758c!important;font-size:13px!important;font-weight:800!important;
+  white-space:nowrap;text-decoration:none;
+}
+.bnav a .ic{width:19px!important;height:19px!important;flex:none}
+.bnav a.active,.bnav a[aria-current="page"]{
+  color:#1764dc!important;background:#eaf2ff!important;
+}
+.bnav a.active .ic,.bnav a[aria-current="page"] .ic{color:#1764dc!important}
+@media(max-width:640px){
+  .bnav{gap:2px;padding:6px 5px!important}
+  .bnav a{flex-direction:column!important;gap:3px;padding:7px 2px!important;border-radius:9px;font-size:10px!important}
+  .bnav a .ic{width:21px!important;height:21px!important}
+}
+@media(max-width:360px){
+  .bnav a{font-size:9px!important}
+  .bnav a .ic{width:19px!important;height:19px!important}
+}
+
 </style>
 </head>
 <body>

@@ -696,6 +696,47 @@ input,select,textarea{background:#fff}
 .lipibot-search .s-search{width:100%;max-width:none}
 @media(max-width:760px){.lipibot-search{margin-top:8px;margin-bottom:16px}}
 
+/* Fresh leaderboard cards */
+.s-board{overflow:hidden;border-radius:24px;background:linear-gradient(145deg,#f3fafb,#e5f1f4);border:1px solid #d3e4e8;box-shadow:0 12px 28px rgba(20,65,82,.08)}
+.s-board-h{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:22px 22px 14px;flex-wrap:wrap}
+.s-board-h h2{margin:0;color:#123e50;font-size:clamp(23px,3vw,30px);font-weight:900}
+.s-board-h p{margin:5px 0 0;color:#6e8791;font-size:15px}
+.s-board-h .btn{border-radius:14px;padding:11px 17px;white-space:nowrap}
+.lb-board{padding:0 18px 18px}
+.lb-list{display:grid;gap:10px}
+.lb-entry{display:grid;grid-template-columns:64px minmax(0,1fr) auto;align-items:center;gap:14px;padding:14px 16px;border:1px solid #d9e7ea;border-radius:17px;background:#fff;box-shadow:0 4px 12px rgba(22,65,80,.045);min-width:0}
+.lb-rank{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:5px;border-radius:12px;background:#eef6f7;color:#1b6470}
+.lb-rank span{font-size:22px;line-height:1.2}
+.lb-rank b{font-size:12px;font-weight:900}
+.lb-person{display:flex;flex-direction:column;gap:4px;min-width:0}
+.lb-person strong{font-size:16px;color:#173b4b;font-weight:850;overflow-wrap:anywhere}
+.lb-person small{font-size:13px;line-height:1.45;color:#71858d;overflow-wrap:anywhere}
+.lb-metrics{display:flex;gap:8px}
+.lb-metrics>div{min-width:74px;padding:8px 10px;border-radius:12px;background:#f1f7f8;text-align:center;display:flex;flex-direction:column;gap:2px}
+.lb-metrics small{font-size:10px;color:#72868d;font-weight:750;white-space:nowrap}
+.lb-metrics b{font-size:19px;color:#117c77;font-weight:900;font-variant-numeric:tabular-nums}
+.lb-entry:nth-child(1){border-color:#e6d49c;background:linear-gradient(110deg,#fffdf5,#fff)}
+.lb-entry:nth-child(1) .lb-rank{background:#fff2c9;color:#916817}
+.lb-entry:nth-child(2) .lb-rank{background:#edf1f4;color:#637987}
+.lb-entry:nth-child(3) .lb-rank{background:#f9eee4;color:#a66b42}
+.lb-board .rt-pg{display:flex;align-items:center;justify-content:center;gap:10px;padding:16px 4px 0}
+.lb-board .rt-pg span{font-size:13px;color:#71858d}
+@media(max-width:560px){
+ .s-board{border-radius:19px}
+ .s-board-h{padding:17px 15px 12px;display:block}
+ .s-board-h .btn{display:inline-flex;margin-top:12px}
+ .lb-board{padding:0 10px 12px}
+ .lb-entry{grid-template-columns:45px minmax(0,1fr);gap:10px;padding:11px;border-radius:14px}
+ .lb-rank{grid-row:1 / span 2;align-self:stretch}
+ .lb-rank span{font-size:20px}
+ .lb-person strong{font-size:14px}
+ .lb-person small{font-size:11px}
+ .lb-metrics{grid-column:2;gap:7px}
+ .lb-metrics>div{flex:1;min-width:0;padding:6px 8px}
+ .lb-metrics small{font-size:9px}
+ .lb-metrics b{font-size:17px}
+}
+
 </style>
 </head>
 <body>
@@ -732,7 +773,7 @@ input,select,textarea{background:#fff}
 <script src="../shared/passages.js?v=39"></script>
 <script src="../shared/typing.js?v=41"></script>
 <script src="../shared/mocks.js?v=31"></script>
-<script src="../shared/app.js?v=79"></script>
+<script src="../shared/app.js?v=80"></script>
 <script>
 JASite.init({ns:"s1",simple:true,theme:"light",brand:{name:"JobAlertTyping"}});
 (function(){

@@ -1163,7 +1163,7 @@
 
   /* ================= simple (blue) layout ================= */
   var SGROUP = { study: "study", home: "home", exams: "exams", aayog: "exams", exam: "exams", test: "exams", result: "results", results: "results", daily: "daily", courses: "courses", plans: "courses", login: "login", register: "login" };
-  function keysFor(t) { var e = exam(t.exam); return t.min * (e ? e.target[langOf(t.layout)] : 25) * 5; }
+  function keysFor(t) { var e = exam(t.exam); if (t.charLimit) return t.charLimit; var target = e ? e.target[langOf(t.layout)] : 25; if (target > 0) return t.min * target * 5; return t.min * 25 * 5; }
   function pickTests(n) {
     var seen = {}, out = [];
     visibleTests().forEach(function (t) { var k = t.exam + t.layout; if (!seen[k]) { seen[k] = 1; out.push(t); } });
@@ -1247,7 +1247,7 @@
   var AAYOG = [
     { id: "upsssc", short: "UPSSSC", name: "उ.प्र. अधीनस्थ सेवा चयन आयोग", ini: "UP", tint: "sky", posts: [["upsssc", "कनिष्ठ सहायक / लिपिक"], ["deo", "कंप्यूटर व डेटा एंट्री ऑपरेटर"]] },
     { id: "court", short: "AHC", name: "Allahabad High Court (AHC)", ini: "AHC", tint: "peach", posts: [["ahc-groupc", "Junior Assistant / Paid Apprentice"], ["ahc-steno", "Stenographer Grade-III"], ["ahc-roaro", "RO / ARO / Computer Assistant"]] },
-    { id: "ssc", short: "SSC", name: "कर्मचारी चयन आयोग", ini: "SSC", tint: "mint", posts: [["ssc-cgl", "CGL Data Entry Skill Test (DEST)"], ["chsl-deo", "CHSL DEO हिंदी टाइपिंग"], ["chsl-english", "CHSL English Typing"]] },
+    { id: "ssc", short: "SSC", name: "कर्मचारी चयन आयोग", ini: "SSC", tint: "mint", posts: [["ssc-cgl", "CGL Data Entry Skill Test (DEST)"], ["chsl-deo", "CHSL LDC/JSA Hindi Typing"], ["chsl-english", "CHSL LDC/JSA English Typing"], ["chsl-deo-8000", "CHSL DEO Skill Test · Part B (8,000 KDPH)"], ["chsl-deo-15000", "CHSL DEO Skill Test · Part A (15,000 KDPH)"]] },
     { id: "police", short: "UP Police", name: "पुलिस भर्ती एवं प्रोन्नति बोर्ड", ini: "UPP", tint: "butter", posts: [["police", "लिपिक / ASI (लिपिक)"]] },
     { id: "cpct", short: "CPCT", name: "कंप्यूटर दक्षता प्रमाणन टेस्ट", ini: "CP", tint: "lav", posts: [["cpct", "CPCT टाइपिंग"]] },
     { id: "long", short: "Long Passage", name: "20 मिनट के बड़े पैसेज वाले टेस्ट", ini: "20", tint: "rose", posts: [["endurance", "लंबा पैसेज टेस्ट"]] }

@@ -778,3 +778,15 @@ body.testing .ahc-test .t-main textarea:focus{border-color:#2e8b57;box-shadow:0 
  .test-shell .typing-quick-tools{height:44px!important;min-height:44px!important;flex-basis:44px!important;padding:3px 10px!important;gap:5px!important}
  .test-shell .typing-quick-tools button{width:34px!important;height:34px!important;flex-basis:34px!important;font-size:14px!important}
 }
+
+/* Final pass: toolbar, candidate avatar and passage-only typography */
+.test-shell .typing-quick-tools{display:flex!important;position:relative!important;z-index:100010!important;visibility:visible!important;opacity:1!important;justify-content:flex-start!important;align-self:stretch!important}
+.test-shell .typing-quick-tools button{display:inline-flex!important;align-items:center!important;justify-content:center!important}
+.test-shell .th-right{display:flex!important;align-items:center!important;gap:12px!important}
+.test-shell .th-candidate-pic{position:relative;width:42px;height:42px;border-radius:50%;overflow:hidden;background:linear-gradient(145deg,#e6f0ff,#91a9d6)!important;border:2px solid #fff!important;font-size:0!important}
+.test-shell .th-candidate-pic:before{content:"";position:absolute;top:7px;left:14px;width:12px;height:12px;border-radius:50%;background:#38547d}
+.test-shell .th-candidate-pic:after{content:"";position:absolute;bottom:4px;left:7px;width:26px;height:16px;border-radius:14px 14px 8px 8px;background:#38547d}
+.test-shell #ta{font-size:20px!important}
+.test-shell #passage{font-size:19px}
+.test-shell .typing-quick-tools~.t-body #ta{font-size:20px!important}
+@media(max-width:700px){.test-shell .th-candidate-pic{width:34px;height:34px}.test-shell .th-candidate-pic:before{top:5px;left:11px;width:10px;height:10px}.test-shell .th-candidate-pic:after{left:5px;width:22px;height:13px}}

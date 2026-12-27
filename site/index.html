@@ -737,6 +737,13 @@ input,select,textarea{background:#fff}
  .lb-metrics b{font-size:17px}
 }
 
+/* Six-item mobile navigation */
+.bnav{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr));align-items:stretch;gap:0;padding:6px 4px calc(6px + env(safe-area-inset-bottom));}
+.bnav a{display:flex;min-width:0;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:5px 1px;text-align:center;overflow:hidden}
+.bnav a .ic{width:21px;height:21px;flex:none}
+.bnav a span{display:block;max-width:100%;font-size:clamp(8px,2.3vw,10.5px);line-height:1.15;white-space:normal;overflow-wrap:anywhere}
+@media(max-width:380px){.bnav a .ic{width:19px;height:19px}.bnav a{gap:3px;padding-left:0;padding-right:0}.bnav a span{font-size:8px}}
+
 </style>
 </head>
 <body>
@@ -773,7 +780,7 @@ input,select,textarea{background:#fff}
 <script src="../shared/passages.js?v=39"></script>
 <script src="../shared/typing.js?v=41"></script>
 <script src="../shared/mocks.js?v=31"></script>
-<script src="../shared/app.js?v=80"></script>
+<script src="../shared/app.js?v=81"></script>
 <script>
 JASite.init({ns:"s1",simple:true,theme:"light",brand:{name:"JobAlertTyping"}});
 (function(){

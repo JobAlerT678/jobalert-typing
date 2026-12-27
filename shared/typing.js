@@ -316,6 +316,7 @@
       wordSpeed: c.typedWords / mins,
       accuracy: c.typedWords ? Math.max(0, 100 * c.correct / Math.max(1, c.correct + c.full + c.half)) : 0,
       errorPct: c.typedWords ? 100 * errors / c.typedWords : 0,
+      totalKeyDepressions: this.keystrokes, keyDepressionsTyped: Array.from(this.text).length,
       ops: c.ops, text: this.text
     };
     if (this.ta) this.ta.blur();
@@ -346,6 +347,17 @@
       last.cur = cur; last.n = end;
     };
   }
+  function renderSideBySide(ops) {
+    var left=[],right=[];
+    (ops||[]).forEach(function(o){
+      var type=o[0],expected=o[1]||"",typed=o[2]||"";
+      if(type==="ok"){left.push('<span class="cmp-good">'+esc(expected)+'</span>');right.push('<span class="cmp-good">'+esc(typed)+'</span>');}
+      else if(type==="del"){left.push('<span class="cmp-missing">'+esc(expected)+'</span>');}
+      else if(type==="ins"){right.push('<span class="cmp-error">'+esc(typed)+'</span>');}
+      else {left.push('<span class="cmp-error">'+esc(expected)+'</span>');right.push('<span class="cmp-error">'+esc(typed)+'</span>');}
+    });
+    return {original:left.join(" "),typed:right.join(" ")};
+  }
   function renderDiff(ops) {
     return ops.map(function (o) {
       if (o[0] === "ok") return '<span class="d-ok">' + esc(o[1]) + "</span>";
@@ -374,7 +386,7 @@
 
   window.JA = {
     Engine: Engine, krutiToUnicode: krutiToUnicode, compare: compare, renderPassage: renderPassage,
-    renderDiff: renderDiff, mistakeList: mistakeList, fmtTime: fmtTime, keyLabel: keyLabel, esc: esc,
+    renderDiff: renderDiff, renderSideBySide: renderSideBySide, mistakeList: mistakeList, fmtTime: fmtTime, keyLabel: keyLabel, esc: esc,
     INSCRIPT: INSCRIPT,
     passages: function (lang) { return (window.JA_PASSAGES || []).filter(function (p) { return p.lang === lang; }); },
     MODES: {

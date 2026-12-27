@@ -549,6 +549,14 @@
       '<div class="t-main"><div class="passage" id="passage"></div><textarea id="ta" aria-label="Typing area" placeholder="यहाँ टाइप करना शुरू करें…"></textarea>' +
       '<div class="t-bar"><span id="hint">' + ic("clock") + ' पहला अक्षर दबाते ही समय शुरू होगा।</span><button class="btn btn-g" id="quit">' + (cfg.upssscRule ? "Cancel" : "छोड़ें") + '</button><button class="btn btn-p" id="sub">Submit</button></div></div></div>' +
       (C.keyboard ? '<div class="kb" id="kb"></div>' : "") + "</div>");
+    // Enter immersive full-screen typing mode immediately from the user's Start click.
+    var testRoot = document.querySelector(".test-shell");
+    if (testRoot && testRoot.requestFullscreen) {
+      try {
+        var fsRequest = testRoot.requestFullscreen({ navigationUI: "hide" });
+        if (fsRequest && typeof fsRequest.catch === "function") fsRequest.catch(function () {});
+      } catch (fsError) { /* CSS immersive mode remains active if fullscreen API is unavailable. */ }
+    }
     var kb = C.keyboard ? keyboard($("kb"), t.layout) : null;
     var upd, eng = new JA.Engine({
       passage: p.text, mode: t.layout, minutes: cfg.min, backspace: cfg.bs, backspaceWindow: cfg.backspaceWindow || 0, maxWords: cfg.maxWords || 0, upssscRule: !!cfg.upssscRule,

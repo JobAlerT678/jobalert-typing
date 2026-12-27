@@ -552,6 +552,7 @@
     if (!e || !p || typeof p.text !== "string") return VIEWS.notfound();
     var isPolice = !!e.policeType, isUpJr = e.id === "upsssc", isAhc = !!(e && e.ahc), isChslEnglish = e.id === "chsl-english", isChslHindi = e.id === "chsl-deo", isDeo = e.id === "chsl-deo-8000" || e.id === "chsl-deo-15000", isSscCgl = e.id === "ssc-cgl", isSscExam = isSscCgl || isChslEnglish || isChslHindi || isDeo;
     if (isAhc && t.wordLimit) p = Object.assign({}, p, { text: p.text.trim().split(/\s+/).slice(0, t.wordLimit).join(" ") });
+    if (isPolice && t.wordLimit) p = Object.assign({}, p, { text: p.text.trim().split(/\s+/).slice(0, t.wordLimit).join(" ") });
      if (isSscExam && t.charLimit) { var cglText=p.text.trim().slice(0,t.charLimit); cglText=cglText.slice(0,Math.max(0,cglText.lastIndexOf(" "))); p=Object.assign({},p,{text:cglText}); }
      if ((isChslEnglish || isChslHindi) && t.wordLimit) p=Object.assign({},p,{text:p.text.trim().split(/\s+/).slice(0,t.wordLimit).join(" ")});
     var preset = (isUpJr || isAhc || isSscExam || isPolice) ? e.min : (flag && flag.charAt(0) === "m" ? +flag.slice(1) : t.min);

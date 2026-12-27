@@ -32,7 +32,7 @@
 <link rel="shortcut icon" type="image/jpeg" href="../assets/favicon.jpg?v=4">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/ui.css?v=40">
+<link rel="stylesheet" href="../shared/ui.css?v=41">
 <style>
 :root{
   --font:Nunito,"Noto Sans Devanagari",system-ui,sans-serif;--font-head:"Baloo 2","Noto Sans Devanagari",sans-serif;--font-hi:"Noto Sans Devanagari",sans-serif;--mono:ui-monospace,Menlo,Consolas,monospace;
@@ -313,6 +313,40 @@ body.testing .side-res,body[data-page="result"] .side-res,body[data-page="mockre
 <script src="../shared/typing.js?v=41"></script>
 <script src="../shared/mocks.js?v=31"></script>
 <script src="../shared/app.js?v=64"></script>
-<script>JASite.init({ns:"s1",simple:true,theme:"light",brand:{name:"JobAlertTyping"}});</script>
+<script>
+JASite.init({ns:"s1",simple:true,theme:"light",brand:{name:"JobAlertTyping"}});
+(function(){
+  var KEY="ja_typing_launch_welcome_2027_seen";
+  var START=new Date("2027-01-01T00:00:00+05:30").getTime();
+  function showWelcome(){
+    if(Date.now()<START) return;
+    try{if(localStorage.getItem(KEY)==="1")return;}catch(e){}
+    if(document.getElementById("jaLaunchWelcome"))return;
+    var wrap=document.createElement("div");
+    wrap.id="jaLaunchWelcome";
+    wrap.className="ja-launch-overlay";
+    wrap.setAttribute("role","dialog");
+    wrap.setAttribute("aria-modal","true");
+    wrap.setAttribute("aria-label","JobAlert Typing New Year welcome");
+    wrap.innerHTML='<div class="ja-launch-backdrop"></div><section class="ja-launch-panel"><button class="ja-launch-close" type="button" aria-label="Close welcome popup">×</button><img class="ja-launch-poster" src="../assets/launch-welcome-2027.jpg" alt="Welcome to our new typing website. Happy New Year 2027"><button class="ja-launch-dismiss" type="button">Continue to website</button></section>';
+    function close(){
+      try{localStorage.setItem(KEY,"1");}catch(e){}
+      wrap.classList.add("ja-launch-closing");
+      setTimeout(function(){if(wrap.parentNode)wrap.parentNode.removeChild(wrap);},180);
+      document.removeEventListener("keydown",onKey);
+    }
+    function onKey(e){if(e.key==="Escape")close();}
+    wrap.querySelector(".ja-launch-close").addEventListener("click",close);
+    wrap.querySelector(".ja-launch-dismiss").addEventListener("click",close);
+    wrap.querySelector(".ja-launch-backdrop").addEventListener("click",close);
+    document.addEventListener("keydown",onKey);
+    document.body.appendChild(wrap);
+    document.body.classList.add("ja-launch-open");
+    wrap.querySelector(".ja-launch-close").focus();
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",showWelcome,{once:true});
+  else showWelcome();
+})();
+</script>
 </body>
 </html>

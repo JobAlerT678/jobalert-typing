@@ -5,6 +5,20 @@ The Typing site writes to two separate collections in the existing Firebase proj
 - `typing_site_attempts` — public typing leaderboard results.
 - `typing_site_mock_attempts` — public mock-test leaderboard results.
 
+## Important: updating an existing Firestore ruleset
+
+This project already has live JobAlert and JobAlert Typing rules. **Do not paste this document over the complete Firebase Rules editor.** Keep the existing outer `rules_version`, `service cloud.firestore`, `match /databases/{database}/documents`, the JobAlert `/users` and `/leaderboards` matches, and both Typing attempt matches.
+
+For the Owner permission system, update existing Typing blocks rather than creating duplicate matches:
+1. Replace the existing `isTypingOwner()` and `isTypingAdmin()` helper definitions with the helper definitions below, including the new `hasTypingPermission(permission)`.
+2. Replace the existing `match /typing_site_admins/{adminUid}` block with the Owner-managed version below. This allows the Owner to assign only the listed permission values.
+3. Replace existing `typing_site_users`, `typing_site_content`, `mock_website_content`, `typing_site_messages`, `typing_site_course_requests`, and `typing_site_course_access` match blocks with the permission-aware versions below.
+4. Add `match /typing_site_courses/{courseId}` once, if it is not already present.
+5. Keep all unrelated JobAlert rules unchanged, then Publish.
+
+The permission names are `content`, `mocksite`, `students`, `results`, `messages`, and `enrollments`. Owner accounts have all permissions automatically. An Admin document with no permissions gets no Admin sections until the Owner assigns them.
+
+
 In Firebase Console → Firestore Database → Rules, keep your existing JobAlert App rules and add these two `match` blocks **inside** the existing `match /databases/{database}/documents` block. Do not replace unrelated rules.
 
 ```text

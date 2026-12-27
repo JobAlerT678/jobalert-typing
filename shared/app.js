@@ -1400,7 +1400,7 @@
     var lipibot = '<section class="wrap lipibot-welcome"><span class="lipibot-watermark" aria-hidden="true">🤖</span><div class="lipibot-copy"><span class="lipibot-tag">आपका स्मार्ट टाइपिंग साथी</span><h2>राधे राधे 🙏</h2><p>मैं हूँ <b>Lipibot</b>, मैं आपकी किस प्रकार सहायता करूँ?</p><div class="lipibot-thinking" aria-hidden="true">🤔💭✨</div></div></section>';
     html(lipibot + '<section class="wrap lipibot-search">' + srch + '</section>' +
       '<section class="wrap s-sec"><div class="s-head2"><div><h2>Course Selection करें</h2><p>हर कार्ड में उस आयोग की सारी परीक्षाएँ और टेस्ट हैं।</p></div><a class="s-more" href="#/exams">सभी ' + n + ' टेस्ट ' + ic("arrow") + "</a></div>" + aGrid() + "</section>" +
-      '<section class="wrap s-sec"><div class="s-board card"><div class="s-board-h"><div><h2>🏁 स्पीड बोर्ड</h2><p>छात्रों के हाल के टेस्ट: Gross और Net speed।</p></div><a class="btn s-soft" href="#/leaderboard">पूरा Leaderboard ' + ic("arrow") + '</a></div><div id="rtHome"></div></div></section>' +
+      '<section class="wrap s-sec"><div class="s-board card"><div class="s-board-h"><div><h2><span class="ffh-trophy" aria-hidden="true">🏆</span> Fast Finger Holders</h2><p>छात्रों के हाल के टेस्ट: Gross और Net speed।</p></div><a class="btn s-soft" href="#/leaderboard">पूरा Leaderboard ' + ic("arrow") + '</a></div><div id="rtHome"></div></div></section>' +
       '<section class="wrap s-sec"><div class="s-feats">' + feats.map(function (f) { return '<div class="s-feat t-' + f[0] + '"><b>' + f[1] + "</b><span>" + f[2] + "</span></div>"; }).join("") + "</div></section>" +
  bookStrip(), true);
     var stopHomeBoard=bindLiveTable($("rtHome"),5);

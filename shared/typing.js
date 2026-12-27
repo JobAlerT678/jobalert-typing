@@ -88,7 +88,13 @@
   function looseEq(a, b) { return a.replace(PUNCT, "").toLowerCase() === b.replace(PUNCT, "").toLowerCase(); }
   function words(t) { t = (t || "").trim(); return t ? t.split(/\s+/) : []; }
 
-  function compare(passage, typed, strictExact) {
+  function sscHalfEq(a,b){
+    if(a===b)return false;
+    if(a.toLowerCase()===b.toLowerCase())return true;
+    return a.replace(PUNCT,"")===b.replace(PUNCT,"");
+  }
+  function sscJoinEq(a,b){return a.replace(PUNCT,"")===b.replace(PUNCT,"");}
+  function compare(passage, typed, strictExact, sscRule) {
     var A = words(passage.normalize("NFC")), B = words(typed.normalize("NFC"));
     var n = B.length, m = strictExact ? A.length : Math.min(A.length, n + 80);
     var ops = [];
@@ -99,11 +105,11 @@
     }
     var x = 0, y = 0, raw = [];
     while (x < n && y < m) {
-      if (!strictExact && x + 1 < n && looseEq(A[y], B[x] + B[x + 1])) { raw.push(["half", A[y], B[x] + " " + B[x + 1]]); x += 2; y++; }
-      else if (!strictExact && y + 1 < m && looseEq(A[y] + A[y + 1], B[x])) { raw.push(["half", A[y] + " " + A[y + 1], B[x]]); x++; y += 2; }
+      if (!strictExact && x + 1 < n && (sscRule ? sscJoinEq(A[y], B[x] + B[x + 1]) : looseEq(A[y], B[x] + B[x + 1]))) { raw.push(["half", A[y], B[x] + " " + B[x + 1]]); x += 2; y++; }
+      else if (!strictExact && y + 1 < m && (sscRule ? sscJoinEq(A[y] + A[y + 1], B[x]) : looseEq(A[y] + A[y + 1], B[x]))) { raw.push(["half", A[y] + " " + A[y + 1], B[x]]); x++; y += 2; }
       else if (!strictExact && x + 1 < n && y + 1 < m && B[x] === A[y + 1] && B[x + 1] === A[y]) { raw.push(["half", A[y] + " " + A[y + 1], B[x] + " " + B[x + 1]]); x += 2; y += 2; }
       else if (B[x] === A[y]) { raw.push(["ok", A[y], B[x]]); x++; y++; }
-      else if (!strictExact && looseEq(B[x], A[y])) { raw.push(["half", A[y], B[x]]); x++; y++; }
+      else if (!strictExact && (sscRule ? sscHalfEq(A[y], B[x]) : looseEq(B[x], A[y]))) { raw.push(["half", A[y], B[x]]); x++; y++; }
       else if (dp[(x + 1) * W + y] >= dp[x * W + y + 1]) { raw.push(["ins", null, B[x]]); x++; }
       else { raw.push(["del", A[y], null]); y++; }
     }
@@ -135,7 +141,7 @@
       for (z = pairs; z < ins.length; z++) ops.push(["ins", null, ins[z][2]]);
     }
     // passage words after the last typed word are "not attempted", not mistakes
-    if (!strictExact) while (ops.length && ops[ops.length - 1][0] === "del") ops.pop();
+    if (!strictExact && !sscRule) while (ops.length && ops[ops.length - 1][0] === "del") ops.pop();
     var r = { ops: ops, typedWords: n, correct: 0, full: 0, half: 0, omitted: 0, extra: 0, wrong: 0, attempted: 0 };
     ops.forEach(function (o) {
       if (o[0] === "ok") r.correct++;
@@ -158,7 +164,7 @@
     this.raw = ""; this.text = "";
     this.started = false; this.finished = false;
     this.total = (opt.minutes || 10) * 60;
-    this.maxWords = +opt.maxWords || 0; this.backspaceWindow = +opt.backspaceWindow || 0; this.backspaceFloor = 0; this.upssscRule = !!opt.upssscRule; this.ahcRule = !!opt.ahcRule;
+    this.maxWords = +opt.maxWords || 0; this.backspaceWindow = +opt.backspaceWindow || 0; this.backspaceFloor = 0; this.upssscRule = !!opt.upssscRule; this.ahcRule = !!opt.ahcRule; this.sscRule = !!opt.sscRule;
     this.elapsed = 0; this.t0 = 0;
     this.keystrokes = 0; this.backspaces = 0; this.paragraphSlips = 0;
   }
@@ -300,14 +306,14 @@
     if (this.finished) return; this.finished = true;
     clearInterval(this.timer);
     if (this.started) this.elapsed = Math.min(this.total, (Date.now() - this.t0) / 1000);
-    var c = compare(this.passage, this.text, this.ahcRule);
+    var c = compare(this.passage, this.text, this.ahcRule, this.sscRule);
     if(this.paragraphSlips){if(this.ahcRule)c.full+=this.paragraphSlips;else c.half+=this.paragraphSlips;}
     var mins = (this.ahcRule ? this.total : Math.max(this.elapsed, 1)) / 60;
     var ks = this.typedKeystrokes();
     var gross = this.started ? (ks / 5) / mins : 0;
     var errors = c.full + c.half / 2;
     var upPenalty = Math.max(0, errors - 5) * 5;
-    var net = this.upssscRule ? Math.max(0, ((ks / 5) - upPenalty) / (this.total / 60)) : Math.max(0, gross - errors / mins);
+    var net = this.upssscRule ? Math.max(0, ((ks / 5) - upPenalty) / (this.total / 60)) : (this.sscRule ? gross : Math.max(0, gross - errors / mins));
     var res = {
       reason: why || "submit", minutes: mins, elapsed: this.elapsed, totalTime: this.total,
       keystrokes: ks, backspaces: this.backspaces, passageWords: this.pWords.length,
@@ -316,7 +322,7 @@
       gross: gross, net: net, penaltyWords: upPenalty,
       wordSpeed: c.typedWords / mins,
       accuracy: c.typedWords ? Math.max(0, 100 * c.correct / Math.max(1, c.correct + c.full + c.half)) : 0,
-      errorPct: c.typedWords ? 100 * errors / c.typedWords : 0,
+      errorPct: this.sscRule ? (this.pWords.length ? 100 * errors / this.pWords.length : 0) : (c.typedWords ? 100 * errors / c.typedWords : 0),
       totalKeyDepressions: this.keystrokes, keyDepressionsTyped: Array.from(this.text).length,
       ops: c.ops, text: this.text
     };

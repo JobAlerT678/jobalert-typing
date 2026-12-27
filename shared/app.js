@@ -970,13 +970,17 @@
 
   /* ---------- courses ---------- */
   var EXTRA_COURSES = [];
-  function allCourses(){return COURSES.concat(EXTRA_COURSES||[]);}
+  var COURSE_OVERRIDES = {};
   function normalizeCourse(id,x){x=x||{};return {id:id,t:x.title||x.t||"",sub:x.sub||"",price:+x.price||0,mrp:+x.mrp||+x.price||0,icon:x.icon||"award",f:Array.isArray(x.features)?x.features:(Array.isArray(x.f)?x.f:[]),active:x.active!==false};}
+  function allCourses(){
+    var base=COURSES.map(function(c){var o=COURSE_OVERRIDES[c.id];return o?Object.assign({},c,normalizeCourse(c.id,o),{hot:c.hot}):c;});
+    return base.concat(EXTRA_COURSES||[]);
+  }
   VIEWS.courses = function () {
     var db=liveDb();
     function draw(){html(head("कोर्स और प्लान", "अपनी परीक्षा के हिसाब से पैक चुनें। शुरुआत हमेशा मुफ़्त।", '<a href="#/">होम</a> / कोर्स')+
       '<div class="grid g4 courses">'+allCourses().map(function(c){return '<div class="card course'+(c.hot?" hot":"")+'">'+(c.hot?'<span class="ribbon">बेस्टसेलर</span>':"")+'<span class="ec-ic">'+ic(c.icon)+'</span><b>'+esc(c.t)+'</b><small>'+esc(c.sub)+'</small><ul class="ticks">'+(c.f||[]).map(function(x){return "<li>"+ic("check")+esc(x)+"</li>";}).join("")+'</ul><div class="c-price"><b>₹'+c.price+'</b><s>₹'+c.mrp+'</s>'+(c.mrp>c.price?'<em>'+Math.round(100-c.price*100/c.mrp)+'% छूट</em>':"")+'</div><a class="btn btn-p block" href="#/enroll/'+encodeURIComponent(c.id)+'">Request for Enrollment</a></div>';}).join("")+'</div><div class="sec"><div class="sec-head center"><div><span class="kicker">प्लान</span><h2>सब्सक्रिप्शन</h2></div></div><div class="grid g3 plans">'+planCards()+'</div></div>');}
-    if(db){db.collection("typing_site_courses").get().then(function(snap){EXTRA_COURSES=snap.docs.map(function(d){return normalizeCourse(d.id,d.data());}).filter(function(c){return c.active;});draw();}).catch(function(err){console.warn("Custom courses unavailable",err);draw();});}else draw();
+    if(db){db.collection("typing_site_courses").get().then(function(snap){COURSE_OVERRIDES={};EXTRA_COURSES=[];snap.docs.forEach(function(d){var data=d.data()||{};if(COURSES.some(function(c){return c.id===d.id;})){COURSE_OVERRIDES[d.id]=data;}else{var c=normalizeCourse(d.id,data);if(c.active)EXTRA_COURSES.push(c);}});draw();}).catch(function(err){console.warn("Course catalog unavailable",err);draw();});}else draw();
   };
 
   /* ---------- course enrollment ---------- */
@@ -996,8 +1000,8 @@
         ref.set({userId:u.id,courseId:course.id,courseTitle:course.t,coursePrice:course.price,name:name,mobile:mobile,email:email,senderName:senderName,transactionId:transactionId,status:"pending",createdAt:new Date().toISOString(),createdAtMs:Date.now()}).then(function(){status.textContent="आपका enrollment request Admin को भेज दिया गया है।";toast("Request for Approval भेज दी गई");form.innerHTML='<div class="notice-ok">Request सफलतापूर्वक भेज दी गई। Admin payment verify करके approval देगा।</div><a class="btn btn-g block" href="#/dashboard">Dashboard देखें</a>';}).catch(function(err){console.error("Course enrollment failed",err);status.textContent="Request नहीं भेजी जा सकी: "+(err.code||err.message)+" · Firestore Rules जाँचें।";btn.disabled=false;btn.textContent="Request for Approval";});
       };
     }
+    if(db&&courseId){db.collection("typing_site_courses").doc(courseId).get().then(function(doc){if(doc.exists){var saved=normalizeCourse(doc.id,doc.data());if(COURSES.some(function(x){return x.id===courseId;})){c=Object.assign({},COURSES.filter(function(x){return x.id===courseId;})[0],saved,{hot:(COURSES.filter(function(x){return x.id===courseId;})[0]||{}).hot});}else c=saved;}if(c&&c.active!==false)renderCourse(c);else VIEWS.notfound();}).catch(function(err){console.warn("Course override lookup failed",err);if(c)renderCourse(c);else VIEWS.notfound();});return;}
     if(c){renderCourse(c);return;}
-    if(db&&/^custom_[a-z0-9]+$/.test(courseId)){html(head("Course Enrollment","कोर्स की जानकारी लोड हो रही है…"));db.collection("typing_site_courses").doc(courseId).get().then(function(doc){if(!doc.exists){VIEWS.notfound();return;}c=normalizeCourse(doc.id,doc.data());renderCourse(c);}).catch(function(err){console.error("Custom course load failed",err);html(head("Course Enrollment","कोर्स लोड नहीं हुआ।")+'<div class="card pad">Firebase Rules जाँचें।</div>');});return;}
     VIEWS.notfound();
   };
 
@@ -1149,7 +1153,7 @@
       if(hasAdminPermission(u,"students"))stopAdminLive.push(watchLiveCollection("typing_site_users",function(rows,err){adminLiveRows.users=err?[]:rows;if(err)adminLiveErrors.push("students: "+err.code);renderAdminLive();}));
     }
     if (tab === "courses" && u.role === "owner") {
-      body = '<div class="grid g2"><div class="card pad"><h2>नया Course जोड़ें</h2><p class="muted small">यह course Pricing page पर दिखेगा। मौजूदा चारों courses और उनकी कीमतें सुरक्षित रहेंगी।</p><form id="newCourseForm" class="form"><label class="field"><span>Course Name *</span><input name="title" required maxlength="90"></label><label class="field"><span>Short Description *</span><input name="sub" required maxlength="140"></label><div class="row2"><label class="field"><span>Price (₹) *</span><input name="price" type="number" min="1" max="100000" required></label><label class="field"><span>MRP (₹)</span><input name="mrp" type="number" min="1" max="100000"></label></div><label class="field"><span>Course Features (हर line पर एक)</span><textarea name="features" rows="5" required placeholder="सभी टाइपिंग टेस्ट&#10;नए अभ्यास पैसेज&#10;रिजल्ट विश्लेषण"></textarea></label><button class="btn btn-p" type="submit">Publish Course</button></form><p id="newCourseStatus" class="muted small"></p></div><div class="card pad"><h2>Published Custom Courses</h2><div id="ownerCourseList">Courses लोड हो रहे हैं…</div></div></div>';
+      body = '<div class="grid g2"><div class="card pad"><h2>Course Management</h2><p class="muted small">नीचे से कोई भी मौजूदा course चुनकर उसका नाम, विवरण, कीमत, MRP और features बदलें। बदलाव Pricing page पर भी दिखेंगे।</p><form id="newCourseForm" class="form"><label class="field"><span>कौन-सा Course edit करना है?</span><select name="courseSelect" id="courseEditorSelect"><option value="__new__">+ नया Course जोड़ें</option></select></label><label class="field"><span>Course Name *</span><input name="title" required maxlength="90"></label><label class="field"><span>Short Description *</span><input name="sub" required maxlength="140"></label><div class="row2"><label class="field"><span>Price (₹) *</span><input name="price" type="number" min="1" max="100000" required></label><label class="field"><span>MRP (₹)</span><input name="mrp" type="number" min="1" max="100000"></label></div><label class="field"><span>Course Features (हर line पर एक)</span><textarea name="features" rows="5" required placeholder="सभी टाइपिंग टेस्ट&#10;नए अभ्यास पैसेज&#10;रिजल्ट विश्लेषण"></textarea></label><label class="field"><span><input type="checkbox" name="active" checked> Pricing page पर Course Active रखें</span></label><div class="row2"><button class="btn btn-p" type="submit">Save / Publish Course</button><button class="btn btn-g" type="button" id="deleteCourseBtn">Delete Course</button></div></form><p id="newCourseStatus" class="muted small"></p></div><div class="card pad"><h2>सभी Courses</h2><p class="muted small">चारों पुराने courses और नए custom courses यहाँ दिखाई देंगे।</p><div id="ownerCourseList">Courses लोड हो रहे हैं…</div></div></div>';
     }
     if (tab === "admins" && u.role === "owner") {
       body = '<div class="grid g2"><div class="card pad"><h2>नया Admin जोड़ें</h2><p class="muted small">पहले से registered Firebase account का UID डालें।</p><form id="adminAdd" class="form"><label class="field"><span>Firebase UID</span><input name="uid" required minlength="8" placeholder="Firebase Authentication UID"></label><label class="field"><span>Email</span><input name="email" type="email" required placeholder="admin@example.com"></label><label class="field"><span>नाम</span><input name="name" maxlength="60" placeholder="Admin का नाम"></label><label class="field"><span>कौन-सा access देना है? (एक या अधिक चुनें)</span><select name="permissions" multiple size="6">' + ADMIN_PERMISSIONS.map(function(p){return '<option value="'+p[0]+'">'+p[1]+'</option>';}).join('') + '</select><small class="muted">मोबाइल में multiple access चुनने के लिए Ctrl की जरूरत नहीं; विकल्पों पर टैप करें।</small></label><button class="btn btn-p" type="submit">Admin जोड़ें</button></form><p class="muted small">UID Firebase Console → Authentication → Users में मिलेगा।</p></div><div class="card pad"><h2>Admin सूची</h2><div id="adminList">सूची लोड हो रही है…</div></div></div>';
@@ -1172,10 +1176,43 @@
       renderCourseRequests();
     }
     if(tab==="courses"&&u.role==="owner"){
-      var cdb=liveDb(),cf=$("newCourseForm"),cl=$("ownerCourseList"),cs=$("newCourseStatus");
-      function drawOwnerCourses(){if(!cdb||!cl){if(cl)cl.textContent="Firebase connection उपलब्ध नहीं है।";return;}cl.textContent="Courses लोड हो रहे हैं…";cdb.collection("typing_site_courses").get().then(function(snap){if(!cl.isConnected)return;var rows=snap.docs.map(function(d){return Object.assign({id:d.id},d.data()||{});});cl.innerHTML=rows.length?'<table class="table"><thead><tr><th>Course</th><th>Price</th><th>Status</th></tr></thead><tbody>'+rows.map(function(x){return '<tr><td>'+esc(x.title||x.id)+'</td><td>₹'+(+x.price||0)+'</td><td>'+(x.active===false?"Inactive":"Active")+'</td></tr>';}).join("")+'</tbody></table>':'अभी कोई custom course नहीं है।';}).catch(function(e){if(cl.isConnected)cl.textContent="Courses लोड नहीं हुए: "+(e.code||e.message);});}
+      var cdb=liveDb(),cf=$("newCourseForm"),cl=$("ownerCourseList"),cs=$("newCourseStatus"),selector=$("courseEditorSelect"),deleteBtn=$("deleteCourseBtn"),managedCourses=[];
+      function courseDocData(c){return {title:c.t,sub:c.sub,price:+c.price,mrp:+c.mrp||+c.price,icon:c.icon||"award",features:c.f||[],active:c.active!==false,createdAt:c.createdAt||new Date().toISOString(),createdBy:c.createdBy||u.id};}
+      function findManaged(id){return managedCourses.filter(function(x){return x.id===id;})[0];}
+      function fillCourseEditor(id){
+        if(!cf)return;
+        var c=id==="__new__"?null:findManaged(id);
+        cf.elements.title.value=c?c.t:"";cf.elements.sub.value=c?c.sub:"";cf.elements.price.value=c?c.price:"";cf.elements.mrp.value=c?c.mrp:"";cf.elements.features.value=c?(c.f||[]).join("\n"):"";cf.elements.active.checked=c?c.active!==false:true;
+        var submit=cf.querySelector('button[type="submit"]');if(submit)submit.textContent=c?"Save Course Changes":"Publish New Course";
+        if(deleteBtn)deleteBtn.disabled=!c;
+      }
+      function drawOwnerCourses(){
+        if(!cdb||!cl){if(cl)cl.textContent="Firebase connection उपलब्ध नहीं है।";return;}
+        cl.textContent="सभी Courses लोड हो रहे हैं…";
+        cdb.collection("typing_site_courses").get().then(function(snap){
+          if(!cl.isConnected)return;
+          var saved={};snap.docs.forEach(function(d){saved[d.id]=d.data()||{};});
+          managedCourses=COURSES.map(function(c){return saved[c.id]?Object.assign({},c,normalizeCourse(c.id,saved[c.id]),{hot:c.hot,createdAt:saved[c.id].createdAt,createdBy:saved[c.id].createdBy}):Object.assign({},c,{active:true});});
+          snap.docs.forEach(function(d){if(!COURSES.some(function(c){return c.id===d.id;}))managedCourses.push(normalizeCourse(d.id,d.data()));});
+          if(selector){var keep=selector.value;selector.innerHTML='<option value="__new__">+ नया Course जोड़ें</option>'+managedCourses.map(function(c){return '<option value="'+esc(c.id)+'">'+esc(c.t)+' · '+(c.active===false?"Inactive":"Active")+'</option>';}).join("");selector.value=findManaged(keep)?keep:"__new__";fillCourseEditor(selector.value);}
+          cl.innerHTML=managedCourses.length?'<div class="table-wrap"><table class="table"><thead><tr><th>Course</th><th>Price / MRP</th><th>Status</th></tr></thead><tbody>'+managedCourses.map(function(x){return '<tr><td><b>'+esc(x.t)+'</b><br><small>'+esc(x.id)+'</small></td><td>₹'+(+x.price||0)+' / ₹'+(+x.mrp||0)+'</td><td>'+(x.active===false?"Inactive":"Active")+'</td></tr>';}).join("")+'</tbody></table></div>':'कोई Course उपलब्ध नहीं है।';
+        }).catch(function(e){if(cl.isConnected)cl.textContent="Courses लोड नहीं हुए: "+(e.code||e.message);if(cs)cs.textContent="Firestore Rules में typing_site_courses का Owner access जाँचें।";});
+      }
+      if(selector)selector.onchange=function(){fillCourseEditor(selector.value);};
       drawOwnerCourses();
-      if(cf)cf.onsubmit=function(ev){ev.preventDefault();if(!cdb){if(cs)cs.textContent="Firebase connection उपलब्ध नहीं है।";return;}var fd=new FormData(cf),title=String(fd.get("title")||"").trim(),sub=String(fd.get("sub")||"").trim(),price=Number(fd.get("price")),mrp=Number(fd.get("mrp"))||price,features=String(fd.get("features")||"").split(/\r?\n/).map(function(x){return x.trim();}).filter(Boolean);if(!title||!sub||!isFinite(price)||price<1||mrp<price||!features.length){toast("Course की जानकारी सही भरें; MRP, Price से कम नहीं हो सकता।");return;}var id="custom_"+Date.now().toString(36),data={title:title,sub:sub,price:price,mrp:mrp,icon:"award",features:features,active:true,createdAt:new Date().toISOString(),createdBy:u.id},btn=cf.querySelector('button[type="submit"]');if(btn){btn.disabled=true;btn.textContent="Publish हो रहा है…";}cdb.collection("typing_site_courses").doc(id).set(data).then(function(){EXTRA_COURSES.push(normalizeCourse(id,data));toast("नया Course Publish हो गया");if(cs)cs.textContent="Course सफलतापूर्वक प्रकाशित हुआ।";cf.reset();drawOwnerCourses();}).catch(function(e){if(cs)cs.textContent="Course publish नहीं हुआ: "+(e.code||e.message)+" · Owner Rules जाँचें।";}).then(function(){if(btn){btn.disabled=false;btn.textContent="Publish Course";}});};
+      if(cf)cf.onsubmit=function(ev){
+        ev.preventDefault();if(!cdb){if(cs)cs.textContent="Firebase connection उपलब्ध नहीं है।";return;}
+        var fd=new FormData(cf),selected=String(fd.get("courseSelect")||"__new__"),title=String(fd.get("title")||"").trim(),sub=String(fd.get("sub")||"").trim(),price=Number(fd.get("price")),mrp=Number(fd.get("mrp"))||price,features=String(fd.get("features")||"").split(/\r?\n/).map(function(x){return x.trim();}).filter(Boolean),active=!!fd.get("active");
+        if(!title||!sub||!isFinite(price)||price<1||mrp<price||!features.length){toast("Course की जानकारी सही भरें; MRP, Price से कम नहीं हो सकता।");return;}
+        var id=selected==="__new__"?"custom_"+Date.now().toString(36):selected,old=findManaged(id),data={title:title,sub:sub,price:price,mrp:mrp,icon:old&&old.icon||"award",features:features,active:active,createdAt:old&&old.createdAt||new Date().toISOString(),createdBy:old&&old.createdBy||u.id},btn=cf.querySelector('button[type="submit"]');
+        if(btn){btn.disabled=true;btn.textContent="Save हो रहा है…";}
+        cdb.collection("typing_site_courses").doc(id).set(data,{merge:true}).then(function(){COURSE_OVERRIDES[id]=data;if(!COURSES.some(function(c){return c.id===id;})){var updated=normalizeCourse(id,data),ix=EXTRA_COURSES.findIndex(function(c){return c.id===id;});if(ix>=0)EXTRA_COURSES.splice(ix,1);if(updated.active)EXTRA_COURSES.push(updated);}toast(selected==="__new__"?"नया Course Publish हो गया":"Course Update हो गया");if(cs)cs.textContent="Course का बदलाव Pricing page पर भी लागू हो गया।";drawOwnerCourses();}).catch(function(e){if(cs)cs.textContent="Course save नहीं हुआ: "+(e.code||e.message)+" · Owner Rules जाँचें।";}).then(function(){if(btn){btn.disabled=false;btn.textContent=selected==="__new__"?"Publish New Course":"Save Course Changes";}});
+      };
+      if(deleteBtn)deleteBtn.onclick=function(){
+        var id=selector&&selector.value,c=findManaged(id);if(!c||!confirm(c.t+" को "+(COURSES.some(function(x){return x.id===id;})?"Pricing page से हटाना (inactive करना)":"स्थायी रूप से delete करना")+" चाहते हैं?"))return;
+        var op=COURSES.some(function(x){return x.id===id;})?cdb.collection("typing_site_courses").doc(id).set({title:c.t,sub:c.sub,price:c.price,mrp:c.mrp,icon:c.icon||"award",features:c.f||[],active:false,createdAt:c.createdAt||new Date().toISOString(),createdBy:c.createdBy||u.id},{merge:true}):cdb.collection("typing_site_courses").doc(id).delete();
+        op.then(function(){toast("Course हटाने का बदलाव सेव हो गया");drawOwnerCourses();if(selector){selector.value="__new__";fillCourseEditor("__new__");}}).catch(function(e){toast("Course delete नहीं हुआ: "+(e.code||e.message));});
+      };
     }
     if (tab === "admins" && u.role === "owner") {
       var adb=liveDb(), listEl=$("adminList");

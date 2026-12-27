@@ -141,3 +141,77 @@ match /typing_site_messages/{messageId} {
   allow read, update, delete: if isTypingAdmin();
 }
 ```
+
+
+## Course enrollment requests and approved access
+
+Add these blocks inside the existing `match /databases/{database}/documents` block. They use only JobAlert Typing collection names and the existing `isTypingAdmin()` helper. Do not replace or modify JobAlert App rules.
+
+```javascript
+match /typing_site_course_requests/{requestId} {
+  allow create: if request.auth != null
+    && request.resource.data.userId == request.auth.uid
+    && request.resource.data.status == "pending"
+    && request.resource.data.keys().hasOnly([
+      "userId", "courseId", "courseTitle", "coursePrice",
+      "name", "mobile", "email", "paymentScreenshotPath",
+      "status", "createdAt", "createdAtMs"
+    ])
+    && request.resource.data.courseId in ["c1", "c2", "c3", "c4"]
+    && request.resource.data.name is string
+    && request.resource.data.name.size() > 0
+    && request.resource.data.name.size() <= 80
+    && request.resource.data.mobile is string
+    && request.resource.data.mobile.matches("^[0-9]{10}$")
+    && request.resource.data.email is string
+    && request.resource.data.email.size() <= 120
+    && request.resource.data.paymentScreenshotPath is string
+    && request.resource.data.paymentScreenshotPath.matches("typing_course_payments/" + request.auth.uid + "/.*")
+    && request.resource.data.createdAtMs is number;
+  allow get, list: if isTypingAdmin()
+    || (request.auth != null && resource.data.userId == request.auth.uid);
+  allow update: if isTypingAdmin()
+    && request.resource.data.userId == resource.data.userId
+    && request.resource.data.courseId == resource.data.courseId
+    && request.resource.data.status in ["pending", "approved", "rejected"];
+  allow delete: if isTypingAdmin();
+}
+
+match /typing_site_course_access/{accessId} {
+  allow read: if isTypingAdmin()
+    || (request.auth != null && resource.data.userId == request.auth.uid);
+  allow create, update: if isTypingAdmin()
+    && request.resource.data.userId is string
+    && request.resource.data.courseId in ["c1", "c2", "c3", "c4"]
+    && request.resource.data.status in ["active", "revoked"];
+  allow delete: if isTypingAdmin();
+}
+```
+
+## Firebase Storage rules for course payment screenshots
+
+In Firebase Console → Storage → Rules, add/publish these rules (Storage rules are separate from Firestore rules). They restrict each upload to its authenticated student's own request folder and allow only verified Typing Admins to view payment screenshots.
+
+```javascript
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isTypingAdmin() {
+      return request.auth != null
+        && firestore.exists(/databases/(default)/documents/typing_site_admins/$(request.auth.uid))
+        && firestore.get(/databases/(default)/documents/typing_site_admins/$(request.auth.uid)).data.role in ["owner", "admin"];
+    }
+    match /typing_course_payments/{studentUid}/{fileName} {
+      allow create: if request.auth != null
+        && request.auth.uid == studentUid
+        && request.resource.size <= 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/(jpeg|png|webp)');
+      allow read: if request.auth != null
+        && (request.auth.uid == studentUid || isTypingAdmin());
+      allow update, delete: if isTypingAdmin();
+    }
+  }
+}
+```
+
+Important: the website code can upload files only after the Firebase Storage service is enabled for the project and the Storage rules above are published. Firestore rules and Storage rules must both be published in Firebase Console. The repository documentation does not publish Firebase Console rules automatically.

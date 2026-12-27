@@ -596,6 +596,25 @@ html,body{width:100%;max-width:100%;min-width:0}
  .s-hdr~.drawer nav a.drawer-quick-link{min-height:62px;padding:13px 15px;font-size:16px;border-radius:16px}
 }
 
+/* Login/register page: remove oversized JA badge; use a subtle watermark */
+.auth-side{position:relative;overflow:hidden}
+.auth-side::after{content:"JA";position:absolute;right:28px;bottom:22px;width:auto;height:auto;display:block!important;background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;color:#147f78!important;font-family:var(--font-head);font-size:clamp(96px,15vw,150px);font-weight:900;line-height:1;opacity:.25;pointer-events:none}
+.auth-side>*{position:relative;z-index:1}
+@media(max-width:900px){.auth-side::after{display:block!important;right:18px;bottom:14px;font-size:104px;opacity:.25}}
+/* Prevent compact mobile header links from colliding on authentication screens */
+@media(max-width:760px){
+ .s-hdr .nav{display:none!important}
+ .s-hdr .hdr-in{display:flex;flex-wrap:nowrap;justify-content:flex-start;gap:8px}
+ .s-hdr .logo{margin-right:auto!important;min-width:0}
+ .s-hdr .hdr-act{margin-left:auto!important;flex:0 0 auto}
+ .s-hdr .rbtn{display:none!important}
+ .s-hdr .auth-entry{max-width:124px;font-size:11px;padding:7px 10px}
+ .auth{grid-template-columns:minmax(0,1fr);width:100%;max-width:100%;margin:14px auto}
+ .auth-side{padding:22px 20px;min-height:210px}
+ .auth-side h2{font-size:21px;max-width:72%}
+ .auth-main{padding:24px 20px}
+}
+
 </style>
 </head>
 <body>

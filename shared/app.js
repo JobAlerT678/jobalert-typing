@@ -605,7 +605,8 @@
     $("tsBackspace").checked = cfg.bs !== false;
     $("tsHighlight").checked = highlightEnabled;
     $("tsCurrent").checked = currentHighlight;
-    $("tsLimitCancel").checked = true;\n    if(isSscCgl){$("tsTcsLayout").checked=false;document.querySelector(".test-shell").classList.add("ssc-cgl-test");$("sscTotalKeys").textContent=p.text.length;$("sscPending").textContent=words;}
+    $("tsLimitCancel").checked = true;
+    if(isSscCgl){$("tsTcsLayout").checked=false;document.querySelector(".test-shell").classList.add("ssc-cgl-test");$("sscTotalKeys").textContent=p.text.length;$("sscPending").textContent=words;}
     function closeTypingSettings(){ $("typingSettings").hidden=true; }
     $("typingSettingsBtn").onclick=function(){ $("typingSettings").hidden=!$("typingSettings").hidden; };
     $("typingSettingsClose").onclick=closeTypingSettings;
@@ -623,7 +624,8 @@
 
     $("tsFontDown").onclick=function(){fontSize=Math.max(14,fontSize-1);setTypingFont();};
     $("tsFontUp").onclick=function(){fontSize=Math.min(32,fontSize+1);setTypingFont();};
-    $("tsBackspace").onchange=function(){eng.opt.backspace=this.checked;};\n    if(isSscCgl){$("tsTcsLayout").onchange=function(){document.querySelector(".test-shell").classList.toggle("tcs-layout",this.checked);};}
+    $("tsBackspace").onchange=function(){eng.opt.backspace=this.checked;};
+    if(isSscCgl){$("tsTcsLayout").onchange=function(){document.querySelector(".test-shell").classList.toggle("tcs-layout",this.checked);};}
     $("tsHighlight").onchange=function(){highlightEnabled=this.checked;upd(eng.live(),highlightEnabled);$("wr").textContent=highlightEnabled?eng.live().wrongLive:"—";};
     $("tsCurrent").onchange=function(){currentHighlight=this.checked;$("passage").classList.toggle("no-current-highlight",!currentHighlight);};
     $("tsLimitCancel").onchange=function(){ $("quit").setAttribute("data-confirm-cancel",this.checked?"1":"0"); };

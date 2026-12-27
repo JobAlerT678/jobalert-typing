@@ -164,7 +164,7 @@
     this.raw = ""; this.text = "";
     this.started = false; this.finished = false;
     this.total = (opt.minutes || 10) * 60;
-    this.maxWords = +opt.maxWords || 0; this.backspaceWindow = +opt.backspaceWindow || 0; this.backspaceFloor = 0; this.upssscRule = !!opt.upssscRule; this.ahcRule = !!opt.ahcRule; this.sscRule = !!opt.sscRule;
+    this.maxWords = +opt.maxWords || 0; this.maxChars = +opt.maxChars || 0; this.backspaceWindow = +opt.backspaceWindow || 0; this.backspaceFloor = 0; this.upssscRule = !!opt.upssscRule; this.ahcRule = !!opt.ahcRule; this.sscRule = !!opt.sscRule;
     this.elapsed = 0; this.t0 = 0;
     this.keystrokes = 0; this.backspaces = 0; this.paragraphSlips = 0;
   }

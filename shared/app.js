@@ -142,7 +142,9 @@
   function get(k, d) { try { var v = localStorage.getItem(NS + "_" + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
   function put(k, v) { try { localStorage.setItem(NS + "_" + k, JSON.stringify(v)); } catch (e) {} }
   var ADMIN_ROLE = null, ADMIN_CHECK_UID = "";
-  function user() { var fb = window.JA_AUTH && window.JA_AUTH.currentUser, ss = get("session", null); return fb ? { id: fb.uid, name: fb.displayName || (ss && ss.id === fb.uid && ss.name) || "Student", login: fb.email || "", admin: !!(ADMIN_ROLE && ADMIN_ROLE.role), role: ADMIN_ROLE && ADMIN_ROLE.role || "", email: fb.email || "" } : ss; }
+  function user() { var fb = window.JA_AUTH && window.JA_AUTH.currentUser, ss = get("session", null); return fb ? { id: fb.uid, name: fb.displayName || (ss && ss.id === fb.uid && ss.name) || "Student", login: fb.email || "", admin: !!(ADMIN_ROLE && ADMIN_ROLE.role), role: ADMIN_ROLE && ADMIN_ROLE.role || "", permissions: ADMIN_ROLE && Array.isArray(ADMIN_ROLE.permissions) ? ADMIN_ROLE.permissions : [], email: fb.email || "" } : ss; }
+  var ADMIN_PERMISSIONS=[["content","पैसेज / Typing Content"],["mocksite","Mock Website"],["jobs","Job Alerts"],["notices","Notices"],["students","Students"],["results","Results"],["messages","Contact Messages"],["enrollments","Course Requests"]];
+  function hasAdminPermission(u,p){return !!u&&(u.role==="owner"||(u.role==="admin"&&Array.isArray(u.permissions)&&u.permissions.indexOf(p)>=0));}
   function checkAdminRole(fb) { var db=liveDb(); if(!fb||!db){ADMIN_ROLE=null;return Promise.resolve(null);} ADMIN_CHECK_UID=fb.uid; ADMIN_ROLE=null; var ref=db.collection("typing_site_admins").doc(fb.uid); return ref.get().then(function(doc){if(doc.exists){ADMIN_ROLE=doc.data()||{};return ADMIN_ROLE;}if(String(fb.email||"").toLowerCase()==="tripathilalla24@gmail.com"){var owner={role:"owner",email:fb.email||"",name:fb.displayName||"Owner",createdAt:new Date().toISOString(),createdBy:"bootstrap"};return ref.set(owner).then(function(){ADMIN_ROLE=owner;return owner;});}return null;}).catch(function(err){console.error("Admin role check:",err);ADMIN_ROLE=null;return null;});}
   function uid() { return Math.random().toString(36).slice(2, 9); }
   async function sha(s) {
@@ -1086,7 +1088,9 @@
     var u = user();
     if (!u || !u.admin) { html(head("Admin Panel", "सिर्फ़ अधिकृत Admin खाते के लिए।") + '<div class="card pad lock-box"><h2>Admin access आवश्यक है</h2><p>' + (u ? "आपका खाता Admin सूची में नहीं है या role verify नहीं हुआ।" : "पहले अपने registered Firebase खाते से Login करें।") + '</p><a class="btn btn-p lg" href="#/login">Login</a><p class="muted small">यदि Admin access की आवश्यकता है, तो साइट संचालक से संपर्क करें।</p></div>'); return; }
     tab = tab || "dash";
-    var tabs = [["dash", "grid", "Dashboard"], ["passages", "file", "पैसेज / टेस्ट"], ["mocksite", "layers", "Mock Website"], ["jobs", "brief", "जॉब अलर्ट"], ["notices", "bell", "Notices"], ["users", "users", "Students"], ["results", "chart", "Results"], ["messages", "mail", "संदेश"], ["enrollments", "file", "Course Requests"]].concat(u.role === "owner" ? [["admins", "shield", "Admin Management"]] : []);
+    var tabDefs=[["dash","grid","Dashboard","dash"],["passages","file","पैसेज / टेस्ट","content"],["mocksite","layers","Mock Website","mocksite"],["jobs","brief","जॉब अलर्ट","jobs"],["notices","bell","Notices","notices"],["users","users","Students","students"],["results","chart","Results","results"],["messages","mail","संदेश","messages"],["enrollments","file","Course Requests","enrollments"],["courses","award","Course Management","owner"],["admins","shield","Admin Management","owner"]];
+    var tabs=tabDefs.filter(function(x){return x[3]==="dash"?u.role==="owner"||ADMIN_PERMISSIONS.some(function(p){return hasAdminPermission(u,p[0]);}):x[3]==="owner"?u.role==="owner":hasAdminPermission(u,x[3]);}).map(function(x){return x.slice(0,3);});
+    if(!tabs.some(function(x){return x[0]===tab;})){tab=tabs.length?tabs[0][0]:"dash";}
     var body = "", at = attempts(), mat = mockAttempts(), us = get("users", []);
     if (tab === "dash") {
       var days = []; for (var i = 6; i >= 0; i--) { var dd = new Date(); dd.setDate(dd.getDate() - i); var ds = dd.toDateString(); days.push([dd.toLocaleDateString("hi-IN", { weekday: "short" }), at.filter(function (a) { return new Date(a.at).toDateString() === ds; }).length + mat.filter(function (a) { return new Date(a.at).toDateString() === ds; }).length]); }
@@ -1114,21 +1118,6 @@
           if(msgStatus)msgStatus.textContent="Firebase में सुरक्षित संदेश: "+rows.length+" (अधिकतम 100 नवीनतम)";
         },function(err){console.error("Admin messages read failed",err);if(msgStatus)msgStatus.textContent="संदेश लोड नहीं हुए: "+(err.code||"Firestore Rules जाँचें");});
       }else if(msgStatus)msgStatus.textContent="Firebase कनेक्शन उपलब्ध नहीं है।";
-    }
-    if(tab==="enrollments"){
-      var erdb=liveDb(), erbox=$("courseRequestsTable"), erst=$("courseRequestStatus");
-      function renderCourseRequests(){
-        if(!erdb||!erbox){if(erst)erst.textContent="Firebase connection उपलब्ध नहीं है।";return;}
-        erdb.collection("typing_site_course_requests").orderBy("createdAtMs","desc").limit(200).get().then(function(snap){
-          if(!erbox.isConnected)return;
-          var rows=snap.docs.map(function(d){return Object.assign({id:d.id},d.data()||{});});
-          erbox.innerHTML=rows.length?'<table class="table"><thead><tr><th>Student / Course</th><th>Contact</th><th>Payment Verification</th><th>Status / Action</th></tr></thead><tbody>'+rows.map(function(r){return '<tr><td><b>'+esc(r.name||"")+'</b><br><small>'+esc(r.courseTitle||r.courseId||"")+' · ₹'+esc(r.coursePrice==null?"":r.coursePrice)+'</small></td><td>'+esc(r.mobile||"")+'<br>'+esc(r.email||"")+'</td><td><b>Sender:</b> '+esc(r.senderName||"")+'<br><b>UTR / Txn ID:</b> '+esc(r.transactionId||"")+'</td><td><b>'+esc(r.status||"pending")+'</b><br>'+(r.status==="pending"?'<button class="btn btn-p sm" data-approve="'+esc(r.id)+'">Approve</button> <button class="btn btn-g sm" data-reject="'+esc(r.id)+'">Reject</button>':"")+'</td></tr>';}).join("")+'</tbody></table>':'<div class="empty">अभी कोई enrollment request नहीं है।</div>';
-          if(erst)erst.textContent="कुल requests: "+rows.length;
-          [].forEach.call(erbox.querySelectorAll("[data-approve]"),function(btn){btn.onclick=function(){var r=rows.filter(function(x){return x.id===btn.getAttribute("data-approve");})[0];if(!r||!confirm((r.name||"Student")+" को "+(r.courseTitle||"course")+" का access देना है? Transaction ID verify कर लें।"))return;var now=new Date().toISOString();erdb.collection("typing_site_course_access").doc(r.userId+"_"+r.courseId).set({userId:r.userId,courseId:r.courseId,courseTitle:r.courseTitle,status:"active",approvedAt:now,approvedBy:u.id,requestId:r.id}).then(function(){return erdb.collection("typing_site_course_requests").doc(r.id).update({status:"approved",reviewedAt:now,reviewedBy:u.id});}).then(function(){toast("Course approve हो गया");renderCourseRequests();}).catch(function(e){toast("Approve नहीं हुआ: "+(e.code||e.message));});};});
-          [].forEach.call(erbox.querySelectorAll("[data-reject]"),function(btn){btn.onclick=function(){var r=rows.filter(function(x){return x.id===btn.getAttribute("data-reject");})[0];if(!r||!confirm("इस request को reject करना है?"))return;erdb.collection("typing_site_course_requests").doc(r.id).update({status:"rejected",reviewedAt:new Date().toISOString(),reviewedBy:u.id}).then(function(){toast("Request reject कर दी गई");renderCourseRequests();}).catch(function(e){toast("Reject नहीं हुआ: "+(e.code||e.message));});};});
-        }).catch(function(e){if(erst)erst.textContent="Requests लोड नहीं हुईं: "+(e.code||e.message)+" · Firestore Rules जाँचें।";});
-      }
-      renderCourseRequests();
     }
     var adminLiveRows={typing:[],mocks:[],users:[]}, adminLiveErrors=[];
     function toTypingRows(rows){return rows.map(function(a){return {id:a.id,user:a.userId,userId:a.userId,name:a.name||"Student",exam:a.exam||"practice",layout:a.layout||"en",title:a.title||"Typing Test",net:+a.net||0,gross:+a.gross||0,acc:+a.accuracy||0,at:a.at||new Date(a.atMs||Date.now()).toISOString(),atMs:+a.atMs||0};});}
@@ -1159,6 +1148,22 @@
       body = '<div class="grid g2"><div class="card pad"><h2>नया Admin जोड़ें</h2><p class="muted small">पहले से registered Firebase account का UID डालें।</p><form id="adminAdd" class="form"><label class="field"><span>Firebase UID</span><input name="uid" required minlength="8" placeholder="Firebase Authentication UID"></label><label class="field"><span>Email</span><input name="email" type="email" required placeholder="admin@example.com"></label><label class="field"><span>नाम</span><input name="name" maxlength="60" placeholder="Admin का नाम"></label><button class="btn btn-p" type="submit">Admin जोड़ें</button></form><p class="muted small">UID Firebase Console → Authentication → Users में मिलेगा।</p></div><div class="card pad"><h2>Admin सूची</h2><div id="adminList">सूची लोड हो रही है…</div></div></div>';
     }
     html('<div class="admin"><aside class="ad-side card"><div class="ad-u"><span class="av">' + esc(u.name.charAt(0)) + "</span><div><b>" + esc(u.name) + "</b><small>Admin</small></div></div>" + tabs.map(function (x) { return '<a href="#/admin/' + x[0] + '" class="' + (x[0] === tab ? "on" : "") + '">' + ic(x[1]) + "<span>" + x[2] + "</span></a>"; }).join("") + '</aside><div class="ad-main">' + head("Admin Panel", (tabs.filter(function (x) { return x[0] === tab; })[0] || [])[2]) + body + "</div></div>");
+    if(tab==="enrollments"){
+      var erdb=liveDb(), erbox=$("courseRequestsTable"), erst=$("courseRequestStatus");
+      function renderCourseRequests(){
+        if(!erdb||!erbox){if(erst)erst.textContent="Firebase connection उपलब्ध नहीं है।";return;}
+        erdb.collection("typing_site_course_requests").orderBy("createdAtMs","desc").limit(200).get().then(function(snap){
+          if(!erbox.isConnected)return;
+          var rows=snap.docs.map(function(d){return Object.assign({id:d.id},d.data()||{});});
+          erbox.innerHTML=rows.length?'<table class="table"><thead><tr><th>Student / Course</th><th>Contact</th><th>Payment Verification</th><th>Status / Action</th></tr></thead><tbody>'+rows.map(function(r){return '<tr><td><b>'+esc(r.name||"")+'</b><br><small>'+esc(r.courseTitle||r.courseId||"")+' · ₹'+esc(r.coursePrice==null?"":r.coursePrice)+'</small></td><td>'+esc(r.mobile||"")+'<br>'+esc(r.email||"")+'</td><td><b>Sender:</b> '+esc(r.senderName||"")+'<br><b>UTR / Txn ID:</b> '+esc(r.transactionId||"")+'</td><td><b>'+esc(r.status||"pending")+'</b><br>'+(r.status==="pending"?'<button class="btn btn-p sm" data-approve="'+esc(r.id)+'">Approve</button> <button class="btn btn-g sm" data-reject="'+esc(r.id)+'">Reject</button>':"")+'</td></tr>';}).join("")+'</tbody></table>':'<div class="empty">अभी कोई enrollment request नहीं है।</div>';
+          if(erst)erst.textContent="कुल requests: "+rows.length;
+          [].forEach.call(erbox.querySelectorAll("[data-approve]"),function(btn){btn.onclick=function(){var r=rows.filter(function(x){return x.id===btn.getAttribute("data-approve");})[0];if(!r||!confirm((r.name||"Student")+" को "+(r.courseTitle||"course")+" का access देना है? Transaction ID verify कर लें।"))return;var now=new Date().toISOString();erdb.collection("typing_site_course_access").doc(r.userId+"_"+r.courseId).set({userId:r.userId,courseId:r.courseId,courseTitle:r.courseTitle,status:"active",approvedAt:now,approvedBy:u.id,requestId:r.id}).then(function(){return erdb.collection("typing_site_course_requests").doc(r.id).update({status:"approved",reviewedAt:now,reviewedBy:u.id});}).then(function(){toast("Course approve हो गया");renderCourseRequests();}).catch(function(e){toast("Approve नहीं हुआ: "+(e.code||e.message));});};});
+          [].forEach.call(erbox.querySelectorAll("[data-reject]"),function(btn){btn.onclick=function(){var r=rows.filter(function(x){return x.id===btn.getAttribute("data-reject");})[0];if(!r||!confirm("इस request को reject करना है?"))return;erdb.collection("typing_site_course_requests").doc(r.id).update({status:"rejected",reviewedAt:new Date().toISOString(),reviewedBy:u.id}).then(function(){toast("Request reject कर दी गई");renderCourseRequests();}).catch(function(e){toast("Reject नहीं हुआ: "+(e.code||e.message));});};});
+        }).catch(function(e){if(erst)erst.textContent="Requests लोड नहीं हुईं: "+(e.code||e.message)+" · Firestore Rules जाँचें।";});
+      }
+      renderCourseRequests();
+    }
+
     if (tab === "admins" && u.role === "owner") {
       var adb=liveDb(), listEl=$("adminList");
       function drawAdmins() {

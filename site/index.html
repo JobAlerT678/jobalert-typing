@@ -511,6 +511,26 @@ html,body{width:100%;max-width:100%;min-width:0}
 @media(max-width:900px){.s-ftr-in{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.s-fbrand{grid-column:1/-1}.s-ftr-group{padding:15px 12px}}
 @media(max-width:520px){.s-ftr-in{grid-template-columns:1fr;gap:12px}.s-fbrand{grid-column:auto;display:flex;align-items:flex-start;gap:10px}.s-fbrand>.mascot{width:54px;flex:0 0 54px}.s-ftr-group{padding:14px;border-radius:17px}.s-ftr-links{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.s-ftr-link{min-height:46px;padding:9px 8px;font-size:12.5px;gap:7px}.s-ftr-group:last-child .s-ftr-links{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
+/* Clean footer and contact layout */
+.s-ftr-body{background:#102b3a;color:#e8f3f5}
+.s-ftr-body .s-ftr-in{align-items:start;gap:26px}
+.s-ftr-body .s-fbrand{background:transparent;border:0;padding:8px 0;color:#e8f3f5}
+.s-ftr-body .s-fbrand .wm b{color:#fff}
+.s-ftr-body .s-fbrand p{color:#b8ccd3}
+.s-ftr-body .s-fct a{color:#e8f3f5}
+.s-ftr-body .s-ftr-group{padding:8px 0;background:transparent;border:0;box-shadow:none}
+.s-ftr-body .s-ftr-group h4{color:#fff;font-size:16px;margin:0 0 14px}
+.s-ftr-body .s-ftr-links{display:flex;flex-wrap:wrap;gap:8px}
+.s-ftr-body .s-ftr-link,.s-ftr-body .s-ftr-link:first-child{display:inline-flex!important;min-height:36px;padding:8px 12px;border:1px solid rgba(210,235,240,.2);border-radius:999px;background:rgba(255,255,255,.07);color:#e8f3f5!important;box-shadow:none;font-size:12.5px}
+.s-ftr-body .s-ftr-link:hover{background:rgba(255,255,255,.16);border-color:#77d5c0;transform:translateY(-1px)}
+.s-ftr-body .s-ftr-bot{border-top:1px solid rgba(220,240,245,.16);color:#b8ccd3;padding-top:16px}
+.s-ftr-body .s-social .so{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.18);color:#fff}
+.contact-layout{max-width:760px;margin:0 auto}
+.contact-form-card{padding:clamp(18px,4vw,30px);border:1px solid #d7e8ed;border-radius:22px;box-shadow:0 16px 36px -28px rgba(16,43,58,.35)}
+.contact-form-card .form{max-width:100%}
+@media(max-width:900px){.s-ftr-body .s-ftr-in{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.s-ftr-body .s-fbrand{grid-column:1/-1}}
+@media(max-width:520px){.s-ftr-body .s-ftr-in{grid-template-columns:1fr;gap:14px}.s-ftr-body .s-fbrand{grid-column:auto}.s-ftr-body .s-ftr-links{gap:7px}.s-ftr-body .s-ftr-link{min-height:34px;padding:7px 10px}.contact-layout{width:100%}}
+
 </style>
 </head>
 <body>

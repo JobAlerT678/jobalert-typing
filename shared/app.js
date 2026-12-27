@@ -541,7 +541,9 @@
   };
 
   function runTest(t, p, cfg, isDaily) {
-    var e = exam(t.exam), u = user(), samples = [], last = 0;\n    if (t.exam === "upsssc") { var upLimit = t.layout === "en" ? 350 : 225; p = Object.assign({}, p, { text: p.text.trim().split(/\\s+/).slice(0, upLimit).join(" ") }); }\n    var words = p.text.split(/\\s+/).length;
+    var e = exam(t.exam), u = user(), samples = [], last = 0;
+    if (t.exam === "upsssc") { var upLimit = t.layout === "en" ? 350 : 225; p = Object.assign({}, p, { text: p.text.trim().split(/\s+/).slice(0, upLimit).join(" ") }); }
+    var words = p.text.split(/\s+/).length;
     document.body.classList.add("testing");
     html('<div class="test-shell lang-' + langOf(t.layout) + (cfg.upssscRule ? ' upsssc-test' : '') + (cfg.ahcRule ? ' ahc-test' : '') + '">' +
       '<div class="t-head"><div class="th-l"><span class="live-tag"><i class="dot"></i> TEST</span><div><b>' + esc(t.title) + "</b><small>" + esc(e ? e.name : "") + " · " + LAYOUT_FULL[t.layout] + '</small></div></div><div class="th-right"><div class="t-timer" id="timer">' + JA.fmtTime(cfg.min * 60) + '</div><div class="th-candidate"><div class="th-candidate-pic" aria-hidden="true">👤</div><span>' + esc(u ? u.name : "Candidate") + '</span></div></div></div>' +

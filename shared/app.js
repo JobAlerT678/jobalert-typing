@@ -572,8 +572,11 @@
       onUpdate: function (l) { upd(l, cfg.hl); $("wd").textContent = l.typedWords; $("wr").textContent = cfg.hl ? l.wrongLive : "—"; },
       onFinish: function (r) {
         samples.push([Math.round(r.elapsed), Math.round(r.gross * 10) / 10]);
+        var ahcKind = e && e.ahc, ahcMarks = ahcKind === "roaro" ? Math.max(0, 50 - r.full * 0.1) : ahcKind === "groupc" ? Math.max(0, 25 - r.full * 0.1) : null;
+        var ahcSpeedCutoff = ahcKind === "roaro" ? 25 : (ahcKind === "groupc" ? (t.layout === "en" ? 30 : 25) : 0);
+        var ahcQualifies = ahcKind === "roaro" ? (r.net >= 25 && ahcMarks >= 25) : ahcKind === "groupc" ? (r.net >= ahcSpeedCutoff && ahcMarks >= 10) : null;
         var a = { id: uid(), at: new Date().toISOString(), test: t.id, exam: t.exam, layout: t.layout, title: t.title, user: u ? u.id : null, name: u ? u.name : "Guest",
-          min: cfg.min, net: +r.net.toFixed(2), gross: +r.gross.toFixed(2), acc: +r.accuracy.toFixed(2), ahcMarks: e && e.ahc === "roaro" ? Math.max(0, 50 - r.full * 0.1) : null, ahcMaxMarks: e && e.ahc === "roaro" ? 50 : (e && e.ahc === "groupc" ? 25 : null), full: r.full, half: r.half, wrong: r.wrong, omitted: r.omitted, extra: r.extra, errors: +(r.errors || 0).toFixed(2), waivedErrors: +Math.min(5, r.errors || 0).toFixed(2), penaltyWords: +(r.penaltyWords || 0).toFixed(2),
+          min: cfg.min, net: +r.net.toFixed(2), gross: +r.gross.toFixed(2), acc: +r.accuracy.toFixed(2), ahcMarks: ahcMarks, ahcMaxMarks: ahcKind === "roaro" ? 50 : (ahcKind === "groupc" ? 25 : null), ahcQualifies: ahcQualifies, ahcSpeedCutoff: ahcSpeedCutoff, full: r.full, half: r.half, wrong: r.wrong, omitted: r.omitted, extra: r.extra, errors: +(r.errors || 0).toFixed(2), waivedErrors: +Math.min(5, r.errors || 0).toFixed(2), penaltyWords: +(r.penaltyWords || 0).toFixed(2),
           words: r.typedWords, correct: r.correct, ks: r.keystrokes, bsp: r.backspaces, elapsed: Math.round(r.elapsed), errPct: +r.errorPct.toFixed(2), reason: r.reason,
           ops: r.ops.slice(0, 2500), passage: p.text, typedText: r.text || "", totalKeyDepressions: r.totalKeyDepressions || r.keystrokes, keyDepressionsTyped: r.keyDepressionsTyped || (r.text || "").length, samples: samples, daily: isDaily ? new Date().toDateString() : null };
         var all = attempts(); all.unshift(a); put("attempts", all.slice(0, 60));
@@ -594,7 +597,8 @@
   /* ---------- typing result ---------- */
   VIEWS.result = function (id) {
     var a = attempts().filter(function (x) { return x.id === id; })[0]; if (!a) return VIEWS.notfound();
-    var e = exam(a.exam), tgt = e ? e.target[langOf(a.layout)] : 25, pass = a.net >= tgt;
+    var e = exam(a.exam), tgt = e ? e.target[langOf(a.layout)] : 25;
+    var pass = a.ahcQualifies == null ? a.net >= tgt : !!a.ahcQualifies;
     var TY = { sub: "गलत शब्द", half: "आधी गलती", del: "छूटा शब्द", ins: "अतिरिक्त शब्द" };
     var ml = JA.mistakeList(a.ops, 80);
     var typedText = a.typedText || "", passageText = a.passage || "";
@@ -605,9 +609,10 @@
     var extraWords = a.extra || 0;
     var halfMistakePresses = (a.ops || []).reduce(function(sum,o){return sum + (o[0] === "half" ? Array.from(o[2] || o[1] || "").length : 0);},0);
     var sideBySide = JA.renderSideBySide(a.ops || []);
-    var ahcScoreCard = a.ahcMarks == null ? "" : '<div class="card kpi" style="background:#eef9f2;border:1px solid #d5efdf"><span>AHC अंक (50 में)</span><b>' + n2(a.ahcMarks) + '/50</b><small>' + (a.ahcMarks >= 25 && a.net >= 25 ? "Qualifying benchmark पूरा" : "25 अंक और 25 net WPM आवश्यक") + '</small></div>';
+    var ahcScoreCard = a.ahcMarks == null ? "" : '<div class="card kpi" style="background:#eef9f2;border:1px solid #d5efdf"><span>' + (e && e.ahc === "roaro" ? "AHC अंक (50 में)" : "AHC सेक्शन अंक (25 में)") + '</span><b>' + n2(a.ahcMarks) + (e && e.ahc === "roaro" ? "/50" : "/25") + '</b><small>' + (a.ahcQualifies ? "योग्यता की दोनों शर्तें पूरी" : (e && e.ahc === "roaro" ? "25 अंक और 25.00 Net WPM दोनों जरूरी" : "10 अंक और निर्धारित Net WPM दोनों जरूरी")) + '</small></div>';
     var again = a.test === "custom" ? "#/custom" : "#/test/" + encodeURIComponent(a.test) + (a.exam === "practice" ? "/m" + a.min : "");
     html(head("टेस्ट रिज़ल्ट", esc(a.title) + " · " + LAYOUT_FULL[a.layout] + " · " + fmtDate(a.at), '<a href="#/">होम</a> / <a href="#/dashboard">डैशबोर्ड</a> / रिज़ल्ट', '<div class="ph-act"><a class="btn btn-p" href="' + again + '">' + ic("refresh") + ' फिर से दें</a><button class="btn btn-g" onclick="window.print()">' + ic("printer") + " PDF</button></div>") +
+      (a.ahcQualifies == null ? "" : '<div class="card pad" style="margin:12px 0;background:' + (pass ? "#e8f8ef" : "#fff0f0") + ';border:1px solid ' + (pass ? "#a8dfbd" : "#f2b9b9") + '"><b>' + (pass ? "AHC QUALIFIED" : "AHC NOT QUALIFIED") + '</b><p style="margin:4px 0 0">' + (e.ahc === "roaro" ? "आवश्यक: 25.00 Net WPM और 25/50 अंक।" : "आवश्यक: " + a.ahcSpeedCutoff + " Net WPM और 10/25 सेक्शन अंक।") + '</p></div>') +
       '<div class="res-grid"><div class="card res-main ' + (pass ? "pass" : "fail") + '"><span>Net speed</span><b>' + n2(a.net) + "</b><small>WPM</small><em>" + (pass ? ic("check") + " लक्ष्य " + tgt + " WPM पूरा" : "लक्ष्य " + tgt + " WPM से " + (tgt - a.net).toFixed(1) + " कम") + "</em></div>" +
       rankCard(null) +
       '<div class="result-meta"><div><b>Exam Title:</b> ' + esc(e ? e.name : "") + '</div><div><b>Passage Title:</b> ' + esc(a.title || "") + '</div><div><b>Total Key Depression:</b> ' + n2(totalPresses) + '</div><div><b>Typing Date:</b> ' + esc(fmtDate(a.at)) + '</div><div><b>Time Duration:</b> ' + n2(a.min || 0) + ' min.</div><div><b>Time Taken:</b> ' + JA.fmtTime(a.elapsed || 0) + '</div></div>' +

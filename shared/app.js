@@ -564,10 +564,15 @@
       '<label class="ts-switch"><span>Limit Cancel (On)</span><input type="checkbox" id="tsLimitCancel" checked><i></i></label></div></div>' +
       '<div class="ts-group"><button type="button" class="ts-group-head" data-ts-group="sound">▣　Sound &amp; View <span>⌄</span></button><div class="ts-group-body" id="tsSound" hidden>' +
       '<button type="button" class="ts-action" id="tsPlaySound">Play Typing Sound</button><button type="button" class="ts-action secondary" id="tsFullscreen">Toggle Fullscreen</button></div></div></section></div>');
-    // Keep the test in the app's CSS immersive layout. Native fullscreen is
-    // opt-in via the visible fullscreen control so browser fullscreen transitions
-    // cannot interfere with touch interaction on mobile devices.
+    // Enter native fullscreen immediately from the user's Start click.
+    // Keep the explicit fullscreen control available as a fallback.
     var testRoot = document.querySelector(".test-shell");
+    if (testRoot && testRoot.requestFullscreen) {
+      try {
+        var fsRequest = testRoot.requestFullscreen({ navigationUI: "hide" });
+        if (fsRequest && typeof fsRequest.catch === "function") fsRequest.catch(function () {});
+      } catch (fsError) { /* CSS immersive mode remains active if fullscreen API is unavailable. */ }
+    }
     var kb = C.keyboard ? keyboard($("kb"), t.layout) : null;
     var highlightEnabled = cfg.hl !== false, currentHighlight = true, fontSize = 20;
     var upd, eng = new JA.Engine({

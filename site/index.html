@@ -1007,6 +1007,29 @@ input:focus,select:focus,textarea:focus{border-color:#6da3ec!important;box-shado
  .jd-section-title p{font-size:11px}
 }
 
+/* Compact two-column homepage workspace */
+.jd-workspace-grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(255px,.8fr);gap:22px;align-items:start}
+.jd-workspace-main{min-width:0}
+.jd-course-column{min-width:0;padding:15px;border:1px solid #dce6f2;border-radius:17px;background:linear-gradient(160deg,#f5f9ff,#fff);box-shadow:0 5px 18px rgba(34,68,112,.05)}
+.jd-course-column .jd-section-title{margin-bottom:8px}
+.jd-course-column .jd-section-title h2{font-size:18px}
+.jd-course-column .jd-section-title p{font-size:11px}
+.jd-all-tests{display:inline-flex;margin:0 0 12px;padding:7px 10px;border-radius:8px;background:#e8f1ff;color:#1b5fc2;font-size:11px;font-weight:850;text-decoration:none}
+.jd-course-column .agrid{display:grid;grid-template-columns:minmax(0,1fr);gap:9px}
+.jd-course-column .xc{min-width:0;padding:12px;border-radius:12px;box-shadow:0 2px 7px rgba(35,67,112,.04)}
+.jd-course-column .xc-top{margin-bottom:7px}
+.jd-course-column .xc b{font-size:13px}
+.jd-course-column .xc p{font-size:11px;line-height:1.4;margin:4px 0 7px}
+.jd-course-column .xc-k{gap:5px;flex-wrap:wrap}
+.jd-course-column .xc-k span{font-size:9px;padding:4px 6px}
+.jd-course-column .xc-go{font-size:10px;margin-top:7px}
+.jd-hub-title{margin-top:22px}
+@media(max-width:760px){
+ .jd-workspace-grid{grid-template-columns:minmax(0,1fr);gap:18px}
+ .jd-course-column{padding:13px}
+ .jd-course-column .agrid{grid-template-columns:minmax(0,1fr)}
+}
+
 </style>
 </head>
 <body>
@@ -1043,7 +1066,7 @@ input:focus,select:focus,textarea:focus{border-color:#6da3ec!important;box-shado
 <script src="../shared/passages.js?v=39"></script>
 <script src="../shared/typing.js?v=41"></script>
 <script src="../shared/mocks.js?v=31"></script>
-<script src="../shared/app.js?v=83"></script>
+<script src="../shared/app.js?v=84"></script>
 <script>
 JASite.init({ns:"s1",simple:true,theme:"light",brand:{name:"JobAlertTyping"}});
 (function(){

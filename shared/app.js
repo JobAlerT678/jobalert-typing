@@ -613,8 +613,8 @@
     $("quickFontDown").onclick=function(){fontSize=Math.max(14,fontSize-1);setTypingFont();};
     $("quickFontReset").onclick=function(){fontSize=20;setTypingFont();};
     $("quickFontUp").onclick=function(){fontSize=Math.min(32,fontSize+1);setTypingFont();};
-    function setTypingFont(){ $("passage").style.fontSize=(t.layout==="en"?fontSize-1:fontSize)+"px"; $("tsFontValue").textContent=fontSize; fitPassage(); }
-    function fitPassage(){var box=$("passage"),base=(t.layout==="en"?fontSize-1:fontSize);box.classList.toggle("fit-compact",true);box.style.fontSize=base+"px";var floor=t.layout==="en"?13:15;while(box.scrollHeight>box.clientHeight+2&&base>floor){base-=1;box.style.fontSize=base+"px";}}
+    function setTypingFont(){ var passageSize=(t.layout==="en"?fontSize-1:fontSize); $("passage").style.setProperty("font-size",passageSize+"px","important"); $("ta").style.removeProperty("font-size"); $("tsFontValue").textContent=fontSize; }
+    function fitPassage(){var box=$("passage"),base=(t.layout==="en"?fontSize-1:fontSize);box.classList.toggle("fit-compact",true);box.style.setProperty("font-size",base+"px","important");}
     window.addEventListener("resize",fitPassage);
 
     $("tsFontDown").onclick=function(){fontSize=Math.max(14,fontSize-1);setTypingFont();};

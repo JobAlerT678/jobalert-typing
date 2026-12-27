@@ -1030,6 +1030,24 @@ input:focus,select:focus,textarea:focus{border-color:#6da3ec!important;box-shado
  .jd-course-column .agrid{grid-template-columns:minmax(0,1fr)}
 }
 
+
+/* Course selector moved beside the Lipibot hero panel */
+.jd-hero-grid{grid-template-columns:minmax(0,1.08fr) minmax(230px,.82fr) minmax(245px,.78fr);gap:18px;align-items:start}
+.jd-hero-panel,.jd-course-column{min-width:0}
+.jd-hero .jd-course-column{padding:13px;border:1px solid #dce6f2;border-radius:17px;background:linear-gradient(160deg,#f5f9ff,#fff);box-shadow:0 5px 18px rgba(34,68,112,.05)}
+.jd-hero .jd-course-column .jd-section-title{margin-bottom:8px}
+.jd-hero .jd-course-column .jd-section-title h2{font-size:18px}
+.jd-hero .jd-course-column .jd-section-title p{font-size:11px}
+.jd-hero .jd-course-column .agrid{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.jd-hero .jd-course-column .xc{min-width:0;padding:10px;border-radius:12px}
+.jd-hero .jd-course-column .xc b{font-size:13px}
+.jd-hero .jd-course-column .xc p{font-size:11px;line-height:1.35}
+.jd-hero .jd-course-column .xc-k span{font-size:9px;padding:3px 6px}
+.jd-hero .jd-course-column .xc-go{font-size:10px;margin-top:5px}
+.jd-workspace-grid{grid-template-columns:minmax(0,1fr)}
+@media(max-width:1050px){.jd-hero-grid{grid-template-columns:minmax(0,1fr) minmax(250px,.8fr)}.jd-hero .jd-course-column{grid-column:1/-1}.jd-hero .jd-course-column .agrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.jd-hero-grid{grid-template-columns:minmax(0,1fr)}.jd-hero .jd-course-column{grid-column:auto}.jd-hero .jd-course-column .agrid{grid-template-columns:minmax(0,1fr)}}
+
 </style>
 </head>
 <body>

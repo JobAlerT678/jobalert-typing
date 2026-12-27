@@ -518,7 +518,7 @@
     var t = test(id); if (!t) return VIEWS.notfound();
     var e = exam(t.exam), p = passage(t.pid), u = user(), prefs = get("prefs", { bs: true, hl: true });
     if (!e || !p || typeof p.text !== "string") return VIEWS.notfound();
-    var isUpJr = e.id === "upsssc", isAhc = !!(e && e.ahc);
+    var isUpJr = e.id === "upsssc", isAhc = !!(e && e.ahc), isSscCgl = e.id === "ssc-cgl";
     if (isAhc && t.wordLimit) p = Object.assign({}, p, { text: p.text.trim().split(/\s+/).slice(0, t.wordLimit).join(" ") });
     var preset = (isUpJr || isAhc) ? e.min : (flag && flag.charAt(0) === "m" ? +flag.slice(1) : t.min);
     html(head("टेस्ट निर्देश", "", '<a href="#/">होम</a> / <a href="#/typing">टाइपिंग</a> / ' + (e.hidden ? "फ्री प्रैक्टिस" : '<a href="#/exam/' + e.id + '">' + esc(e.name) + "</a>")) +
@@ -535,7 +535,7 @@
     var dur = preset;
     if (!isUpJr && !isAhc) on("#durSeg button", "click", function () { dur = +this.getAttribute("data-m"); [].forEach.call($app.querySelectorAll("#durSeg button"), function (b) { b.classList.toggle("on", +b.getAttribute("data-m") === dur); }); });
     $("go").onclick = function () {
-      var cfg = { min: dur, bs: (isUpJr || isAhc) ? true : $("bs").checked, backspaceWindow: isUpJr ? 2 : 0, maxWords: isUpJr ? t.words : 0, upssscRule: isUpJr, ahcRule: isAhc, ahcKind: isAhc ? e.ahc : null, hl: isAhc ? false : $("hl").checked };
+      var cfg = { sscCglRule: isSscCgl, min: dur, bs: (isUpJr || isAhc) ? true : $("bs").checked, backspaceWindow: isUpJr ? 2 : 0, maxWords: isUpJr ? t.words : 0, upssscRule: isUpJr, ahcRule: isAhc, ahcKind: isAhc ? e.ahc : null, hl: isAhc ? false : $("hl").checked };
       put("prefs", { bs: cfg.bs, hl: cfg.hl });
       current = runTest(t, p, cfg, flag === "daily");
     };
@@ -546,7 +546,7 @@
     if (t.exam === "upsssc") { var upLimit = t.layout === "en" ? 350 : 225; p = Object.assign({}, p, { text: p.text.trim().split(/\s+/).slice(0, upLimit).join(" ") }); }
     var words = p.text.split(/\s+/).length;
     document.body.classList.add("testing");
-    html('<div class="test-shell lang-' + langOf(t.layout) + (cfg.upssscRule ? ' upsssc-test' : '') + (cfg.ahcRule ? ' ahc-test' : '') + '">' +
+    html('<div class="test-shell lang-' + langOf(t.layout) + (cfg.upssscRule ? ' upsssc-test' : '') + (cfg.ahcRule ? ' ahc-test' : '') + (cfg.sscCglRule ? ' ssc-cgl-test' : '') + '">' +
       '<div class="t-head"><div class="th-l"><span class="live-tag"><i class="dot"></i> TEST</span><div><b>' + esc(t.title) + "</b><small>" + esc(e ? e.name : "") + " · " + LAYOUT_FULL[t.layout] + '</small></div></div><div class="th-right"><div class="t-timer" id="timer">' + JA.fmtTime(cfg.min * 60) + '</div><div class="th-candidate"><div class="th-candidate-pic" aria-hidden="true">👤</div><span>' + esc(u ? u.name : "Candidate") + '</span></div></div></div>' +
       '<div class="typing-quick-tools" aria-label="Typing quick controls"><button type="button" id="quickSound" title="Sound on/off" aria-label="Sound on/off">◖♪</button><button type="button" id="quickFullscreen" title="Toggle fullscreen" aria-label="Toggle fullscreen">⛶</button><button type="button" id="quickFontDown" title="Decrease text size" aria-label="Decrease text size">A−</button><button type="button" id="quickFontReset" title="Reset text size" aria-label="Reset text size">↶</button><button type="button" id="quickFontUp" title="Increase text size" aria-label="Increase text size">A</button></div>' +
       '<div class="t-body"><aside class="t-side"><div class="ts-u"><span class="av">' + esc((u ? u.name : "G").charAt(0)) + "</span><div><small>अभ्यर्थी</small><b>" + esc(u ? u.name : "Guest") + '</b></div></div><div><span>Speed</span><b id="sp">0 <small>WPM</small></b></div><div><span>टाइप शब्द</span><b id="wd">0</b></div><div><span>गलत (live)</span><b id="wr">0</b></div><div><span>कुल शब्द</span><b>' + words + '</b></div><div class="prog"><i id="pg"></i></div></aside>' +

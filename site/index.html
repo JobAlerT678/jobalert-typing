@@ -1190,6 +1190,29 @@ body{background:linear-gradient(180deg,#f4f1e8 0%,#efecdf 55%,#f4f0e6 100%)!impo
  .jd-course-column{background:#eeeadd!important}
 }
 
+
+/* Homepage order: search and live typing directly before Course Selection */
+.jd-hero-grid{grid-template-columns:minmax(0,1.08fr) minmax(250px,.92fr)!important;align-items:start}
+.jd-search-in-hero{grid-column:1/-1;width:100%;min-width:0;padding-top:0!important;margin:0 auto 2px}
+.jd-search-in-hero .jd-search,.jd-search-in-hero .jd-live{max-width:100%}
+.jd-hero .jd-course-column{grid-column:1/-1;width:100%;box-sizing:border-box}
+@media(max-width:1050px){
+ .jd-hero-grid{grid-template-columns:minmax(0,1fr) minmax(240px,.85fr)!important}
+ .jd-search-in-hero,.jd-hero .jd-course-column{grid-column:1/-1}
+}
+@media(max-width:560px){
+ .jd-hero-grid{grid-template-columns:minmax(0,1fr)!important}
+ .jd-search-in-hero,.jd-hero .jd-course-column{grid-column:1}
+ .jd-search-in-hero .jd-live{margin-top:9px}
+}
+/* Slightly soften the deep course-card fills while keeping strong contrast */
+.jd-course-column .agrid>.jd-exam-box:nth-child(6n+1){background:linear-gradient(115deg,#5279ad,#3e6192)!important;border-color:#3e6192!important}
+.jd-course-column .agrid>.jd-exam-box:nth-child(6n+2){background:linear-gradient(115deg,#61977d,#477b63)!important;border-color:#477b63!important}
+.jd-course-column .agrid>.jd-exam-box:nth-child(6n+3){background:linear-gradient(115deg,#c99559,#a9783d)!important;border-color:#a9783d!important}
+.jd-course-column .agrid>.jd-exam-box:nth-child(6n+4){background:linear-gradient(115deg,#8b70b5,#705596)!important;border-color:#705596!important}
+.jd-course-column .agrid>.jd-exam-box:nth-child(6n+5){background:linear-gradient(115deg,#bd7186,#9e536b)!important;border-color:#9e536b!important}
+.jd-course-column .agrid>.jd-exam-box:nth-child(6n){background:linear-gradient(115deg,#528f9b,#397581)!important;border-color:#397581!important}
+
 </style>
 </head>
 <body>
@@ -1226,7 +1249,7 @@ body{background:linear-gradient(180deg,#f4f1e8 0%,#efecdf 55%,#f4f0e6 100%)!impo
 <script src="../shared/passages.js?v=39"></script>
 <script src="../shared/typing.js?v=41"></script>
 <script src="../shared/mocks.js?v=31"></script>
-<script src="../shared/app.js?v=89"></script>
+<script src="../shared/app.js?v=90"></script>
 <script>
 JASite.init({ns:"s1",simple:true,theme:"light",brand:{name:"JobAlertTyping"}});
 (function(){

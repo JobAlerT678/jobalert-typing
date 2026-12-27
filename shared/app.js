@@ -548,7 +548,17 @@
       '<div class="t-body"><aside class="t-side"><div class="ts-u"><span class="av">' + esc((u ? u.name : "G").charAt(0)) + "</span><div><small>अभ्यर्थी</small><b>" + esc(u ? u.name : "Guest") + '</b></div></div><div><span>Speed</span><b id="sp">0 <small>WPM</small></b></div><div><span>टाइप शब्द</span><b id="wd">0</b></div><div><span>गलत (live)</span><b id="wr">0</b></div><div><span>कुल शब्द</span><b>' + words + '</b></div><div class="prog"><i id="pg"></i></div></aside>' +
       '<div class="t-main"><div class="passage" id="passage"></div><textarea id="ta" aria-label="Typing area" placeholder="यहाँ टाइप करना शुरू करें…"></textarea>' +
       '<div class="t-bar"><span id="hint">' + ic("clock") + ' पहला अक्षर दबाते ही समय शुरू होगा।</span><button class="btn btn-g" id="quit">' + (cfg.upssscRule ? "Cancel" : "छोड़ें") + '</button><button class="btn btn-p" id="sub">Submit</button></div></div></div>' +
-      (C.keyboard ? '<div class="kb" id="kb"></div>' : "") + "</div>");
+      (C.keyboard ? '<div class="kb" id="kb"></div>' : "") +
+      '<button type="button" class="typing-settings-fab" id="typingSettingsBtn" aria-label="Typing Settings" title="Typing Settings">' + ic("gear") + '</button>' +
+      '<section class="typing-settings" id="typingSettings" aria-label="Typing Settings" hidden><header><b>Typing Settings</b><button type="button" id="typingSettingsClose" aria-label="Close">×</button></header>' +
+      '<div class="ts-group"><button type="button" class="ts-group-head" data-ts-group="appearance">▣　Appearance &amp; Layout <span>⌄</span></button><div class="ts-group-body" id="tsAppearance"><label>Font Size (<span id="tsFontValue">20</span> px)</label><div class="ts-font"><button type="button" id="tsFontDown">A−</button><button type="button" id="tsFontUp">A+</button></div></div></div>' +
+      '<div class="ts-group"><button type="button" class="ts-group-head" data-ts-group="behavior">✎　Typing Behavior <span>⌄</span></button><div class="ts-group-body" id="tsBehavior" hidden>' +
+      '<label class="ts-switch"><span>BackSpace On</span><input type="checkbox" id="tsBackspace" checked><i></i></label>' +
+      '<label class="ts-switch"><span>Word Highlight On</span><input type="checkbox" id="tsHighlight" checked><i></i></label>' +
+      '<label class="ts-switch"><span>Current Word Highlight</span><input type="checkbox" id="tsCurrent" checked><i></i></label>' +
+      '<label class="ts-switch"><span>Limit Cancel (On)</span><input type="checkbox" id="tsLimitCancel" checked><i></i></label></div></div>' +
+      '<div class="ts-group"><button type="button" class="ts-group-head" data-ts-group="sound">▣　Sound &amp; View <span>⌄</span></button><div class="ts-group-body" id="tsSound" hidden>' +
+      '<button type="button" class="ts-action" id="tsPlaySound">▶ Play Typing Sound</button><button type="button" class="ts-action secondary" id="tsFullscreen">⛶ Toggle Fullscreen</button></div></div></section></div>");
     // Enter immersive full-screen typing mode immediately from the user's Start click.
     var testRoot = document.querySelector(".test-shell");
     if (testRoot && testRoot.requestFullscreen) {
@@ -558,6 +568,7 @@
       } catch (fsError) { /* CSS immersive mode remains active if fullscreen API is unavailable. */ }
     }
     var kb = C.keyboard ? keyboard($("kb"), t.layout) : null;
+    var highlightEnabled = cfg.hl !== false, currentHighlight = true, fontSize = 20;
     var upd, eng = new JA.Engine({
       passage: p.text, mode: t.layout, minutes: cfg.min, backspace: cfg.bs, backspaceWindow: cfg.backspaceWindow || 0, maxWords: cfg.maxWords || 0, upssscRule: !!cfg.upssscRule, ahcRule: !!cfg.ahcRule,
       onKey: kb ? kb.onKey : null,
@@ -569,7 +580,7 @@
         $("pg").style.width = (100 * (1 - left / (cfg.min * 60))) + "%";
         if (l.elapsed - last >= 5) { last = l.elapsed; samples.push([Math.round(l.elapsed), Math.round(l.gross * 10) / 10]); }
       },
-      onUpdate: function (l) { upd(l, cfg.hl); $("wd").textContent = l.typedWords; $("wr").textContent = cfg.hl ? l.wrongLive : "—"; },
+      onUpdate: function (l) { upd(l, highlightEnabled); $("passage").classList.toggle("no-current-highlight", !currentHighlight); $("wd").textContent = l.typedWords; $("wr").textContent = highlightEnabled ? l.wrongLive : "—"; },
       onFinish: function (r) {
         samples.push([Math.round(r.elapsed), Math.round(r.gross * 10) / 10]);
         var ahcKind = e && e.ahc, ahcMarks = ahcKind === "roaro" ? Math.max(0, 50 - r.full * 0.1) : ahcKind === "groupc" ? Math.max(0, 25 - r.full * 0.1) : null;
@@ -585,11 +596,27 @@
       }
     });
     upd = JA.renderPassage($("passage"), eng, !!cfg.ahcRule);
-    eng.attach($("ta")); upd(eng.live(), cfg.hl);
-    
+    eng.attach($("ta")); upd(eng.live(), highlightEnabled);
+    $("tsBackspace").checked = cfg.bs !== false;
+    $("tsHighlight").checked = highlightEnabled;
+    $("tsCurrent").checked = currentHighlight;
+    $("tsLimitCancel").checked = true;
+    function closeTypingSettings(){ $("typingSettings").hidden=true; }
+    $("typingSettingsBtn").onclick=function(){ $("typingSettings").hidden=!$("typingSettings").hidden; };
+    $("typingSettingsClose").onclick=closeTypingSettings;
+    [].forEach.call(document.querySelectorAll("[data-ts-group]"),function(btn){btn.onclick=function(){var id=btn.getAttribute("data-ts-group"),body=$(id==="appearance"?"tsAppearance":id==="behavior"?"tsBehavior":"tsSound");body.hidden=!body.hidden;btn.classList.toggle("open",!body.hidden);};});
+    function setTypingFont(){ $("ta").style.fontSize=fontSize+"px"; $("passage").style.fontSize=(t.layout==="en"?fontSize-1:fontSize)+"px"; $("tsFontValue").textContent=fontSize; }
+    $("tsFontDown").onclick=function(){fontSize=Math.max(14,fontSize-1);setTypingFont();};
+    $("tsFontUp").onclick=function(){fontSize=Math.min(32,fontSize+1);setTypingFont();};
+    $("tsBackspace").onchange=function(){eng.opt.backspace=this.checked;};
+    $("tsHighlight").onchange=function(){highlightEnabled=this.checked;upd(eng.live(),highlightEnabled);$("wr").textContent=highlightEnabled?eng.live().wrongLive:"—";};
+    $("tsCurrent").onchange=function(){currentHighlight=this.checked;$("passage").classList.toggle("no-current-highlight",!currentHighlight);};
+    $("tsLimitCancel").onchange=function(){ $("quit").setAttribute("data-confirm-cancel",this.checked?"1":"0"); };
+    $("tsPlaySound").onclick=function(){try{var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;var ac=new AC(),osc=ac.createOscillator(),gain=ac.createGain();osc.frequency.value=660;gain.gain.value=.045;osc.connect(gain);gain.connect(ac.destination);osc.start();osc.stop(ac.currentTime+.12);osc.onended=function(){ac.close();};}catch(e){}};
+    $("tsFullscreen").onclick=function(){if(document.fullscreenElement){document.exitFullscreen().catch(function(){});}else if(testRoot&&testRoot.requestFullscreen){testRoot.requestFullscreen().catch(function(){});}};
+    $("quit").onclick = function(){if($("tsLimitCancel").checked&&!window.confirm("क्या आप टेस्ट छोड़ना चाहते हैं? आपका रिज़ल्ट सेव नहीं होगा।"))return;eng.destroy();if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(function(){});go(t.id==="custom"?"#/custom":e&&!e.hidden?"#/exam/"+t.exam:"#/typing");};
     var submitArmed=false;
     $("sub").onclick = function () { if(cfg.upssscRule && !submitArmed){submitArmed=true;this.textContent="Submit again";return;} eng.finish("submit"); };
-    $("quit").onclick = function () { eng.destroy(); go(t.id === "custom" ? "#/custom" : e && !e.hidden ? "#/exam/" + t.exam : "#/typing"); };
     setTimeout(function () { $("ta").focus(); }, 60);
     return { destroy: function () { eng.destroy(); } };
   }

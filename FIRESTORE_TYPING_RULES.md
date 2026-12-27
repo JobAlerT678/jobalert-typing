@@ -115,7 +115,8 @@ match /typing_site_users/{studentUid} {
 match /typing_site_content/{contentId} {
   allow read: if true;
   allow create, update, delete: if hasTypingPermission("content");
-}``
+}
+```
 
 These rules let any visitor read public leaderboard rows, but only an authenticated student can create a row under their own Firebase UID. Students cannot edit or delete submitted leaderboard entries. The Owner can assign a limited list of permissions to each Admin. Admins can only read or change the sections allowed by their assigned permissions; Owner-only controls manage Admins and custom courses. Existing public JobAlert rules and the separate typing leaderboard collections remain unchanged. The `typing_site_users` block lets students sync their own basic profile and lets only Admins with the Students permission read the student directory.
 

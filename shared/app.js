@@ -519,7 +519,7 @@
     var t = test(id); if (!t) return VIEWS.notfound();
     var e = exam(t.exam), p = passage(t.pid), u = user(), prefs = get("prefs", { bs: true, hl: true });
     if (!e || !p || typeof p.text !== "string") return VIEWS.notfound();
-    var isUpJr = e.id === "upsssc", isAhc = !!(e && e.ahc), isChslEnglish = e.id === "chsl-english", isSscCgl = e.id === "ssc-cgl" || isChslEnglish;
+    var isUpJr = e.id === "upsssc", isAhc = !!(e && e.ahc), isChslEnglish = e.id === "chsl-english", isSscCgl = /^ssc-|^chsl-/.test(e.id);
     if (isAhc && t.wordLimit) p = Object.assign({}, p, { text: p.text.trim().split(/\s+/).slice(0, t.wordLimit).join(" ") });
     var preset = (isUpJr || isAhc || isChslEnglish) ? e.min : (flag && flag.charAt(0) === "m" ? +flag.slice(1) : t.min);
     html(head("टेस्ट निर्देश", "", '<a href="#/">होम</a> / <a href="#/typing">टाइपिंग</a> / ' + (e.hidden ? "फ्री प्रैक्टिस" : '<a href="#/exam/' + e.id + '">' + esc(e.name) + "</a>")) +
@@ -547,7 +547,7 @@
     if (t.exam === "upsssc") { var upLimit = t.layout === "en" ? 350 : 225; p = Object.assign({}, p, { text: p.text.trim().split(/\s+/).slice(0, upLimit).join(" ") }); }
     var words = p.text.split(/\s+/).length;
     document.body.classList.add("testing");
-    html('<div class="test-shell lang-' + langOf(t.layout) + (cfg.upssscRule ? ' upsssc-test' : '') + (cfg.ahcRule ? ' ahc-test' : '') + (cfg.sscCglRule ? ' ssc-cgl-test' : '') + '">' +
+    html('<div class="test-shell lang-' + langOf(t.layout) + (cfg.upssscRule ? ' upsssc-test' : '') + (cfg.ahcRule ? ' ahc-test' : '') + (cfg.sscCglRule || /^ssc-|^chsl-/.test(t.exam) ? ' ssc-cgl-test' : '') + '">' +
       '<div class="t-head"><div class="th-l"><span class="live-tag"><i class="dot"></i> TEST</span><div><b>' + esc(t.title) + "</b><small>" + esc(e ? e.name : "") + " · " + LAYOUT_FULL[t.layout] + '</small></div></div><div class="th-right"><div class="t-timer" id="timer">' + JA.fmtTime(cfg.min * 60) + '</div><div class="th-candidate"><div class="th-candidate-pic" aria-hidden="true">👤</div><span>' + esc(u ? u.name : "Candidate") + '</span></div></div></div>' +
       '<div class="typing-quick-tools" aria-label="Typing quick controls"><button type="button" id="quickSound" title="Sound on/off" aria-label="Sound on/off">◖♪</button><button type="button" id="quickFullscreen" title="Toggle fullscreen" aria-label="Toggle fullscreen">⛶</button><button type="button" id="quickFontDown" title="Decrease text size" aria-label="Decrease text size">A−</button><button type="button" id="quickFontReset" title="Reset text size" aria-label="Reset text size">↶</button><button type="button" id="quickFontUp" title="Increase text size" aria-label="Increase text size">A</button></div>' +
       '<div class="t-body"><aside class="t-side"><div class="ts-u"><span class="av">' + esc((u ? u.name : "G").charAt(0)) + "</span><div><small>अभ्यर्थी</small><b>" + esc(u ? u.name : "Guest") + '</b></div></div><div><span>Speed</span><b id="sp">0 <small>WPM</small></b></div><div><span>टाइप शब्द</span><b id="wd">0</b></div><div><span>गलत (live)</span><b id="wr">0</b></div><div><span>कुल शब्द</span><b>' + words + '</b></div><div class="ssc-only"><span>Keystrokes Count</span><b id="sscTotalKeys">0</b></div><div class="ssc-only"><span>Keystrokes Typed</span><b id="sscTypedKeys">0</b></div><div class="ssc-only"><span>Backspace Count</span><b id="sscBackspaces">0</b></div><div class="ssc-only"><span>Keystrokes Error</span><b id="sscKeyErrors">0</b></div><div class="ssc-only"><span>Total Word Error</span><b id="sscWordErrors">0</b></div><div class="ssc-only"><span>Pending Word Count</span><b id="sscPending">0</b></div><div class="prog"><i id="pg"></i></div></aside>' +
@@ -607,7 +607,7 @@
       } else if (id === "quickFontDown" || id === "tsFontDown") { fontSize = Math.max(14, fontSize - 1); setTypingFont(); }
       else if (id === "quickFontReset") { fontSize = 20; setTypingFont(); }
       else if (id === "quickFontUp" || id === "tsFontUp") { fontSize = Math.min(32, fontSize + 1); setTypingFont(); }
-      else if (id === "tsPlaySound") { try { var AC = window.AudioContext || window.webkitAudioContext; if (AC) { var ac = new AC(), osc = ac.createOscillator(), gain = ac.createGain(); osc.frequency.value = 660; gain.gain.value = .045; osc.connect(gain); gain.connect(ac.destination); osc.start(); osc.stop(ac.currentTime + .12); osc.onended = function () { ac.close(); }; } } catch (ignore) {} }
+      else if (id === "tsPlaySound") { playTypingTone(true); btn.textContent = "Sound Test Played"; window.setTimeout(function(){ if(btn.isConnected) btn.textContent = "Play Typing Sound"; }, 1100); }
       else if (id === "quit") { if ($("tsLimitCancel").checked && !window.confirm("क्या आप टेस्ट छोड़ना चाहते हैं? आपका रिज़ल्ट सेव नहीं होगा।")) return; if (eng) eng.destroy(); if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(function () {}); go(t.id === "custom" ? "#/custom" : e && !e.hidden ? "#/exam/" + t.exam : "#/typing"); }
       else if (id === "sub") { if (!eng) return; if (cfg.upssscRule && !btn.dataset.armed) { btn.dataset.armed = "1"; btn.textContent = "Submit again"; return; } eng.finish("submit"); }
     });
@@ -654,12 +654,12 @@
     $("tsLimitCancel").checked = true;
     if(isSscCgl){$("tsTcsLayout").checked=false;document.querySelector(".test-shell").classList.add("ssc-cgl-test");$("sscTotalKeys").textContent=p.text.length;$("sscPending").textContent=words;}
     function closeTypingSettings(){ $("typingSettings").hidden=true; }
-    function playTypingTone(){if(!soundOn)return;try{var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;var ac=new AC(),osc=ac.createOscillator(),gain=ac.createGain();osc.frequency.value=660;gain.gain.value=.025;osc.connect(gain);gain.connect(ac.destination);osc.start();osc.stop(ac.currentTime+.035);osc.onended=function(){ac.close();};}catch(e){}}
+    function playTypingTone(preview){if(!soundOn&&!preview)return;try{var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;var ac=new AC();var tone=function(){var osc=ac.createOscillator(),gain=ac.createGain();osc.type="sine";osc.frequency.value=preview?660:740;gain.gain.setValueAtTime(preview?.045:.018,ac.currentTime);gain.gain.exponentialRampToValueAtTime(.001,ac.currentTime+(preview?.14:.045));osc.connect(gain);gain.connect(ac.destination);osc.start();osc.stop(ac.currentTime+(preview?.15:.05));};if(ac.state==="suspended")ac.resume().then(tone).catch(function(){ac.close();});else tone();window.setTimeout(function(){ac.close().catch(function(){});},220);}catch(e){}}
     function fitPassage(){var box=$("passage"),base=(t.layout==="en"?fontSize-1:fontSize);box.classList.toggle("fit-compact",true);box.style.setProperty("font-size",base+"px","important");}
     window.addEventListener("resize",fitPassage);
 
     $("tsBackspace").onchange=function(){eng.opt.backspace=this.checked;};
-    if(isSscCgl){$("tsTcsLayout").onchange=function(){document.querySelector(".test-shell").classList.toggle("tcs-layout",this.checked);};}
+    if(isSscCgl){$("tsTcsLayout").onchange=function(){var shell=document.querySelector(".test-shell");shell.classList.toggle("tcs-layout",this.checked);fitPassage();};}
     $("tsHighlight").onchange=function(){highlightEnabled=this.checked;upd(eng.live(),highlightEnabled);$("wr").textContent=highlightEnabled?eng.live().wrongLive:"—";};
     $("tsCurrent").onchange=function(){currentHighlight=this.checked;$("passage").classList.toggle("no-current-highlight",!currentHighlight);};
     $("tsLimitCancel").onchange=function(){ $("quit").setAttribute("data-confirm-cancel",this.checked?"1":"0"); };

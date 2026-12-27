@@ -1386,8 +1386,8 @@
   function aayog(id) { return AAYOG.filter(function (a) { return a.id === id; })[0]; }
   function aTests(a) { var ids = a.posts.map(function (p) { return p[0]; }); return visibleTests().filter(function (t) { return ids.indexOf(t.exam) >= 0; }); }
   function aCard(a) {
-    var ts = aTests(a), lays = {}; ts.forEach(function (t) { lays[t.layout] = 1; });
-    return '<a class="xc ac t-' + a.tint + '" href="#/aayog/' + a.id + '"><div class="xc-top"><span class="ac-ini">' + a.ini + '</span><small>' + a.posts.length + " परीक्षा" + (a.posts.length > 1 ? "एँ" : "") + '</small></div><b>' + esc(a.short) + '</b><p>' + esc(a.name) + '</p><div class="xc-k"><span>📄 ' + ts.length + ' टेस्ट</span>' + ["kruti", "inscript", "en"].filter(function (l) { return lays[l]; }).map(function (l) { return "<span>" + LAYOUT[l] + "</span>"; }).join("") + '</div><span class="xc-go">खोलें ' + ic("arrow") + "</span></a>";
+    var ts = aTests(a);
+    return '<a class="jd-exam-box t-' + a.tint + '" href="#/aayog/' + a.id + '"><span class="jd-exam-initial">' + esc(a.ini) + '</span><span class="jd-exam-name"><b>' + esc(a.short) + '</b><small>' + esc(a.name) + '</small></span><span class="jd-exam-count">' + a.posts.length + ' परीक्षा · ' + ts.length + ' टेस्ट</span><span class="jd-exam-open">खोलें ' + ic("arrow") + '</span></a>';
   }
   function aGrid(skip) { return '<div class="agrid">' + AAYOG.filter(function (a) { return a.id !== skip; }).map(aCard).join("") + "</div>"; }
 

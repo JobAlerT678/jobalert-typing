@@ -105,7 +105,7 @@ match /typing_site_users/{studentUid} {
     && request.resource.data.email is string
     && request.resource.data.exam is string
     && request.resource.data.atMs is number;
-  allow delete: if isTypingAdmin();
+  allow delete: if hasTypingPermission("students");
 }
 
 match /typing_site_content/{contentId} {
@@ -114,7 +114,7 @@ match /typing_site_content/{contentId} {
 }
 ```
 
-These rules let any visitor read public leaderboard rows, but only an authenticated student can create a row under their own Firebase UID. Students cannot edit or delete submitted leaderboard entries. The `typing_site_admins` block adds the Owner bootstrap for `tripathilalla24@gmail.com` and lets that Owner manage Admin role documents. The `typing_site_users` block lets students sync their own basic profile and lets Admins read the student directory. The `typing_site_content` block lets the website read published passages, mocks, jobs and notices, while only verified Admins can write them.
+These rules let any visitor read public leaderboard rows, but only an authenticated student can create a row under their own Firebase UID. Students cannot edit or delete submitted leaderboard entries. The Owner can assign a limited list of permissions to each Admin. Admins can only read or change the sections allowed by their assigned permissions; Owner-only controls manage Admins and custom courses. The `typing_site_users` block lets students sync their own basic profile and lets only Admins with the Students permission read the student directory.
 
 
 ## Separate JobAlerT Mock Website content

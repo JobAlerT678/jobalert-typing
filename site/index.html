@@ -918,6 +918,95 @@ input:focus,select:focus,textarea:focus{border-color:#6da3ec!important;box-shado
  .s-ftr{padding-bottom:76px}
 }
 
+/* Full dashboard homepage layout — responsive exam hub */
+.jd-hero{background:linear-gradient(115deg,#edf5ff 0%,#f7faff 56%,#eaf3ff 100%);border-bottom:1px solid #e0eaf7;padding:30px 0 28px}
+.jd-hero-grid{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(320px,.92fr);gap:28px;align-items:center}
+.jd-hero-copy{min-width:0}
+.jd-kicker{display:inline-flex;padding:6px 10px;border-radius:7px;background:#e0edff;color:#1b5fc2;font-size:11px;font-weight:900;letter-spacing:.06em}
+.jd-quick-label{font-size:13px;font-weight:800;color:#42536c;margin:17px 0 8px}
+.jd-chips{display:flex;flex-wrap:wrap;gap:7px}
+.jd-chip{display:inline-flex;padding:6px 11px;border:1px solid #d6e2f2;border-radius:999px;background:#fff;color:#344a68;font-size:12px;font-weight:750;text-decoration:none;box-shadow:0 2px 4px rgba(35,67,112,.04)}
+.jd-chip:hover{background:#eaf2ff;border-color:#9dbfed}
+.jd-hero-copy h1{margin:18px 0 10px;color:#14243c;font-size:clamp(29px,3.7vw,43px);line-height:1.13;letter-spacing:-.025em;font-weight:950}
+.jd-hero-copy h1 em{font-style:normal;color:#1764dc}
+.jd-hero-copy>p{max-width:590px;margin:0;color:#586b83;font-size:15px;line-height:1.65}
+.jd-hero-actions{display:flex;flex-wrap:wrap;gap:11px;margin-top:19px}
+.jd-hero-actions .btn{min-height:43px}
+.jd-hero-panel{min-width:0}
+.jd-assistant{position:relative;overflow:hidden;border:1px solid #d7e3f2;border-radius:20px;padding:18px 19px;background:linear-gradient(140deg,#fff 0%,#f5f9ff 100%);box-shadow:0 14px 32px rgba(29,70,130,.1)}
+.jd-assistant:after{content:"";position:absolute;width:170px;height:170px;border-radius:50%;right:-70px;bottom:-95px;background:radial-gradient(circle,#d9eaff 0%,rgba(217,234,255,0) 70%);pointer-events:none}
+.jd-assistant-head{display:flex;align-items:center;gap:10px;padding-bottom:12px;border-bottom:1px solid #e5edf7}
+.jd-bot-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:#e7f1ff;font-size:24px}
+.jd-assistant-head>span:nth-child(2){display:flex;flex-direction:column;gap:2px}
+.jd-assistant-head b{font-size:15px;color:#19375f}
+.jd-assistant-head small{font-size:11px;color:#718197}
+.jd-online{margin-left:auto;color:#159b67;font-size:10px;font-weight:850}
+.jd-assistant h3{margin:17px 0 5px;font-size:21px;color:#17355b}
+.jd-assistant p{margin:0;color:#65768b;font-size:14px;line-height:1.6}
+.jd-thinking{margin-top:13px;font-size:21px;letter-spacing:5px}
+.jd-assistant-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:15px}
+.jd-assistant-links a{padding:8px 11px;border-radius:9px;background:#eaf2ff;color:#2059a8;font-size:12px;font-weight:800;text-decoration:none}
+.jd-search-wrap{padding-top:18px}
+.jd-search{max-width:760px;margin:0 auto}
+.jd-live{display:flex;align-items:center;gap:12px;margin:12px auto 0;max-width:760px;padding:12px 15px;border:1px solid #f0d6d6;border-radius:13px;background:#fff8f7;text-decoration:none;color:#24364d}
+.jd-live-dot{width:10px;height:10px;flex:none;border-radius:50%;background:#e34d55;box-shadow:0 0 0 4px #ffe3e3}
+.jd-live>span:nth-child(2){display:flex;flex-direction:column;gap:3px;min-width:0}
+.jd-live b{font-size:13px;color:#21344e}
+.jd-live small{font-size:11px;color:#738196;overflow-wrap:anywhere}
+.jd-live strong{margin-left:auto;white-space:nowrap;color:#b43d4b;font-size:12px}
+.jd-section-title{display:flex;align-items:flex-start;gap:10px;margin-bottom:14px}
+.jd-section-title>span{display:grid;place-items:center;width:30px;height:30px;flex:none;border-radius:9px;background:#e8f1ff;color:#1764dc;font-size:18px;font-weight:900}
+.jd-section-title h2{margin:0;color:#182b48;font-size:clamp(18px,2vw,22px);font-weight:900}
+.jd-section-title p{margin:4px 0 0;color:#718197;font-size:12px}
+.jd-feature-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+.jd-feature{display:flex;flex-direction:column;align-items:flex-start;min-width:0;min-height:170px;padding:15px;border:1px solid;border-radius:14px;text-decoration:none;color:#1e2e45;transition:transform .18s ease,box-shadow .18s ease}
+.jd-feature:hover,.jd-room:hover{transform:translateY(-2px);box-shadow:0 9px 20px rgba(35,67,112,.09)}
+.jd-feature-ic{display:grid;place-items:center;width:37px;height:37px;margin-bottom:10px;border-radius:10px;background:rgba(255,255,255,.72);color:#245c9f}
+.jd-feature b{font-size:14px;font-weight:900}
+.jd-feature p{margin:5px 0 12px;color:#65748a;font-size:12px;line-height:1.5}
+.jd-feature small{margin-top:auto;padding:5px 9px;border-radius:999px;background:rgba(255,255,255,.72);font-size:10px;font-weight:850}
+.jd-rose{background:#fff2f1;border-color:#f4d3d0}.jd-rose .jd-feature-ic,.jd-rose small{color:#b34e4d}
+.jd-mint{background:#effbf5;border-color:#cdebd9}.jd-mint .jd-feature-ic,.jd-mint small{color:#16815b}
+.jd-blue{background:#eff5ff;border-color:#cbdcf8}.jd-blue .jd-feature-ic,.jd-blue small{color:#245db1}
+.jd-gold{background:#fff9e9;border-color:#f1e3b8}.jd-gold .jd-feature-ic,.jd-gold small{color:#98701b}
+.jd-room-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.jd-room{padding:15px;border:1px solid #dce5f0;border-radius:14px;background:#fff;box-shadow:0 3px 10px rgba(35,67,112,.04);transition:transform .18s ease,box-shadow .18s ease}
+.jd-room-ic{display:grid;place-items:center;width:37px;height:37px;border-radius:11px;background:#eaf2ff;color:#1764dc}
+.jd-room h3{margin:10px 0 5px;font-size:14px;color:#1d2e48}
+.jd-room p{margin:0 0 12px;color:#718096;font-size:12px;line-height:1.5;min-height:36px}
+.jd-room>a{display:flex;align-items:center;justify-content:center;gap:7px;padding:8px 10px;border:1px solid #d7e2f0;border-radius:9px;color:#285a9c;font-size:12px;font-weight:850;text-decoration:none}
+.jd-hub-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.jd-hub-card{display:block;padding:16px;border:1px solid #e1e7f1;border-radius:14px;background:#fff;text-decoration:none;color:#20324c}
+.jd-hub-mock{background:linear-gradient(120deg,#fff8e9,#fff);border-color:#f0e2bf}
+.jd-hub-study{background:linear-gradient(120deg,#f3efff,#fff);border-color:#e1d8f5}
+.jd-hub-card h3{margin:0 0 7px;font-size:15px;color:#20324c}
+.jd-hub-card p{margin:0 0 12px;font-size:12px;color:#718096}
+.jd-hub-card>b{font-size:12px;color:#1764dc}
+@media(max-width:850px){
+ .jd-hero-grid{grid-template-columns:minmax(0,1fr);gap:20px}
+ .jd-feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .jd-room-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:560px){
+ .jd-hero{padding:20px 0}
+ .jd-hero-grid{gap:16px}
+ .jd-hero-copy h1{font-size:30px}
+ .jd-hero-copy>p{font-size:13px}
+ .jd-hero-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+ .jd-hero-actions .btn{justify-content:center;padding:10px 8px;font-size:12px}
+ .jd-assistant{padding:14px;border-radius:16px}
+ .jd-live{align-items:flex-start;flex-wrap:wrap}
+ .jd-live strong{margin-left:22px}
+ .jd-feature-grid,.jd-room-grid{grid-template-columns:minmax(0,1fr);gap:10px}
+ .jd-feature{min-height:0;padding:13px}
+ .jd-feature p{margin-bottom:8px}
+ .jd-room p{min-height:0}
+ .jd-hub-grid{grid-template-columns:minmax(0,1fr)}
+ .jd-section-title{gap:8px}
+ .jd-section-title h2{font-size:17px}
+ .jd-section-title p{font-size:11px}
+}
+
 </style>
 </head>
 <body>
@@ -954,7 +1043,7 @@ input:focus,select:focus,textarea:focus{border-color:#6da3ec!important;box-shado
 <script src="../shared/passages.js?v=39"></script>
 <script src="../shared/typing.js?v=41"></script>
 <script src="../shared/mocks.js?v=31"></script>
-<script src="../shared/app.js?v=82"></script>
+<script src="../shared/app.js?v=83"></script>
 <script>
 JASite.init({ns:"s1",simple:true,theme:"light",brand:{name:"JobAlertTyping"}});
 (function(){

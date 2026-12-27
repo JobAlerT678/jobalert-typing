@@ -474,6 +474,26 @@ html,body{width:100%;max-width:100%;min-width:0}
  .s-cta>*{max-width:100%}
 }
 
+/* Mobile header: keep desktop Exam Select navigation inside the menu */
+@media(max-width:760px){
+ .s-hdr .hdr-in{display:flex;flex-wrap:nowrap;align-items:center;justify-content:flex-start;gap:8px;padding:0 12px;height:62px;min-height:62px}
+ .s-hdr .nav{display:none!important}
+ .s-hdr #menuBtn{display:inline-flex;flex:0 0 40px;width:40px;height:40px}
+ .s-hdr .logo{display:flex;flex:0 1 auto;min-width:0;margin-left:2px;margin-right:auto;gap:6px}
+ .s-hdr .logo img{width:34px;height:34px;flex:0 0 34px}
+ .s-hdr .logo .wm{font-size:clamp(14px,4vw,18px);white-space:nowrap}
+ .s-hdr .hdr-act{display:flex;flex:0 0 auto;align-items:center;gap:5px;margin-left:0}
+ .s-hdr .rbtn.rb-res{width:36px;height:36px;min-width:36px;padding:0;margin:0;justify-content:center}
+ .s-hdr .rbtn.rb-res span{display:none}
+ .s-hdr .ubtn{width:36px;height:36px;min-width:36px;padding:0;justify-content:center}
+}
+@media(max-width:380px){
+ .s-hdr .hdr-in{gap:6px;padding-left:9px;padding-right:9px}
+ .s-hdr .logo .wm{font-size:14px}
+ .s-hdr .logo img{width:31px;height:31px;flex-basis:31px}
+ .s-hdr .rbtn.rb-res{width:33px;height:33px;min-width:33px}
+}
+
 </style>
 </head>
 <body>

@@ -1391,7 +1391,6 @@
 
   function sHome() {
     var daily = dailyTest(), n = visibleTests().length, b = C.brand || {};
-    var steps = [["aqua", "grid", "Course Selection करें", "UPSSSC, हाई कोर्ट, SSC, पुलिस, जो भी आपका हो।"], ["blush", "pen", "आराम से टाइप करें", "उसी परीक्षा का समय, नियम और लंबा पैसेज।"], ["lime", "chart", "सबमिट करते ही रिज़ल्ट", "Gross, Net, पूरी-आधी गलती और रैंक।"]];
     var feats = [["butter", "हिंदी कृतिदेव", "Remington लेआउट"], ["sky", "हिंदी मंगल", "Inscript लेआउट"], ["peach", "English", "capital, विराम चिह्न तक जाँच"], ["mint", "रोज़ Live", "सबके लिए एक पैसेज"]];
     var dp = daily ? passage(daily.pid) : null;
     var live = daily ? '<section class="wrap s-live-wrap"><a class="s-live" href="#/daily"><span class="lv-pill"><i class="dot"></i> LIVE</span><span class="lv-txt"><b>आज का Live Typing पैसेज</b><small>' + esc(dp ? dp.title : daily.title) + " · " + LAYOUT[daily.layout] + " · " + daily.min + ' मिनट · सबके लिए एक ही पैसेज</small></span><span class="lv-go">अभी टाइप करें ' + ic("arrow") + "</span></a></section>" : "";
@@ -1399,7 +1398,6 @@
     var lipibot = '<section class="wrap lipibot-welcome"><span class="lipibot-watermark" aria-hidden="true">🤖</span><div class="lipibot-copy"><span class="lipibot-tag">आपका स्मार्ट टाइपिंग साथी</span><h2>राधे राधे 🙏</h2><p>मैं हूँ <b>Lipibot</b>, मैं आपकी किस प्रकार सहायता करूँ?</p><div class="lipibot-thinking" aria-hidden="true">🤔💭✨</div></div></section>';
     html(lipibot + '<section class="wrap lipibot-search">' + srch + '</section>' +
       '<section class="wrap s-sec"><div class="s-head2"><div><h2>Course Selection करें</h2><p>हर कार्ड में उस आयोग की सारी परीक्षाएँ और टेस्ट हैं।</p></div><a class="s-more" href="#/exams">सभी ' + n + ' टेस्ट ' + ic("arrow") + "</a></div>" + aGrid() + "</section>" +
-      '<section class="wrap s-sec"><div class="s-steps">' + steps.map(function (s, i) { return '<div class="s-step t-' + s[0] + '"><i>' + (i + 1) + "</i>" + ic(s[1]) + "<b>" + s[2] + "</b><p>" + s[3] + "</p></div>"; }).join("") + "</div></section>" +
       '<section class="wrap s-sec"><div class="s-board card"><div class="s-board-h"><div><h2>🏁 स्पीड बोर्ड</h2><p>छात्रों के हाल के टेस्ट: Gross और Net speed।</p></div><a class="btn s-soft" href="#/leaderboard">पूरा Leaderboard ' + ic("arrow") + '</a></div><div id="rtHome"></div></div></section>' +
       '<section class="wrap s-sec"><div class="s-feats">' + feats.map(function (f) { return '<div class="s-feat t-' + f[0] + '"><b>' + f[1] + "</b><span>" + f[2] + "</span></div>"; }).join("") + "</div></section>" +
       '<section class="wrap s-sec"><div class="s-tiles"><a class="s-tile t-peach" href="#/leaderboard">' + ic("trophy") + '<b>Leaderboard</b><p>टॉप टाइपिस्ट और All India Rank</p></a><a class="s-tile t-mint" href="#/mocks">' + ic("clip") + '<b>मॉक टेस्ट</b><p>Job Alert की फ़्री टेस्ट सीरीज़</p></a><a class="s-tile t-butter" href="#/learn">' + ic("book") + "<b>टाइपिंग सीखें</b><p>होम रो से वाक्य तक, स्क्रीन कीबोर्ड के साथ</p></a></div></section>" + bookStrip(), true);

@@ -721,3 +721,4 @@ body.testing .ahc-test .t-main textarea:focus{border-color:#2e8b57;box-shadow:0 
 .result-meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 16px;padding:12px 16px;margin:0 0 12px;border:1px solid var(--line);border-radius:12px;background:#f8fafc;font-size:12px;color:var(--muted)}
 .result-meta b{color:var(--ink)}
 @media(max-width:760px){.result-meta{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.res-grid>.result-meta{grid-column:1/-1}

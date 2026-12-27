@@ -966,20 +966,33 @@
 
   /* ---------- courses ---------- */
   VIEWS.courses = function () {
-    var en = get("enrolled", []);
     html(head("कोर्स और प्लान", "अपनी परीक्षा के हिसाब से पैक चुनें। शुरुआत हमेशा मुफ़्त।", '<a href="#/">होम</a> / कोर्स') +
       '<div class="grid g4 courses">' + COURSES.map(function (c) {
-        var has = en.indexOf(c.id) >= 0;
-        return '<div class="card course' + (c.hot ? " hot" : "") + '">' + (c.hot ? '<span class="ribbon">बेस्टसेलर</span>' : "") + '<span class="ec-ic">' + ic(c.icon) + "</span><b>" + esc(c.t) + "</b><small>" + esc(c.sub) + '</small><ul class="ticks">' + c.f.map(function (x) { return "<li>" + ic("check") + esc(x) + "</li>"; }).join("") + '</ul><div class="c-price"><b>₹' + c.price + "</b><s>₹" + c.mrp + "</s><em>" + Math.round(100 - c.price * 100 / c.mrp) + '% छूट</em></div><button class="btn ' + (has ? "btn-g" : "btn-p") + ' block" data-c="' + c.id + '">' + (has ? ic("check") + " जुड़ गए" : "अभी जुड़ें") + "</button></div>";
-      }).join("") + "</div>" +
-      '<div class="sec"><div class="sec-head center"><div><span class="kicker">प्लान</span><h2>सब्सक्रिप्शन</h2></div></div><div class="grid g3 plans">' + planCards() + "</div></div>" +
-      "");
-    on("[data-c]", "click", function () {
-      if (!user()) { toast("पहले Login करें"); go("#/login"); return; }
-      var id = this.getAttribute("data-c"), e2 = get("enrolled", []);
-      if (e2.indexOf(id) < 0) { e2.push(id); put("enrolled", e2); }
-      toast("कोर्स सूची अपडेट हुई।"); route();
-    });
+        return '<div class="card course' + (c.hot ? " hot" : "") + '">' + (c.hot ? '<span class="ribbon">बेस्टसेलर</span>' : "") + '<span class="ec-ic">' + ic(c.icon) + "</span><b>" + esc(c.t) + "</b><small>" + esc(c.sub) + '</small><ul class="ticks">' + c.f.map(function (x) { return "<li>" + ic("check") + esc(x) + "</li>"; }).join("") + '</ul><div class="c-price"><b>₹' + c.price + "</b><s>₹" + c.mrp + "</s><em>" + Math.round(100 - c.price * 100 / c.mrp) + '% छूट</em></div><a class="btn btn-p block" href="#/enroll/' + c.id + '">Request for Enrollment</a></div>';
+      }).join("") + '</div><div class="sec"><div class="sec-head center"><div><span class="kicker">प्लान</span><h2>सब्सक्रिप्शन</h2></div></div><div class="grid g3 plans">' + planCards() + "</div></div>");
+  };
+
+  /* ---------- course enrollment ---------- */
+  VIEWS.enroll = function (courseId) {
+    var u=user(), c=COURSES.filter(function(x){return x.id===courseId;})[0];
+    if(!c){return VIEWS.notfound();}
+    if(!u){toast("Enrollment के लिए पहले Login करें");go("#/login");return;}
+    var db=liveDb(), storage=window.JA_STORAGE;
+    html(head("Course Enrollment", "भुगतान करके आवेदन भेजें। Admin की मंजूरी के बाद course access मिलेगा।", '<a href="#/">होम</a> / <a href="#/courses">Courses</a> / Enrollment')+
+      '<div class="card pad" style="max-width:680px;margin:18px auto"><div class="course-enroll-head"><span class="ec-ic">'+ic(c.icon)+'</span><div><h2>'+esc(c.t)+'</h2><p class="muted">'+esc(c.sub)+'</p><b class="c-price">₹'+c.price+'</b></div></div><div class="notice-warn" style="margin:14px 0">Payment QR Code जल्द जोड़ा जाएगा। अभी आवेदन फॉर्म तैयार है; QR Code आने तक भुगतान न करें।</div><div id="enrollQr" class="card pad" style="text-align:center;margin:12px 0"><b>Payment QR Code</b><p class="muted small">QR Code यहाँ प्रदर्शित होगा।</p></div><form id="courseEnrollForm" class="form"><label class="field"><span>Name *</span><input name="name" required maxlength="80" value="'+esc(u.name||"")+'"></label><label class="field"><span>Mobile Number *</span><input name="mobile" type="tel" inputmode="numeric" pattern="[0-9]{10}" minlength="10" maxlength="10" required placeholder="10 अंकों का मोबाइल नंबर"></label><label class="field"><span>Email ID *</span><input name="email" type="email" required maxlength="120" value="'+esc(u.email||u.login||"")+'"></label><label class="field"><span>Payment Screenshot *</span><input name="paymentScreenshot" type="file" accept="image/png,image/jpeg,image/webp" required></label><p class="muted small">केवल JPG, PNG या WEBP इमेज · अधिकतम 5 MB</p><div id="enrollPreview"></div><button class="btn btn-p block" type="submit">Request for Approval</button><p class="muted small">आपकी जानकारी और payment screenshot सुरक्षित रूप से Admin को भेजे जाएँगे। Approval से पहले course access नहीं मिलेगा।</p></form><p id="enrollStatus" class="muted small"></p></div>');
+    var form=$("courseEnrollForm"), fileInput=form&&form.elements.paymentScreenshot, preview=$("enrollPreview");
+    if(fileInput)fileInput.onchange=function(){var file=this.files&&this.files[0];if(!file){preview.innerHTML="";return;}if(!/^image\/(png|jpeg|webp)$/.test(file.type)||file.size>5*1024*1024){this.value="";preview.textContent="कृपया 5 MB से छोटी JPG, PNG या WEBP image चुनें।";return;}var url=URL.createObjectURL(file);preview.innerHTML='<img src="'+url+'" alt="Payment screenshot preview" style="max-width:100%;max-height:240px;border-radius:12px">';};
+    if(form)form.onsubmit=function(ev){
+      ev.preventDefault();var fd=new FormData(form),name=String(fd.get("name")||"").trim(),mobile=String(fd.get("mobile")||"").trim(),email=String(fd.get("email")||"").trim().toLowerCase(),file=fileInput.files&&fileInput.files[0],status=$("enrollStatus"),btn=form.querySelector('button[type="submit"]');
+      if(!db||!storage){toast("Firebase Storage उपलब्ध नहीं है।");return;}
+      if(!name||!/^[0-9]{10}$/.test(mobile)||!email||!file){toast("सभी जरूरी जानकारी और screenshot भरें");return;}
+      if(!/^image\/(png|jpeg|webp)$/.test(file.type)||file.size>5*1024*1024){toast("Screenshot सही format में और 5 MB से कम होना चाहिए");return;}
+      btn.disabled=true;btn.textContent="Request भेजी जा रही है…";status.textContent="Screenshot upload हो रहा है…";
+      var ref=db.collection("typing_site_course_requests").doc(),path="typing_course_payments/"+u.id+"/"+ref.id+"."+((file.type==="image/png")?"png":(file.type==="image/webp"?"webp":"jpg"));
+      storage.ref(path).put(file,{contentType:file.type,customMetadata:{userId:u.id,requestId:ref.id}}).then(function(){
+        return ref.set({userId:u.id,courseId:c.id,courseTitle:c.t,coursePrice:c.price,name:name,mobile:mobile,email:email,paymentScreenshotPath:path,status:"pending",createdAt:new Date().toISOString(),createdAtMs:Date.now()});
+      }).then(function(){status.textContent="आपका enrollment request Admin को भेज दिया गया है।";toast("Request for Approval भेज दी गई");form.innerHTML='<div class="notice-ok">Request सफलतापूर्वक भेज दी गई। Admin के approval का इंतज़ार करें।</div><a class="btn btn-g block" href="#/dashboard">Dashboard देखें</a>';}).catch(function(err){console.error("Course enrollment failed",err);status.textContent="Request नहीं भेजी जा सकी: "+(err.code||err.message)+" · Firebase Rules जाँचें।";btn.disabled=false;btn.textContent="Request for Approval";});
+    };
   };
 
   /* ---------- account ---------- */
@@ -1072,7 +1085,7 @@
     var u = user();
     if (!u || !u.admin) { html(head("Admin Panel", "सिर्फ़ अधिकृत Admin खाते के लिए।") + '<div class="card pad lock-box"><h2>Admin access आवश्यक है</h2><p>' + (u ? "आपका खाता Admin सूची में नहीं है या role verify नहीं हुआ।" : "पहले अपने registered Firebase खाते से Login करें।") + '</p><a class="btn btn-p lg" href="#/login">Login</a><p class="muted small">यदि Admin access की आवश्यकता है, तो साइट संचालक से संपर्क करें।</p></div>'); return; }
     tab = tab || "dash";
-    var tabs = [["dash", "grid", "Dashboard"], ["passages", "file", "पैसेज / टेस्ट"], ["mocksite", "layers", "Mock Website"], ["jobs", "brief", "जॉब अलर्ट"], ["notices", "bell", "Notices"], ["users", "users", "Students"], ["results", "chart", "Results"], ["messages", "mail", "संदेश"]].concat(u.role === "owner" ? [["admins", "shield", "Admin Management"]] : []);
+    var tabs = [["dash", "grid", "Dashboard"], ["passages", "file", "पैसेज / टेस्ट"], ["mocksite", "layers", "Mock Website"], ["jobs", "brief", "जॉब अलर्ट"], ["notices", "bell", "Notices"], ["users", "users", "Students"], ["results", "chart", "Results"], ["messages", "mail", "संदेश"], ["enrollments", "file", "Course Requests"]].concat(u.role === "owner" ? [["admins", "shield", "Admin Management"]] : []);
     var body = "", at = attempts(), mat = mockAttempts(), us = get("users", []);
     if (tab === "dash") {
       var days = []; for (var i = 6; i >= 0; i--) { var dd = new Date(); dd.setDate(dd.getDate() - i); var ds = dd.toDateString(); days.push([dd.toLocaleDateString("hi-IN", { weekday: "short" }), at.filter(function (a) { return new Date(a.at).toDateString() === ds; }).length + mat.filter(function (a) { return new Date(a.at).toDateString() === ds; }).length]); }
@@ -1089,6 +1102,7 @@
     if (tab === "mocksite") body = '<div class="grid g2"><div class="card pad"><h2>मौजूदा Section में प्रश्न जोड़ें</h2><p class="muted small">Mock Website के Firebase में मौजूद सभी Sections और Tests यहाँ चुनें। नया Section/Test केवल जरूरत होने पर बनाएँ। यह डेटा Typing Mock Tests से अलग रहेगा।</p><div id="mockSiteEditor"><p class="muted">Firebase से Sections और Tests लोड हो रहे हैं…</p></div></div><div class="card pad"><h2>Mock Website Content</h2><div id="mockSiteContentStatus">Firebase से डेटा लोड हो रहा है…</div><div id="mockSiteContentList"></div></div></div>';
     if (tab === "users") body = '<div class="card pad"><p class="muted small" id="adminStudentStatus">Firestore से छात्रों का डेटा लोड हो रहा है…</p><div class="table-wrap" id="adminStudentsTable"></div></div>';
     if (tab === "results") body = '<p class="muted small" id="adminResultsStatus">Firestore से परिणाम लोड हो रहे हैं…</p><div id="adminResultsTyping"></div><h2 class="mt">मॉक</h2><div id="adminResultsMock"></div>';
+    if (tab === "enrollments") body = '<div class="card pad"><p class="muted small" id="courseRequestStatus">Enrollment requests लोड हो रहे हैं…</p><div class="table-wrap" id="courseRequestsTable"></div></div>';
     if (tab === "messages") body = '<div class="card pad"><p class="muted small" id="adminMessagesStatus">Firebase से संदेश लोड हो रहे हैं…</p><ul class="notice-list full" id="adminMessagesList"><li><p>लोड हो रहा है…</p></li></ul></div>';
     if(tab==="messages"){
       var msgDb=liveDb(),msgList=$("adminMessagesList"),msgStatus=$("adminMessagesStatus");
@@ -1099,6 +1113,22 @@
           if(msgStatus)msgStatus.textContent="Firebase में सुरक्षित संदेश: "+rows.length+" (अधिकतम 100 नवीनतम)";
         },function(err){console.error("Admin messages read failed",err);if(msgStatus)msgStatus.textContent="संदेश लोड नहीं हुए: "+(err.code||"Firestore Rules जाँचें");});
       }else if(msgStatus)msgStatus.textContent="Firebase कनेक्शन उपलब्ध नहीं है।";
+    }
+    if(tab==="enrollments"){
+      var erdb=liveDb(), erbox=$("courseRequestsTable"), erst=$("courseRequestStatus"), erUnsub=null;
+      function renderCourseRequests(){
+        if(!erdb||!erbox){if(erst)erst.textContent="Firebase connection उपलब्ध नहीं है।";return;}
+        erdb.collection("typing_site_course_requests").orderBy("createdAtMs","desc").limit(200).get().then(function(snap){
+          if(!erbox.isConnected)return;
+          var rows=snap.docs.map(function(d){return Object.assign({id:d.id},d.data()||{});});
+          erbox.innerHTML=rows.length?'<table class="table"><thead><tr><th>Student / Course</th><th>Contact</th><th>Payment</th><th>Status / Action</th></tr></thead><tbody>'+rows.map(function(r){return '<tr><td><b>'+esc(r.name||"")+'</b><br><small>'+esc(r.courseTitle||r.courseId||"")+'</small></td><td>'+esc(r.mobile||"")+'<br>'+esc(r.email||"")+'</td><td><button class="btn btn-g sm" data-payment="'+esc(r.id)+'">Screenshot देखें</button></td><td><b>'+esc(r.status||"pending")+'</b><br>'+(r.status==="pending"?'<button class="btn btn-p sm" data-approve="'+esc(r.id)+'">Approve</button> <button class="btn btn-g sm" data-reject="'+esc(r.id)+'">Reject</button>':"")+'</td></tr>';}).join("")+'</tbody></table>':'<div class="empty">अभी कोई enrollment request नहीं है।</div>';
+          if(erst)erst.textContent="कुल requests: "+rows.length;
+          [].forEach.call(erbox.querySelectorAll("[data-payment]"),function(btn){btn.onclick=function(){var r=rows.filter(function(x){return x.id===btn.getAttribute("data-payment");})[0];if(!r)return;erdb.collection("typing_site_course_requests").doc(r.id).get().then(function(d){var p=d.data()||{};return window.JA_STORAGE.ref(p.paymentScreenshotPath).getDownloadURL();}).then(function(url){window.open(url,"_blank","noopener");}).catch(function(e){toast("Screenshot नहीं खुला: "+(e.code||"Storage Rules जाँचें"));});};});
+          [].forEach.call(erbox.querySelectorAll("[data-approve]"),function(btn){btn.onclick=function(){var r=rows.filter(function(x){return x.id===btn.getAttribute("data-approve");})[0];if(!r||!confirm((r.name||"Student")+" को "+(r.courseTitle||"course")+" का access देना है?"))return;var now=new Date().toISOString();erdb.collection("typing_site_course_requests").doc(r.id).update({status:"approved",reviewedAt:now,reviewedBy:u.id}).then(function(){return erdb.collection("typing_site_course_access").doc(r.userId+"_"+r.courseId).set({userId:r.userId,courseId:r.courseId,courseTitle:r.courseTitle,status:"active",approvedAt:now,approvedBy:u.id,requestId:r.id});}).then(function(){toast("Course approve हो गया");renderCourseRequests();}).catch(function(e){toast("Approve नहीं हुआ: "+(e.code||e.message));});};});
+          [].forEach.call(erbox.querySelectorAll("[data-reject]"),function(btn){btn.onclick=function(){var r=rows.filter(function(x){return x.id===btn.getAttribute("data-reject");})[0];if(!r||!confirm("इस request को reject करना है?"))return;erdb.collection("typing_site_course_requests").doc(r.id).update({status:"rejected",reviewedAt:new Date().toISOString(),reviewedBy:u.id}).then(function(){toast("Request reject कर दी गई");renderCourseRequests();}).catch(function(e){toast("Reject नहीं हुआ: "+(e.code||e.message));});};});
+        }).catch(function(e){if(erst)erst.textContent="Requests लोड नहीं हुईं: "+(e.code||e.message)+" · Firestore Rules जाँचें।";});
+      }
+      renderCourseRequests();
     }
     var adminLiveRows={typing:[],mocks:[],users:[]}, adminLiveErrors=[];
     function toTypingRows(rows){return rows.map(function(a){return {id:a.id,user:a.userId,userId:a.userId,name:a.name||"Student",exam:a.exam||"practice",layout:a.layout||"en",title:a.title||"Typing Test",net:+a.net||0,gross:+a.gross||0,acc:+a.accuracy||0,at:a.at||new Date(a.atMs||Date.now()).toISOString(),atMs:+a.atMs||0};});}

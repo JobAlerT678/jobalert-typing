@@ -549,13 +549,13 @@
     html('<div class="test-shell lang-' + langOf(t.layout) + (cfg.upssscRule ? ' upsssc-test' : '') + (cfg.ahcRule ? ' ahc-test' : '') + (cfg.sscCglRule ? ' ssc-cgl-test' : '') + '">' +
       '<div class="t-head"><div class="th-l"><span class="live-tag"><i class="dot"></i> TEST</span><div><b>' + esc(t.title) + "</b><small>" + esc(e ? e.name : "") + " · " + LAYOUT_FULL[t.layout] + '</small></div></div><div class="th-right"><div class="t-timer" id="timer">' + JA.fmtTime(cfg.min * 60) + '</div><div class="th-candidate"><div class="th-candidate-pic" aria-hidden="true">👤</div><span>' + esc(u ? u.name : "Candidate") + '</span></div></div></div>' +
       '<div class="typing-quick-tools" aria-label="Typing quick controls"><button type="button" id="quickSound" title="Sound on/off" aria-label="Sound on/off">◖♪</button><button type="button" id="quickFullscreen" title="Toggle fullscreen" aria-label="Toggle fullscreen">⛶</button><button type="button" id="quickFontDown" title="Decrease text size" aria-label="Decrease text size">A−</button><button type="button" id="quickFontReset" title="Reset text size" aria-label="Reset text size">↶</button><button type="button" id="quickFontUp" title="Increase text size" aria-label="Increase text size">A</button></div>' +
-      '<div class="t-body"><aside class="t-side"><div class="ts-u"><span class="av">' + esc((u ? u.name : "G").charAt(0)) + "</span><div><small>अभ्यर्थी</small><b>" + esc(u ? u.name : "Guest") + '</b></div></div><div><span>Speed</span><b id="sp">0 <small>WPM</small></b></div><div><span>टाइप शब्द</span><b id="wd">0</b></div><div><span>गलत (live)</span><b id="wr">0</b></div><div><span>कुल शब्द</span><b>' + words + '</b></div><div class="prog"><i id="pg"></i></div></aside>' +
+      '<div class="t-body"><aside class="t-side"><div class="ts-u"><span class="av">' + esc((u ? u.name : "G").charAt(0)) + "</span><div><small>अभ्यर्थी</small><b>" + esc(u ? u.name : "Guest") + '</b></div></div><div><span>Speed</span><b id="sp">0 <small>WPM</small></b></div><div><span>टाइप शब्द</span><b id="wd">0</b></div><div><span>गलत (live)</span><b id="wr">0</b></div><div><span>कुल शब्द</span><b>' + words + '</b></div><div class="ssc-only"><span>Keystrokes Count</span><b id="sscTotalKeys">0</b></div><div class="ssc-only"><span>Keystrokes Typed</span><b id="sscTypedKeys">0</b></div><div class="ssc-only"><span>Backspace Count</span><b id="sscBackspaces">0</b></div><div class="ssc-only"><span>Keystrokes Error</span><b id="sscKeyErrors">0</b></div><div class="ssc-only"><span>Total Word Error</span><b id="sscWordErrors">0</b></div><div class="ssc-only"><span>Pending Word Count</span><b id="sscPending">0</b></div><div class="prog"><i id="pg"></i></div></aside>' +
       '<div class="t-main"><div class="passage" id="passage"></div><textarea id="ta" aria-label="Typing area" placeholder="यहाँ टाइप करना शुरू करें…"></textarea>' +
       '<div class="t-bar"><span id="hint">' + ic("clock") + ' पहला अक्षर दबाते ही समय शुरू होगा।</span><button class="btn btn-g" id="quit">' + (cfg.upssscRule ? "Cancel" : "छोड़ें") + '</button><button class="btn btn-p" id="sub">Submit</button></div></div></div>' +
       (C.keyboard ? '<div class="kb" id="kb"></div>' : "") +
       '<button type="button" class="typing-settings-fab" id="typingSettingsBtn" aria-label="Typing Settings" title="Typing Settings">' + ic("gear") + '</button>' +
       '<section class="typing-settings" id="typingSettings" aria-label="Typing Settings" hidden><header><b>Typing Settings</b><button type="button" id="typingSettingsClose" aria-label="Close">×</button></header>' +
-      '<div class="ts-group"><button type="button" class="ts-group-head" data-ts-group="appearance">▣　Appearance &amp; Layout <span>⌄</span></button><div class="ts-group-body" id="tsAppearance"><label>Font Size (<span id="tsFontValue">20</span> px)</label><div class="ts-font"><button type="button" id="tsFontDown">A−</button><button type="button" id="tsFontUp">A+</button></div></div></div>' +
+      '<div class="ts-group"><button type="button" class="ts-group-head" data-ts-group="appearance">▣　Appearance &amp; Layout <span>⌄</span></button><div class="ts-group-body" id="tsAppearance"><label>Font Size (<span id="tsFontValue">20</span> px)</label><div class="ts-font"><button type="button" id="tsFontDown">A−</button><button type="button" id="tsFontUp">A+</button></div><label class="ts-switch ssc-only"><span>TCS Layout</span><input type="checkbox" id="tsTcsLayout"><i></i></label></div></div>' +
       '<div class="ts-group"><button type="button" class="ts-group-head" data-ts-group="behavior">✎　Typing Behavior <span>⌄</span></button><div class="ts-group-body" id="tsBehavior" hidden>' +
       '<label class="ts-switch"><span>BackSpace On</span><input type="checkbox" id="tsBackspace" checked><i></i></label>' +
       '<label class="ts-switch"><span>Word Highlight On</span><input type="checkbox" id="tsHighlight" checked><i></i></label>' +
@@ -580,7 +580,7 @@
       onTick: function (left, l) {
         $("timer").textContent = JA.fmtTime(left);
         $("timer").classList.toggle("low", left <= 60);
-        $("sp").innerHTML = Math.round(l.gross) + " <small>WPM</small>";
+        $("sp").innerHTML = Math.round(l.gross) + " <small>WPM</small>";\n        if(isSscCgl){var el; el=$("sscTypedKeys");if(el)el.textContent=l.keystrokes||l.typedKeystrokes||0;el=$("sscBackspaces");if(el)el.textContent=l.backspaces||0;el=$("sscKeyErrors");if(el)el.textContent=l.keyErrors||l.errors||0;el=$("sscWordErrors");if(el)el.textContent=l.wrongLive||l.full||0;el=$("sscPending");if(el)el.textContent=Math.max(0,words-(l.typedWords||0));}
         $("pg").style.width = (100 * (1 - left / (cfg.min * 60))) + "%";
         if (l.elapsed - last >= 5) { last = l.elapsed; samples.push([Math.round(l.elapsed), Math.round(l.gross * 10) / 10]); }
       },
@@ -604,7 +604,7 @@
     $("tsBackspace").checked = cfg.bs !== false;
     $("tsHighlight").checked = highlightEnabled;
     $("tsCurrent").checked = currentHighlight;
-    $("tsLimitCancel").checked = true;
+    $("tsLimitCancel").checked = true;\n    if(isSscCgl){$("tsTcsLayout").checked=false;document.querySelector(".test-shell").classList.add("ssc-cgl-test");}
     function closeTypingSettings(){ $("typingSettings").hidden=true; }
     $("typingSettingsBtn").onclick=function(){ $("typingSettings").hidden=!$("typingSettings").hidden; };
     $("typingSettingsClose").onclick=closeTypingSettings;
@@ -622,7 +622,7 @@
 
     $("tsFontDown").onclick=function(){fontSize=Math.max(14,fontSize-1);setTypingFont();};
     $("tsFontUp").onclick=function(){fontSize=Math.min(32,fontSize+1);setTypingFont();};
-    $("tsBackspace").onchange=function(){eng.opt.backspace=this.checked;};
+    $("tsBackspace").onchange=function(){eng.opt.backspace=this.checked;};\n    if(isSscCgl){$("tsTcsLayout").onchange=function(){document.querySelector(".test-shell").classList.toggle("tcs-layout",this.checked);};}
     $("tsHighlight").onchange=function(){highlightEnabled=this.checked;upd(eng.live(),highlightEnabled);$("wr").textContent=highlightEnabled?eng.live().wrongLive:"—";};
     $("tsCurrent").onchange=function(){currentHighlight=this.checked;$("passage").classList.toggle("no-current-highlight",!currentHighlight);};
     $("tsLimitCancel").onchange=function(){ $("quit").setAttribute("data-confirm-cancel",this.checked?"1":"0"); };

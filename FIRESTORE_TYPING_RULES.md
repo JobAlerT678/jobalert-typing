@@ -56,6 +56,13 @@ function isTypingOwner() {
     && exists(/databases/$(database)/documents/typing_site_admins/$(request.auth.uid))
     && get(/databases/$(database)/documents/typing_site_admins/$(request.auth.uid)).data.role == "owner";
 }
+function hasTypingPermission(permission) {
+  return isTypingOwner()
+    || (request.auth != null
+      && exists(/databases/$(database)/documents/typing_site_admins/$(request.auth.uid))
+      && get(/databases/$(database)/documents/typing_site_admins/$(request.auth.uid)).data.role == "admin"
+      && permission in get(/databases/$(database)/documents/typing_site_admins/$(request.auth.uid)).data.permissions);
+}
 match /typing_site_admins/{adminUid} {
   allow get: if request.auth != null && (request.auth.uid == adminUid || isTypingOwner());
   allow list: if isTypingOwner();
@@ -68,12 +75,16 @@ match /typing_site_admins/{adminUid} {
     ) || (
       isTypingOwner()
       && request.resource.data.role == "admin"
-      && request.resource.data.keys().hasOnly(["role","email","name","createdAt","createdBy"])
+      && request.resource.data.keys().hasOnly(["role","email","name","createdAt","createdBy","permissions"])
       && request.resource.data.email is string
       && request.resource.data.email.size() > 3
+      && request.resource.data.permissions is list
+      && request.resource.data.permissions.hasOnly(["content","mocksite","students","results","messages","enrollments"])
     );
-  allow update: if isTypingOwner() && resource.data.role == "admin"
-    && request.resource.data.role == "admin";
+  allow update: if isTypingOwner()
+    && resource.data.role == "admin"
+    && request.resource.data.role == "admin"
+    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["permissions","name","email"]);
   allow delete: if isTypingOwner() && resource.data.role == "admin";
 }
 
@@ -85,7 +96,7 @@ function isTypingAdmin() {
 match /typing_site_users/{studentUid} {
   allow get: if request.auth != null
     && (request.auth.uid == studentUid || isTypingAdmin());
-  allow list: if isTypingAdmin();
+  allow list: if hasTypingPermission("students");
   allow create, update: if request.auth != null
     && request.auth.uid == studentUid
     && request.resource.data.userId == studentUid
@@ -99,9 +110,7 @@ match /typing_site_users/{studentUid} {
 
 match /typing_site_content/{contentId} {
   allow read: if true;
-  allow create, update, delete: if request.auth != null
-    && exists(/databases/$(database)/documents/typing_site_admins/$(request.auth.uid))
-    && get(/databases/$(database)/documents/typing_site_admins/$(request.auth.uid)).data.role in ["owner", "admin"];
+  allow create, update, delete: if hasTypingPermission("content");
 }
 ```
 
@@ -138,7 +147,7 @@ match /typing_site_messages/{messageId} {
     && request.resource.data.msg.size() <= 4000
     && request.resource.data.at is string
     && request.resource.data.status == "new";
-  allow read, update, delete: if isTypingAdmin();
+  allow read, update, delete: if hasTypingPermission("messages");
 }
 ```
 
@@ -157,7 +166,7 @@ match /typing_site_course_requests/{requestId} {
       "name", "mobile", "email", "senderName", "transactionId",
       "status", "createdAt", "createdAtMs"
     ])
-    && request.resource.data.courseId in ["c1", "c2", "c3", "c4"]
+    && ((request.resource.data.courseId in ["c1", "c2", "c3", "c4"]) || request.resource.data.courseId.matches("^custom_[a-z0-9]+$"))
     && request.resource.data.name is string
     && request.resource.data.name.size() > 0
     && request.resource.data.name.size() <= 80
@@ -171,23 +180,29 @@ match /typing_site_course_requests/{requestId} {
     && request.resource.data.transactionId is string
     && request.resource.data.transactionId.matches("^[A-Za-z0-9-]{6,40}$")
     && request.resource.data.createdAtMs is number;
-  allow get, list: if isTypingAdmin()
+  allow get, list: if hasTypingPermission("enrollments")
     || (request.auth != null && resource.data.userId == request.auth.uid);
-  allow update: if isTypingAdmin()
+  allow update: if hasTypingPermission("enrollments")
     && request.resource.data.userId == resource.data.userId
     && request.resource.data.courseId == resource.data.courseId
     && request.resource.data.status in ["pending", "approved", "rejected"];
-  allow delete: if isTypingAdmin();
+  allow delete: if hasTypingPermission("enrollments");
 }
 
 match /typing_site_course_access/{accessId} {
-  allow read: if isTypingAdmin()
+  allow read: if hasTypingPermission("enrollments")
     || (request.auth != null && resource.data.userId == request.auth.uid);
-  allow create, update: if isTypingAdmin()
+  allow create, update: if hasTypingPermission("enrollments")
     && request.resource.data.userId is string
-    && request.resource.data.courseId in ["c1", "c2", "c3", "c4"]
+    && ((request.resource.data.courseId in ["c1", "c2", "c3", "c4"]) || request.resource.data.courseId.matches("^custom_[a-z0-9]+$"))
     && request.resource.data.status in ["active", "revoked"];
-  allow delete: if isTypingAdmin();
+  allow delete: if hasTypingPermission("enrollments");
+}
+
+match /typing_site_courses/{courseId} {
+  allow read: if true;
+  allow create, update, delete: if isTypingOwner()
+    && request.resource.data.keys().hasOnly(["title","sub","price","mrp","icon","features","active","createdAt","createdBy"]);
 }
 ```
 

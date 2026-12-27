@@ -675,7 +675,7 @@
     $("tsHighlight").checked = highlightEnabled;
     $("tsCurrent").checked = currentHighlight;
     $("tsLimitCancel").checked = true;
-    if(isSscCgl){$("tsTcsLayout").checked=false;document.querySelector(".test-shell").classList.add("ssc-cgl-test");$("sscTotalKeys").textContent=p.text.length;$("sscPending").textContent=words;}
+    if(isSscCgl){$("tsTcsLayout").checked=false;document.querySelector(".test-shell").classList.add("ssc-cgl-test");} if(isSscExam){$("sscTotalKeys").textContent=p.text.length;$("sscPending").textContent=words;}
     function closeTypingSettings(){ $("typingSettings").hidden=true; }
     function playTypingTone(preview){if(!soundOn&&!preview)return;try{var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;var ac=new AC();var tone=function(){var osc=ac.createOscillator(),gain=ac.createGain();osc.type="sine";osc.frequency.value=preview?660:740;gain.gain.setValueAtTime(preview ? .045 : .018,ac.currentTime);gain.gain.exponentialRampToValueAtTime(.001,ac.currentTime+(preview ? .14 : .045));osc.connect(gain);gain.connect(ac.destination);osc.start();osc.stop(ac.currentTime+(preview ? .15 : .05));};if(ac.state==="suspended")ac.resume().then(tone).catch(function(){ac.close();});else tone();window.setTimeout(function(){ac.close().catch(function(){});},220);}catch(e){}}
     function fitPassage(){var box=$("passage"),base=(t.layout==="en"?fontSize-1:fontSize);box.classList.toggle("fit-compact",true);box.style.setProperty("font-size",base+"px","important");}

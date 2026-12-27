@@ -1408,6 +1408,33 @@ body{background:linear-gradient(180deg,#f4f1e8 0%,#efecdf 55%,#f4f0e6 100%)!impo
 }
 .bnav a.active .ic,.bnav a[aria-current="page"] .ic{color:#765d27!important}
 
+
+/* Continuous, clearly moving word-by-word lift animation */
+.jd-hero-copy .jd-hero-animated{
+ display:block!important;line-height:1.95!important;font-weight:850!important
+}
+.jd-hero-animated .jd-word{
+ display:inline-block!important;margin:0 1px!important;padding:0!important;
+ opacity:0;transform:translateY(13px);
+ filter:blur(1.5px);
+ animation:jdWordRiseLoop 3.2s cubic-bezier(.22,.72,.24,1) infinite!important;
+ animation-delay:calc(var(--word-i)*.16s)!important;
+ will-change:transform,opacity,filter;
+}
+.jd-hero-animated .jd-word:nth-child(3n+1){color:#315f9c!important}
+.jd-hero-animated .jd-word:nth-child(3n+2){color:#477b68!important}
+.jd-hero-animated .jd-word:nth-child(3n){color:#936a35!important}
+@keyframes jdWordRiseLoop{
+ 0%{opacity:0;transform:translateY(13px) scale(.96);filter:blur(1.5px)}
+ 13%{opacity:1;transform:translateY(-5px) scale(1.045);filter:blur(0)}
+ 24%,72%{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}
+ 84%{opacity:.92;transform:translateY(-2px) scale(1.015);filter:blur(0)}
+ 100%{opacity:0;transform:translateY(-11px) scale(.98);filter:blur(1px)}
+}
+@media(prefers-reduced-motion:reduce){
+ .jd-hero-animated .jd-word{opacity:1!important;transform:none!important;filter:none!important;animation:none!important}
+}
+
 </style>
 </head>
 <body>

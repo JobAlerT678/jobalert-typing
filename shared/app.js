@@ -174,22 +174,24 @@
           var policeHindi = ["hi-1","ahc-hi","hi-3","hi-4","hi-5"];
           var policeEnglish = ["en-1","ahc-en","en-3","en-4","ssc-en-5"];
           var policeAccountsHindi = policeHindi.concat(["police-hi-6","police-hi-7","police-hi-8","police-hi-9","police-hi-10"]);
-          if (ex.railway) { var railwayAllowed = p.lang === "en" ? ["rail-en-1","rail-en-2","rail-en-3","rail-en-4","rail-en-5"] : ["rail-hi-1","rail-hi-2","rail-hi-3","rail-hi-4","rail-hi-5"]; if (railwayAllowed.indexOf(p.id) < 0) return; }
-          if (ex.id.indexOf("police-") === 0) {
+          var selectedForExam = !p.exams || !p.exams.length || p.exams.indexOf(ex.id) >= 0;
+          if (!selectedForExam) return;
+          if (ex.railway && !p.custom) { var railwayAllowed = p.lang === "en" ? ["rail-en-1","rail-en-2","rail-en-3","rail-en-4","rail-en-5"] : ["rail-hi-1","rail-hi-2","rail-hi-3","rail-hi-4","rail-hi-5"]; if (railwayAllowed.indexOf(p.id) < 0) return; }
+          if (ex.id.indexOf("police-") === 0 && !p.custom) {
             var policeAllowed = lay === "en" ? policeEnglish : (ex.id === "police-asi-accounts" ? policeAccountsHindi : policeHindi);
             if (policeAllowed.indexOf(p.id) < 0) return;
           }
           var isDeo = ex.id === "chsl-deo-8000" || ex.id === "chsl-deo-15000";
           var isSSC = ["ssc-cgl","chsl-deo","chsl-english","chsl-deo-8000","chsl-deo-15000"].indexOf(ex.id) >= 0;
-          if (isSSC) {
+          if (isSSC && !p.custom) {
             var allowed = lay === "en" ? (isDeo ? SSC_DEO_PASSAGES : (ex.id === "chsl-english" ? SSC_CHSL_EN_PASSAGES : SSC_EN_PASSAGES)) : SSC_HI_PASSAGES;
             if (allowed.indexOf(p.id) < 0) return;
-          } else if (ex.ahc ? (!p.exams || p.exams.indexOf(ex.id) < 0) : (p.exams && p.exams.length && p.exams.indexOf(ex.id) < 0)) return;
+          }
           n++;
           var wordLimit = ex.railway ? (lay === "en" ? 300 : 250) : ex.id === "police-asi-accounts" ? 250 : (ex.id === "police-asi-clerk" || ex.id === "police-si-confidential") ? (lay === "en" ? 500 : 400) : ex.id === "chsl-english" ? 350 : ex.id === "chsl-deo" ? 300 : ex.ahc === "roaro" ? 500 : ex.ahc ? (lay === "en" ? 300 : 250) : (ex.id === "upsssc" ? (lay === "en" ? 350 : 225) : 0);
           var charLimit = ex.id === "ssc-cgl" ? 2000 : ex.id === "chsl-deo-8000" ? 2200 : ex.id === "chsl-deo-15000" ? 4000 : 0;
           var passageWords = p.text.trim().split(/\s+/);
-          out.push({ id: ex.id + "~" + p.id + "~" + lay, exam: ex.id, pid: p.id, layout: lay, min: (ex.id === "upsssc" || ex.ahc || isSSC) ? ex.min : (p.min || ex.min), title: "Passage " + n + ": " + p.title, words: wordLimit ? Math.min(wordLimit, passageWords.length) : (charLimit ? p.text.trim().slice(0,charLimit).replace(/\s+\S*$/,"").trim().split(/\s+/).filter(Boolean).length : passageWords.length), wordLimit: wordLimit, charLimit: charLimit, custom: !!p.custom, hidden: !!ex.hidden });
+          out.push({ id: ex.id + "~" + p.id + "~" + lay, exam: ex.id, pid: p.id, layout: lay, min: ex.min, title: "Passage " + n + ": " + p.title, words: wordLimit ? Math.min(wordLimit, passageWords.length) : (charLimit ? p.text.trim().slice(0,charLimit).replace(/\s+\S*$/,"").trim().split(/\s+/).filter(Boolean).length : passageWords.length), wordLimit: wordLimit, charLimit: charLimit, custom: !!p.custom, hidden: !!ex.hidden });
         });
       });
     });

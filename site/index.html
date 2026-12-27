@@ -584,6 +584,18 @@ html,body{width:100%;max-width:100%;min-width:0}
 .s-hero-txt .s-cta,.s-hero-txt .s-chips{justify-content:center}
 .s-hero-txt .s-search{margin-left:auto;margin-right:auto}
 
+/* Student drawer: four clear, prominent navigation blocks */
+.s-hdr~.drawer nav{display:grid;grid-template-columns:1fr;gap:12px;padding:16px}
+.s-hdr~.drawer nav a.drawer-quick-link{display:flex;align-items:center;gap:14px;min-height:66px;padding:14px 16px;border:1px solid #d5e8e7;border-radius:17px;background:linear-gradient(135deg,#f5fbfc,#eaf7f2);color:#173b4a;text-decoration:none;font-size:17px;font-weight:750;box-shadow:0 4px 0 rgba(25,105,105,.08)}
+.s-hdr~.drawer nav a.drawer-quick-link>svg:first-child{width:23px;height:23px;color:#168a7c;flex:0 0 23px}
+.s-hdr~.drawer nav a.drawer-quick-link span{flex:1}
+.s-hdr~.drawer nav a.drawer-quick-link .ch{color:#72949a}
+.s-hdr~.drawer nav a.drawer-quick-link:active{transform:scale(.985);background:#e1f4ed}
+@media(max-width:760px){
+ .s-hdr~.drawer nav{gap:10px;padding:14px}
+ .s-hdr~.drawer nav a.drawer-quick-link{min-height:62px;padding:13px 15px;font-size:16px;border-radius:16px}
+}
+
 </style>
 </head>
 <body>

@@ -95,7 +95,7 @@ function isTypingAdmin() {
 }
 match /typing_site_users/{studentUid} {
   allow get: if request.auth != null
-    && (request.auth.uid == studentUid || isTypingAdmin());
+    && (request.auth.uid == studentUid || hasTypingPermission("students"));
   allow list: if hasTypingPermission("students");
   allow create, update: if request.auth != null
     && request.auth.uid == studentUid
@@ -124,7 +124,7 @@ Add this match block inside the same `match /databases/{database}/documents` blo
 ```text
 match /mock_website_content/{contentId} {
   allow read: if true;
-  allow create, update, delete: if isTypingAdmin();
+  allow create, update, delete: if hasTypingPermission("mocksite");
 }
 ```
 
@@ -201,8 +201,9 @@ match /typing_site_course_access/{accessId} {
 
 match /typing_site_courses/{courseId} {
   allow read: if true;
-  allow create, update, delete: if isTypingOwner()
+  allow create, update: if isTypingOwner()
     && request.resource.data.keys().hasOnly(["title","sub","price","mrp","icon","features","active","createdAt","createdBy"]);
+  allow delete: if isTypingOwner();
 }
 ```
 

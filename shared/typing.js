@@ -88,7 +88,7 @@
   function looseEq(a, b) { return a.replace(PUNCT, "").toLowerCase() === b.replace(PUNCT, "").toLowerCase(); }
   function words(t) { t = (t || "").trim(); return t ? t.split(/\s+/) : []; }
 
-  function compare(passage, typed) {
+  function compare(passage, typed, strictExact) {
     var A = words(passage.normalize("NFC")), B = words(typed.normalize("NFC"));
     var n = B.length, m = Math.min(A.length, n + 80);
     var ops = [];
@@ -99,11 +99,11 @@
     }
     var x = 0, y = 0, raw = [];
     while (x < n && y < m) {
-      if (x + 1 < n && looseEq(A[y], B[x] + B[x + 1])) { raw.push(["half", A[y], B[x] + " " + B[x + 1]]); x += 2; y++; }
-      else if (y + 1 < m && looseEq(A[y] + A[y + 1], B[x])) { raw.push(["half", A[y] + " " + A[y + 1], B[x]]); x++; y += 2; }
-      else if (x + 1 < n && y + 1 < m && B[x] === A[y + 1] && B[x + 1] === A[y]) { raw.push(["half", A[y] + " " + A[y + 1], B[x] + " " + B[x + 1]]); x += 2; y += 2; }
+      if (!strictExact && x + 1 < n && looseEq(A[y], B[x] + B[x + 1])) { raw.push(["half", A[y], B[x] + " " + B[x + 1]]); x += 2; y++; }
+      else if (!strictExact && y + 1 < m && looseEq(A[y] + A[y + 1], B[x])) { raw.push(["half", A[y] + " " + A[y + 1], B[x]]); x++; y += 2; }
+      else if (!strictExact && x + 1 < n && y + 1 < m && B[x] === A[y + 1] && B[x + 1] === A[y]) { raw.push(["half", A[y] + " " + A[y + 1], B[x] + " " + B[x + 1]]); x += 2; y += 2; }
       else if (B[x] === A[y]) { raw.push(["ok", A[y], B[x]]); x++; y++; }
-      else if (looseEq(B[x], A[y])) { raw.push(["half", A[y], B[x]]); x++; y++; }
+      else if (!strictExact && looseEq(B[x], A[y])) { raw.push(["half", A[y], B[x]]); x++; y++; }
       else if (dp[(x + 1) * W + y] >= dp[x * W + y + 1]) { raw.push(["ins", null, B[x]]); x++; }
       else { raw.push(["del", A[y], null]); y++; }
     }
@@ -117,18 +117,18 @@
       k--;
       var joinedExpected = dels.map(function (d) { return d[1]; }).join("");
       var joinedTyped = ins.map(function (v) { return v[2]; }).join("");
-      if (dels.length > 1 && ins.length === 1 && looseEq(joinedExpected, ins[0][2])) {
+      if (!strictExact && dels.length > 1 && ins.length === 1 && looseEq(joinedExpected, ins[0][2])) {
         ops.push(["half", dels.map(function (d) { return d[1]; }).join(" "), ins[0][2]]);
         continue;
       }
-      if (ins.length > 1 && dels.length === 1 && looseEq(dels[0][1], joinedTyped)) {
+      if (!strictExact && ins.length > 1 && dels.length === 1 && looseEq(dels[0][1], joinedTyped)) {
         ops.push(["half", dels[0][1], ins.map(function (v) { return v[2]; }).join(" ")]);
         continue;
       }
       var pairs = Math.min(dels.length, ins.length);
       for (var z = 0; z < pairs; z++) {
         var a = dels[z][1], b = ins[z][2];
-        ops.push([looseEq(a, b) ? "half" : "sub", a, b]);
+        ops.push([!strictExact && looseEq(a, b) ? "half" : "sub", a, b]);
       }
       for (z = pairs; z < dels.length; z++) ops.push(["del", dels[z][1], null]);
       for (z = pairs; z < ins.length; z++) ops.push(["ins", null, ins[z][2]]);
@@ -157,7 +157,7 @@
     this.raw = ""; this.text = "";
     this.started = false; this.finished = false;
     this.total = (opt.minutes || 10) * 60;
-    this.maxWords = +opt.maxWords || 0; this.backspaceWindow = +opt.backspaceWindow || 0; this.backspaceFloor = 0; this.upssscRule = !!opt.upssscRule;
+    this.maxWords = +opt.maxWords || 0; this.backspaceWindow = +opt.backspaceWindow || 0; this.backspaceFloor = 0; this.upssscRule = !!opt.upssscRule; this.ahcRule = !!opt.ahcRule;
     this.elapsed = 0; this.t0 = 0;
     this.keystrokes = 0; this.backspaces = 0; this.paragraphSlips = 0;
   }
@@ -299,10 +299,10 @@
     if (this.finished) return; this.finished = true;
     clearInterval(this.timer);
     if (this.started) this.elapsed = Math.min(this.total, (Date.now() - this.t0) / 1000);
-    var c = compare(this.passage, this.text);
+    var c = compare(this.passage, this.text, this.ahcRule);
     if(this.paragraphSlips)c.half+=this.paragraphSlips;
     var mins = Math.max(this.elapsed, 1) / 60;
-    var ks = this.typedKeystrokes();
+    var ks = this.ahcRule ? this.keystrokes : this.typedKeystrokes();
     var gross = this.started ? (ks / 5) / mins : 0;
     var errors = c.full + c.half / 2;
     var upPenalty = Math.max(0, errors - 5) * 5;
@@ -326,7 +326,7 @@
 
   /* ---------- Helpers for pages ---------- */
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
-  function renderPassage(el, engine) {
+  function renderPassage(el, engine, noAutoScroll) {
     el.innerHTML = engine.pWords.map(function (w, i) { return '<span class="w" data-i="' + i + '">' + esc(w) + "</span>"; }).join(" ");
     var spans = el.querySelectorAll(".w"), last = { cur: -1, n: 0 };
     return function update(live, highlight) {
@@ -341,7 +341,7 @@
         spans[cur].classList.add("cur");
         spans[cur].classList.toggle("warn", highlight !== false && !live.curOk);
         var top = spans[cur].offsetTop - el.offsetTop, h = el.clientHeight;
-        if (top < el.scrollTop + 8 || top > el.scrollTop + h * 0.55) el.scrollTop = Math.max(0, top - h * 0.3);
+        if (!noAutoScroll && (top < el.scrollTop + 8 || top > el.scrollTop + h * 0.55)) el.scrollTop = Math.max(0, top - h * 0.3);
       }
       last.cur = cur; last.n = end;
     };

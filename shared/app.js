@@ -1308,9 +1308,11 @@
   }
   function resultTable(rows, page, per) {
     var start = page * per, list = rows.slice(start, start + per), pages = Math.max(1, Math.ceil(rows.length / per));
-    return '<div class="rt"><table class="table"><thead><tr><th>क्र.</th><th>नाम</th><th>परीक्षा</th><th>Gross</th><th>Net</th></tr></thead><tbody>' +
-      list.map(function (r, i) { return "<tr" + (r.sample ? ' class="sample"' : "") + "><td>" + (start + i + 1) + "</td><td>" + esc(r.name) + (r.sample ? ' <i class="smp-t">नमूना</i>' : "") + "</td><td>" + (r.id ? '<a href="#/result/' + r.id + '">' + esc(r.exam) + "</a>" : esc(r.exam)) + "</td><td>" + n2(r.g) + "</td><td><b>" + n2(r.n) + "</b></td></tr>"; }).join("") +
-      '</tbody></table><div class="rt-pg"><button class="btn btn-g sm" data-pg="' + (page - 1) + '"' + (page <= 0 ? " disabled" : "") + '>पिछला</button><button class="btn btn-g sm" data-pg="' + (page + 1) + '"' + (page >= pages - 1 ? " disabled" : "") + ">अगला</button><span>पेज " + (page + 1) + " / " + pages + "</span></div></div>";
+    var cards = list.map(function (r, i) {
+      var rank = start + i + 1, medal = rank === 1 ? "🥇" : rank === 2 ? "🥈" : rank === 3 ? "🥉" : "🏅";
+      return '<article class="lb-entry"><div class="lb-rank"><span>' + medal + '</span><b>#' + rank + '</b></div><div class="lb-person"><strong>' + esc(r.name) + (r.sample ? ' <i class="smp-t">नमूना</i>' : '') + '</strong><small>' + esc(r.exam) + '</small></div><div class="lb-metrics"><div><small>Gross Speed</small><b>' + n2(r.g) + '</b></div><div><small>Net Speed</small><b>' + n2(r.n) + '</b></div></div></article>';
+    }).join("");
+    return '<div class="lb-board"><div class="lb-list">' + cards + '</div><div class="rt-pg"><button class="btn btn-g sm" data-pg="' + (page - 1) + '"' + (page <= 0 ? " disabled" : "") + '>पिछला</button><button class="btn btn-g sm" data-pg="' + (page + 1) + '"' + (page >= pages - 1 ? " disabled" : "") + '>अगला</button><span>पेज ' + (page + 1) + ' / ' + pages + '</span></div></div>';
   }
   function bindTable(el, rows, per) {
     function draw(p) { el.innerHTML = resultTable(rows, p, per); [].forEach.call(el.querySelectorAll("[data-pg]"), function (b) { b.onclick = function () { draw(+this.getAttribute("data-pg")); }; }); }

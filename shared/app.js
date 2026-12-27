@@ -1072,8 +1072,7 @@
     html(head("अक्सर पूछे जाने वाले सवाल", "", '<a href="#/">होम</a> / FAQ') + '<div class="faq">' + FAQ.map(function (f, i) { return '<details class="card"' + (i === 0 ? " open" : "") + "><summary>" + esc(f[0]) + ic("plus") + "</summary><p>" + esc(f[1]) + "</p></details>"; }).join("") + "</div>");
   };
   VIEWS.contact = function () {
-    html(head("संपर्क करें", "सवाल, सुझाव या कोई समस्या हो तो लिखें।", '<a href="#/">होम</a> / संपर्क') + '<div class="grid g2"><div class="card pad"><form id="f" class="form"><label class="field"><span>नाम</span><input name="name" required></label><label class="field"><span>मोबाइल या ईमेल</span><input name="from" required></label><label class="field"><span>संदेश</span><textarea name="msg" rows="5" required></textarea></label><button class="btn btn-p">' + ic("send") + ' भेजें</button><p class="ok" id="ok"></p></form></div>' +
-      '<div class="card pad ct-links"><h2>' + ic("send") + " Job Alert से जुड़ें</h2><p>नई भर्तियों, एडमिट कार्ड, रिज़ल्ट और नोट्स की सूचना इन चैनलों पर मिलती है।</p><div class=\"jl-list\">" + JA_LINKS.map(jaLink).join("") + "</div></div></div>" + "");
+    html(head("संपर्क करें", "सवाल, सुझाव या कोई समस्या हो तो लिखें।", '<a href="#/">होम</a> / संपर्क') + '<div class="contact-layout"><div class="card pad contact-form-card"><form id="f" class="form"><label class="field"><span>नाम</span><input name="name" required></label><label class="field"><span>मोबाइल या ईमेल</span><input name="from" required></label><label class="field"><span>संदेश</span><textarea name="msg" rows="5" required></textarea></label><button class="btn btn-p">' + ic("send") + ' संदेश भेजें</button><p class="ok" id="ok"></p></form></div></div>');
     $("f").onsubmit = function (ev) {
       ev.preventDefault();
       var form=this, btn=form.querySelector('button[type="submit"],button'), fd=new FormData(form), db=liveDb();

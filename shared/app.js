@@ -164,13 +164,13 @@
       ex.layouts.forEach(function (lay) {
         passages().forEach(function (p) {
           if (p.lang !== langOf(lay)) return;
+          var isDeo = ex.id === "chsl-deo-8000" || ex.id === "chsl-deo-15000";
           var isSSC = ["ssc-cgl","chsl-deo","chsl-english","chsl-deo-8000","chsl-deo-15000"].indexOf(ex.id) >= 0;
           if (isSSC) {
             var allowed = lay === "en" ? (isDeo ? SSC_DEO_PASSAGES : (ex.id === "chsl-english" ? SSC_CHSL_EN_PASSAGES : SSC_EN_PASSAGES)) : SSC_HI_PASSAGES;
             if (allowed.indexOf(p.id) < 0) return;
           } else if (ex.ahc ? (!p.exams || p.exams.indexOf(ex.id) < 0) : (p.exams && p.exams.length && p.exams.indexOf(ex.id) < 0)) return;
           n++;
-          var isDeo = ex.id === "chsl-deo-8000" || ex.id === "chsl-deo-15000";
           var wordLimit = ex.id === "chsl-english" ? 350 : ex.id === "chsl-deo" ? 300 : ex.ahc === "roaro" ? 500 : ex.ahc ? (lay === "en" ? 300 : 250) : (ex.id === "upsssc" ? (lay === "en" ? 350 : 225) : 0);
           var charLimit = ex.id === "ssc-cgl" ? 2000 : ex.id === "chsl-deo-8000" ? 2200 : ex.id === "chsl-deo-15000" ? 4000 : 0;
           var passageWords = p.text.trim().split(/\s+/);

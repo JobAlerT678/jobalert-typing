@@ -284,20 +284,29 @@ body.testing .side-res,body[data-page="result"] .side-res,body[data-page="mockre
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script>
   (function () {
-    var firebaseConfig = {
-      apiKey: "AIzaSyC1o7kiSLjxs3u8y4X2mB3EkrIxfaepC8I",
-      authDomain: "jobalert-630e0.firebaseapp.com",
-      projectId: "jobalert-630e0",
-      storageBucket: "jobalert-630e0.firebasestorage.app",
-      messagingSenderId: "1047398779477",
-      appId: "1:1047398779477:web:17f719c90b1d88a3e4e2dc",
-      measurementId: "G-ZB0DSLD992"
-    };
-    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
-    // Shared Firebase Authentication only. Student dashboard/session data
-    // stays namespaced inside this website (JASite ns:"s1").
-    window.JA_AUTH = firebase.auth();
-    window.JA_DB = firebase.firestore();
+    // Firebase is optional for rendering the public site. If a CDN script
+    // fails or is blocked, never stop the remaining app scripts from loading.
+    try {
+      if (!window.firebase || !firebase.apps || !firebase.initializeApp) {
+        console.warn("Firebase SDK unavailable; loading site without cloud features.");
+        return;
+      }
+      var firebaseConfig = {
+        apiKey: "AIzaSyC1o7kiSLjxs3u8y4X2mB3EkrIxfaepC8I",
+        authDomain: "jobalert-630e0.firebaseapp.com",
+        projectId: "jobalert-630e0",
+        storageBucket: "jobalert-630e0.firebasestorage.app",
+        messagingSenderId: "1047398779477",
+        appId: "1:1047398779477:web:17f719c90b1d88a3e4e2dc",
+        measurementId: "G-ZB0DSLD992"
+      };
+      if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+      // Shared Firebase Authentication only; student data remains namespaced.
+      window.JA_AUTH = firebase.auth();
+      window.JA_DB = firebase.firestore();
+    } catch (e) {
+      console.error("Firebase initialization failed; public site will still load.", e);
+    }
   })();
 </script>
 <script src="../shared/passages.js?v=32"></script>

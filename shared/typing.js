@@ -217,6 +217,7 @@
     this.start();
     for (var i = 0; i < s.length; i++) {
       var ch = s[i] === "\n" || s[i] === "\t" ? " " : s[i];
+      if(this.maxChars && this.raw.length>=this.maxChars)continue;
       if(this.maxWords){var visible=this.mode==="kruti"?krutiToUnicode(this.raw):this.raw;var count=words(visible).length;if(count>=this.maxWords&&/\s/.test(ch))continue;if(count>=this.maxWords&&/\s$/.test(visible))continue;}
       this.raw += this.mode === "kruti" ? ch : this.mapChar(ch);
       this.keystrokes++;

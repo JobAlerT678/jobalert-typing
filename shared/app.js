@@ -340,6 +340,9 @@
       '<div><h4>मदद</h4><a href="#/about">हमारे बारे में</a><a href="#/faq">FAQ</a><a href="#/contact">संपर्क</a><a href="#/admin">Admin</a><a href="../">तीनों डिज़ाइन</a></div></div>' +
       '<div class="wrap ftr-bot"><span>© ' + new Date().getFullYear() + " " + (b.name || "Job Alert") + "</span><span>Made for सरकारी परीक्षा अभ्यर्थी</span></div></footer>" +
       '<nav class="bnav">' + [["home", "home", "होम", "#/"], ["typing", "keyboard", "टाइपिंग", "#/typing"], ["mocks", "clip", "मॉक", "#/mocks"], ["jobs", "brief", "जॉब", "#/jobs"], ["dashboard", "user", "प्रोफ़ाइल", "#/dashboard"]].map(function (l) { return '<a href="' + l[3] + '" data-nav="' + l[0] + '">' + ic(l[1]) + "<span>" + l[2] + "</span></a>"; }).join("") + "</nav>";
+    var topNav = document.querySelector(".bnav");
+    var siteHeader = document.querySelector(".s-hdr");
+    if (topNav && siteHeader) siteHeader.insertAdjacentElement("afterend", topNav);
     $app = $("app");
     function close() { document.body.classList.remove("menu-open"); }
     $("menuBtn").onclick = function () { document.body.classList.add("menu-open"); };

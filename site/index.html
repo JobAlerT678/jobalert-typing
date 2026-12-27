@@ -673,6 +673,26 @@ input,select,textarea{background:#fff}
  .kpi b{font-size:22px}
 }
 
+/* Lipibot welcome panel */
+.lipibot-welcome{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(260px,.9fr);align-items:center;gap:clamp(18px,3vw,34px);margin-top:22px;margin-bottom:20px;padding:clamp(16px,2.6vw,26px);border:1px solid #cfe2e8;border-radius:24px;background:linear-gradient(120deg,#123b50 0%,#155d6c 55%,#dff3ef 55%,#f5fbfa 100%);box-shadow:0 14px 32px rgba(20,65,82,.11);overflow:hidden}
+.lipibot-art{min-width:0;border-radius:18px;overflow:hidden;box-shadow:0 8px 22px rgba(0,0,0,.18)}
+.lipibot-art img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+.lipibot-copy{padding:12px 16px 12px 4px;color:#183746}
+.lipibot-tag{display:inline-flex;padding:6px 11px;border-radius:999px;background:#d8f0e9;color:#16786f;font-size:12px;font-weight:800}
+.lipibot-copy h2{margin:12px 0 6px;color:#123e50;font-size:clamp(24px,3vw,34px);font-weight:900}
+.lipibot-copy p{margin:0;color:#496873;font-size:clamp(16px,2vw,20px);line-height:1.65;font-weight:650}
+.lipibot-copy p b{color:#087e78}
+.lipibot-thinking{margin-top:10px;font-size:28px;letter-spacing:5px}
+@media(max-width:760px){
+ .lipibot-welcome{grid-template-columns:1fr;gap:12px;margin-top:14px;margin-bottom:14px;padding:12px;border-radius:19px;background:linear-gradient(180deg,#123b50 0%,#155d6c 48%,#e4f4f1 48%,#f7fbfb 100%)}
+ .lipibot-art{border-radius:14px}
+ .lipibot-art img{max-height:190px;object-fit:cover}
+ .lipibot-copy{padding:5px 8px 8px;text-align:center}
+ .lipibot-copy h2{margin-top:8px;font-size:25px}
+ .lipibot-copy p{font-size:16px}
+ .lipibot-thinking{font-size:24px;margin-top:6px}
+}
+
 </style>
 </head>
 <body>

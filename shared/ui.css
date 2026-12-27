@@ -829,3 +829,7 @@ body.testing .ahc-test .t-main textarea:focus{border-color:#2e8b57;box-shadow:0 
  .test-shell.ssc-cgl-test.tcs-layout .t-side{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}
  .test-shell.ssc-cgl-test .passage{max-height:260px!important}
 }
+
+/* SSC CHSL Hindi LDC/JSA: prefer the mandated Mangal font when installed. */
+.test-shell.ssc-cgl-test.lang-hi .passage,
+.test-shell.ssc-cgl-test.lang-hi #ta{font-family:Mangal,"Noto Sans Devanagari",sans-serif!important}

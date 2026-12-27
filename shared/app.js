@@ -1399,7 +1399,7 @@
     html(live + '<section class="s-hero"><div class="wrap s-hero-in"><div class="s-hero-txt"><span class="s-hi">👋 नमस्ते! JobAlert आपका टाइपिंग साथी है</span><h1>टाइपिंग की पक्की तैयारी, <span class="hl">असली परीक्षा</span> जैसी</h1><p>' + esc(b.name || "JobAlertTyping") + ' पर हिंदी (कृतिदेव, मंगल) और English के ' + n + ' परीक्षा-आधारित टेस्ट हैं। अपना आयोग चुनिए, टाइप कीजिए और सबमिट करते ही रिज़ल्ट देखिए।</p>' +
       '<div class="s-cta"><a class="btn s-main lg" href="#/exams">टेस्ट शुरू करें ' + ic("arrow") + '</a><a class="btn s-soft lg" href="#/practice/en/2">2 मिनट अभ्यास</a></div>' + srch +
       '<div class="s-chips"><a href="#/exams/kruti" class="c-butter">कृतिदेव</a><a href="#/exams/inscript" class="c-mint">मंगल</a><a href="#/exams/en" class="c-peach">English</a></div></div>' +
-      '<div class="s-hero-art"><div class="s-blob"></div>' + KEYCAPS + mascot("big", true) + '<div class="s-bubble">चलो, आज 10 मिनट!</div></div></div>' +
+      '</div>' +
       '<div class="wrap s-stats"><div><b>' + n + '</b><span>टाइपिंग टेस्ट</span></div><div><b>' + AAYOG.length + '</b><span>Exam</span></div><div><b>20</b><span>मिनट तक के लंबे पैसेज</span></div><div><b>रोज़</b><span>नया Live पैसेज</span></div></div></section>' +
       '<section class="wrap s-sec"><div class="s-head2"><div><h2>Exam Select करें</h2><p>हर कार्ड में उस आयोग की सारी परीक्षाएँ और टेस्ट हैं।</p></div><a class="s-more" href="#/exams">सभी ' + n + ' टेस्ट ' + ic("arrow") + "</a></div>" + aGrid() + "</section>" +
       '<section class="wrap s-sec"><div class="s-steps">' + steps.map(function (s, i) { return '<div class="s-step t-' + s[0] + '"><i>' + (i + 1) + "</i>" + ic(s[1]) + "<b>" + s[2] + "</b><p>" + s[3] + "</p></div>"; }).join("") + "</div></section>" +

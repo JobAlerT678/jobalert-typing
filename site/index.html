@@ -835,6 +835,17 @@ footer a,.s-footer a,.site-footer a{color:#d8c8f1!important}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
 
+/* Remove crowded desktop top link strip; keep logo and account actions */
+.s-hdr .nav{display:none!important}
+.s-hdr .hdr-in{display:flex!important;align-items:center;justify-content:space-between;gap:12px}
+.s-hdr .logo{margin-right:auto;min-width:0}
+.s-hdr .hdr-act{margin-left:auto;display:flex;align-items:center;gap:10px}
+@media(max-width:760px){
+ .s-hdr .hdr-in{height:62px;gap:8px}
+ .s-hdr .logo{margin-right:auto}
+ .s-hdr .hdr-act{margin-left:auto}
+}
+
 </style>
 </head>
 <body>

@@ -134,7 +134,7 @@
       for (z = pairs; z < ins.length; z++) ops.push(["ins", null, ins[z][2]]);
     }
     // passage words after the last typed word are "not attempted", not mistakes
-    while (ops.length && ops[ops.length - 1][0] === "del") ops.pop();
+    if (!strictExact) while (ops.length && ops[ops.length - 1][0] === "del") ops.pop();
     var r = { ops: ops, typedWords: n, correct: 0, full: 0, half: 0, omitted: 0, extra: 0, wrong: 0, attempted: 0 };
     ops.forEach(function (o) {
       if (o[0] === "ok") r.correct++;
@@ -300,7 +300,7 @@
     clearInterval(this.timer);
     if (this.started) this.elapsed = Math.min(this.total, (Date.now() - this.t0) / 1000);
     var c = compare(this.passage, this.text, this.ahcRule);
-    if(this.paragraphSlips)c.half+=this.paragraphSlips;
+    if(this.paragraphSlips){if(this.ahcRule)c.full+=this.paragraphSlips;else c.half+=this.paragraphSlips;}
     var mins = Math.max(this.elapsed, 1) / 60;
     var ks = this.typedKeystrokes();
     var gross = this.started ? (ks / 5) / mins : 0;

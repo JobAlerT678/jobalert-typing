@@ -96,7 +96,7 @@
   function sscJoinEq(a,b){return a.replace(PUNCT,"")===b.replace(PUNCT,"");}
   function compare(passage, typed, strictExact, sscRule) {
     var A = words(passage.normalize("NFC")), B = words(typed.normalize("NFC"));
-    var n = B.length, m = strictExact ? A.length : Math.min(A.length, n + 80);
+    var n = B.length, m = (strictExact || sscRule) ? A.length : Math.min(A.length, n + 80);
     var ops = [];
     if (n === 0) { if (strictExact || sscRule) A.forEach(function (w) { ops.push(["del", w, null]); }); return { ops: ops, typedWords: 0, correct: 0, full: (strictExact || sscRule) ? A.length : 0, half: 0, omitted: (strictExact || sscRule) ? A.length : 0, extra: 0, wrong: 0, attempted: 0 }; }
     var W = m + 1, dp = new Uint16Array((n + 1) * W);
@@ -298,7 +298,7 @@
     var curWord = endsSpace ? "" : (tw[tw.length - 1] || ""), target = this.pWords[cur] || "";
     return {
       current: Math.max(cur, 0), states: states, wrongLive: wrong, typedWords: tw.length,
-      gross: gross, net: this.upssscRule ? Math.max(0, ((this.typedKeystrokes() / 5) - Math.max(0, wrong - 5) * 5) / mins) : Math.max(0, gross - wrong / mins), curOk: target.indexOf(curWord) === 0,
+      gross: gross, net: this.upssscRule ? Math.max(0, ((this.typedKeystrokes() / 5) - Math.max(0, wrong - 5) * 5) / mins) : (this.sscRule ? gross : Math.max(0, gross - wrong / mins)), curOk: target.indexOf(curWord) === 0,
       remaining: this.total - this.elapsed, elapsed: this.elapsed
     };
   };

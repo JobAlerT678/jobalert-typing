@@ -1303,6 +1303,23 @@ body{background:linear-gradient(180deg,#f4f1e8 0%,#efecdf 55%,#f4f0e6 100%)!impo
  .jd-hero-animated .jd-word{opacity:1;transform:none;filter:none;animation:none}
 }
 
+
+/* Continuous word-by-word shimmer: a gentle highlight travels through the hero line */
+.jd-hero-animated .jd-word{
+ opacity:1!important;filter:none!important;transform:none!important;
+ animation:jdWordFlow 4.8s ease-in-out infinite!important;
+ animation-delay:calc(var(--word-i)*.19s)!important;
+ will-change:transform,text-shadow,color;
+}
+@keyframes jdWordFlow{
+ 0%,72%,100%{transform:translateY(0) scale(1);text-shadow:none;filter:saturate(1)}
+ 8%,22%{transform:translateY(-3px) scale(1.055);text-shadow:0 3px 12px rgba(49,95,156,.24);filter:saturate(1.35)}
+ 35%{transform:translateY(0) scale(1);text-shadow:0 1px 5px rgba(49,95,156,.10);filter:saturate(1.1)}
+}
+@media(prefers-reduced-motion:reduce){
+ .jd-hero-animated .jd-word{animation:none!important;will-change:auto}
+}
+
 </style>
 </head>
 <body>
@@ -1339,7 +1356,7 @@ body{background:linear-gradient(180deg,#f4f1e8 0%,#efecdf 55%,#f4f0e6 100%)!impo
 <script src="../shared/passages.js?v=39"></script>
 <script src="../shared/typing.js?v=41"></script>
 <script src="../shared/mocks.js?v=31"></script>
-<script src="../shared/app.js?v=92"></script>
+<script src="../shared/app.js?v=93"></script>
 <script>
 JASite.init({ns:"s1",simple:true,theme:"light",brand:{name:"JobAlertTyping"}});
 (function(){

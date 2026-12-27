@@ -98,7 +98,7 @@
     var A = words(passage.normalize("NFC")), B = words(typed.normalize("NFC"));
     var n = B.length, m = strictExact ? A.length : Math.min(A.length, n + 80);
     var ops = [];
-    if (n === 0) { if (strictExact) A.forEach(function (w) { ops.push(["del", w, null]); }); return { ops: ops, typedWords: 0, correct: 0, full: strictExact ? A.length : 0, half: 0, omitted: strictExact ? A.length : 0, extra: 0, wrong: 0, attempted: 0 }; }
+    if (n === 0) { if (strictExact || sscRule) A.forEach(function (w) { ops.push(["del", w, null]); }); return { ops: ops, typedWords: 0, correct: 0, full: (strictExact || sscRule) ? A.length : 0, half: 0, omitted: (strictExact || sscRule) ? A.length : 0, extra: 0, wrong: 0, attempted: 0 }; }
     var W = m + 1, dp = new Uint16Array((n + 1) * W);
     for (var i = n - 1; i >= 0; i--) for (var j = m - 1; j >= 0; j--) {
       dp[i * W + j] = B[i] === A[j] ? dp[(i + 1) * W + j + 1] + 1 : Math.max(dp[(i + 1) * W + j], dp[i * W + j + 1]);
@@ -124,18 +124,18 @@
       k--;
       var joinedExpected = dels.map(function (d) { return d[1]; }).join("");
       var joinedTyped = ins.map(function (v) { return v[2]; }).join("");
-      if (!strictExact && dels.length > 1 && ins.length === 1 && looseEq(joinedExpected, ins[0][2])) {
+      if (!strictExact && dels.length > 1 && ins.length === 1 && (sscRule ? sscJoinEq(joinedExpected, ins[0][2]) : looseEq(joinedExpected, ins[0][2]))) {
         ops.push(["half", dels.map(function (d) { return d[1]; }).join(" "), ins[0][2]]);
         continue;
       }
-      if (!strictExact && ins.length > 1 && dels.length === 1 && looseEq(dels[0][1], joinedTyped)) {
+      if (!strictExact && ins.length > 1 && dels.length === 1 && (sscRule ? sscJoinEq(dels[0][1], joinedTyped) : looseEq(dels[0][1], joinedTyped))) {
         ops.push(["half", dels[0][1], ins.map(function (v) { return v[2]; }).join(" ")]);
         continue;
       }
       var pairs = Math.min(dels.length, ins.length);
       for (var z = 0; z < pairs; z++) {
         var a = dels[z][1], b = ins[z][2];
-        ops.push([!strictExact && looseEq(a, b) ? "half" : "sub", a, b]);
+        ops.push([!strictExact && (sscRule ? sscHalfEq(a, b) : looseEq(a, b)) ? "half" : "sub", a, b]);
       }
       for (z = pairs; z < dels.length; z++) ops.push(["del", dels[z][1], null]);
       for (z = pairs; z < ins.length; z++) ops.push(["ins", null, ins[z][2]]);

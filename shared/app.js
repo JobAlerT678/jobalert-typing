@@ -1322,19 +1322,12 @@
     return watchLiveCollection("typing_site_attempts",function(data,err){if(!el.isConnected)return;if(err){el.innerHTML='<div class="empty">Live speed board अभी उपलब्ध नहीं है। Firestore rules जाँचें।</div>';return;}var rows=resultRows(data);if(!rows.length){el.innerHTML='<div class="empty">अभी कोई वास्तविक typing result नहीं है। Login करके पहला टेस्ट दें।</div>';return;}bindTable(el,rows,per);});
   }
   function mascot(cls, wave) {
-    return '<svg class="mascot ' + (cls || "") + '" viewBox="0 0 160 170" aria-hidden="true">' +
-      '<ellipse cx="80" cy="160" rx="46" ry="7" fill="#1f2b4d" opacity=".08"/>' +
-      '<path d="M52 140c0 10-4 14-12 14M108 140c0 10 4 14 12 14" stroke="#3b6fd6" stroke-width="7" stroke-linecap="round" fill="none"/>' +
-      (wave ? '<path d="M30 92c-12-8-16-22-10-34" stroke="#3b6fd6" stroke-width="7" stroke-linecap="round" fill="none"/><circle cx="20" cy="56" r="8" fill="#ffd7c4" stroke="#3b6fd6" stroke-width="4"/>'
-            : '<path d="M30 96c-10 4-14 14-12 22" stroke="#3b6fd6" stroke-width="7" stroke-linecap="round" fill="none"/>') +
-      '<path d="M130 96c10 4 14 14 12 22" stroke="#3b6fd6" stroke-width="7" stroke-linecap="round" fill="none"/>' +
-      '<rect x="26" y="40" width="108" height="104" rx="30" fill="#7fb6ff"/>' +
-      '<rect x="30" y="34" width="100" height="92" rx="28" fill="#cfe6ff" stroke="#3b6fd6" stroke-width="4"/>' +
-      '<path d="M50 30c4-12 14-18 26-18" stroke="#3b6fd6" stroke-width="4" stroke-linecap="round" fill="none"/><circle cx="80" cy="12" r="6" fill="#ffe28a" stroke="#3b6fd6" stroke-width="3"/>' +
-      '<circle cx="62" cy="76" r="8" fill="#1f2b4d"/><circle cx="98" cy="76" r="8" fill="#1f2b4d"/><circle cx="65" cy="73" r="2.6" fill="#fff"/><circle cx="101" cy="73" r="2.6" fill="#fff"/>' +
-      '<ellipse cx="50" cy="92" rx="8" ry="5" fill="#ffb59a" opacity=".75"/><ellipse cx="110" cy="92" rx="8" ry="5" fill="#ffb59a" opacity=".75"/>' +
-      '<path d="M70 92c5 7 15 7 20 0" stroke="#1f2b4d" stroke-width="4" stroke-linecap="round" fill="none"/>' +
-      '<text x="80" y="116" text-anchor="middle" font-family="Baloo 2,sans-serif" font-size="15" font-weight="800" fill="#3b6fd6">क A</text></svg>';
+    return '<svg class="mascot ja-brand-mark ' + (cls || "") + '" viewBox="0 0 160 170" aria-hidden="true">' +
+      '<circle cx="80" cy="82" r="65" fill="#10263a" stroke="#48d6bd" stroke-width="7"/>' +
+      '<circle cx="80" cy="82" r="53" fill="none" stroke="#b9e56a" stroke-width="2" stroke-dasharray="4 6"/>' +
+      '<path d="M46 105V58h12l22 31V58h12v47H80L58 75v30z" fill="#f5fbff"/>' +
+      '<path d="M101 105 119 58h12l18 47h-13l-3-9h-16l-3 9zM120 85h10l-5-15z" fill="#48d6bd"/>' +
+      '<text x="80" y="135" text-anchor="middle" font-family="Nunito,sans-serif" font-size="10" font-weight="800" letter-spacing="2" fill="#b9e56a">JOBALERT</text></svg>';
   }
   var KEYCAPS = '<div class="s-keys" aria-hidden="true"><span class="k1">क</span><span class="k2">A</span><span class="k3">म</span><span class="k4">⌫</span></div>';
   var TINTS = ["sky", "peach", "mint", "butter"];
@@ -1403,7 +1396,7 @@
     var dp = daily ? passage(daily.pid) : null;
     var live = daily ? '<section class="wrap s-live-wrap"><a class="s-live" href="#/daily"><span class="lv-pill"><i class="dot"></i> LIVE</span><span class="lv-txt"><b>आज का Live Typing पैसेज</b><small>' + esc(dp ? dp.title : daily.title) + " · " + LAYOUT[daily.layout] + " · " + daily.min + ' मिनट · सबके लिए एक ही पैसेज</small></span><span class="lv-go">अभी टाइप करें ' + ic("arrow") + "</span></a></section>" : "";
     var srch = '<form class="s-search" id="hsf" role="search"><span class="ss-ic">' + ic("search") + '</span><input id="hsq" placeholder="टेस्ट खोजें, जैसे UPSSSC, कोर्ट, SSC, मंगल" aria-label="टेस्ट खोजें"><button class="btn s-main">खोजें</button></form>';
-    html(live + '<section class="s-hero"><div class="wrap s-hero-in"><div class="s-hero-txt"><span class="s-hi">👋 नमस्ते! मैं Keyu हूँ, आपका टाइपिंग साथी</span><h1>टाइपिंग की पक्की तैयारी, <span class="hl">असली परीक्षा</span> जैसी</h1><p>' + esc(b.name || "JobAlertTyping") + ' पर हिंदी (कृतिदेव, मंगल) और English के ' + n + ' परीक्षा-आधारित टेस्ट हैं। अपना आयोग चुनिए, टाइप कीजिए और सबमिट करते ही रिज़ल्ट देखिए।</p>' +
+    html(live + '<section class="s-hero"><div class="wrap s-hero-in"><div class="s-hero-txt"><span class="s-hi">👋 नमस्ते! JobAlert आपका टाइपिंग साथी है</span><h1>टाइपिंग की पक्की तैयारी, <span class="hl">असली परीक्षा</span> जैसी</h1><p>' + esc(b.name || "JobAlertTyping") + ' पर हिंदी (कृतिदेव, मंगल) और English के ' + n + ' परीक्षा-आधारित टेस्ट हैं। अपना आयोग चुनिए, टाइप कीजिए और सबमिट करते ही रिज़ल्ट देखिए।</p>' +
       '<div class="s-cta"><a class="btn s-main lg" href="#/exams">टेस्ट शुरू करें ' + ic("arrow") + '</a><a class="btn s-soft lg" href="#/practice/en/2">2 मिनट अभ्यास</a></div>' + srch +
       '<div class="s-chips"><a href="#/exams/kruti" class="c-butter">कृतिदेव</a><a href="#/exams/inscript" class="c-mint">मंगल</a><a href="#/exams/en" class="c-peach">English</a></div></div>' +
       '<div class="s-hero-art"><div class="s-blob"></div>' + KEYCAPS + mascot("big", true) + '<div class="s-bubble">चलो, आज 10 मिनट!</div></div></div>' +

@@ -567,15 +567,59 @@
     // Enter native fullscreen immediately from the user's Start click.
     // Keep the explicit fullscreen control available as a fallback.
     var testRoot = document.querySelector(".test-shell");
-    if (testRoot && testRoot.requestFullscreen) {
+    var eng = null, upd = null, soundOn = false, fontSize = 20;
+    var highlightEnabled = cfg.hl !== false, currentHighlight = true;
+    function enterTypingFullscreen() {
+      var target = testRoot;
       try {
-        var fsRequest = testRoot.requestFullscreen({ navigationUI: "hide" });
-        if (fsRequest && typeof fsRequest.catch === "function") fsRequest.catch(function () {});
-      } catch (fsError) { /* CSS immersive mode remains active if fullscreen API is unavailable. */ }
+        if (target && target.requestFullscreen) {
+          var request = target.requestFullscreen({ navigationUI: "hide" });
+          if (request && request.catch) request.catch(function () {
+            try { if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(function () {}); } catch (ignore) {}
+          });
+        } else if (document.documentElement.requestFullscreen) {
+          document.documentElement.requestFullscreen().catch(function () {});
+        } else if (target && target.webkitRequestFullscreen) {
+          target.webkitRequestFullscreen();
+        }
+      } catch (fsError) {
+        try { if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(function () {}); } catch (ignore) {}
+      }
+    }
+    // Native fullscreen is attempted synchronously while Start's user activation is still active.
+    enterTypingFullscreen();
+    // Delegate controls immediately after the test DOM is created. This keeps every
+    // control clickable even if optional engine/UI setup below encounters an error.
+    testRoot.addEventListener("click", function (ev) {
+      var btn = ev.target && ev.target.closest ? ev.target.closest("button") : null;
+      if (!btn || !testRoot.contains(btn)) return;
+      var id = btn.id;
+      if (id === "typingSettingsBtn") { $("typingSettings").hidden = !$("typingSettings").hidden; }
+      else if (id === "typingSettingsClose") { $("typingSettings").hidden = true; }
+      else if (btn.hasAttribute("data-ts-group")) {
+        var group = btn.getAttribute("data-ts-group");
+        var panel = $(group === "appearance" ? "tsAppearance" : group === "behavior" ? "tsBehavior" : "tsSound");
+        if (panel) { panel.hidden = !panel.hidden; btn.classList.toggle("open", !panel.hidden); }
+      } else if (id === "quickSound") { soundOn = !soundOn; btn.classList.toggle("active", soundOn); btn.title = soundOn ? "Sound on" : "Sound off"; }
+      else if (id === "quickFullscreen" || id === "tsFullscreen") {
+        if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(function () {});
+        else enterTypingFullscreen();
+      } else if (id === "quickFontDown" || id === "tsFontDown") { fontSize = Math.max(14, fontSize - 1); setTypingFont(); }
+      else if (id === "quickFontReset") { fontSize = 20; setTypingFont(); }
+      else if (id === "quickFontUp" || id === "tsFontUp") { fontSize = Math.min(32, fontSize + 1); setTypingFont(); }
+      else if (id === "tsPlaySound") { try { var AC = window.AudioContext || window.webkitAudioContext; if (AC) { var ac = new AC(), osc = ac.createOscillator(), gain = ac.createGain(); osc.frequency.value = 660; gain.gain.value = .045; osc.connect(gain); gain.connect(ac.destination); osc.start(); osc.stop(ac.currentTime + .12); osc.onended = function () { ac.close(); }; } } catch (ignore) {} }
+      else if (id === "quit") { if ($("tsLimitCancel").checked && !window.confirm("क्या आप टेस्ट छोड़ना चाहते हैं? आपका रिज़ल्ट सेव नहीं होगा।")) return; if (eng) eng.destroy(); if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(function () {}); go(t.id === "custom" ? "#/custom" : e && !e.hidden ? "#/exam/" + t.exam : "#/typing"); }
+      else if (id === "sub") { if (!eng) return; if (cfg.upssscRule && !btn.dataset.armed) { btn.dataset.armed = "1"; btn.textContent = "Submit again"; return; } eng.finish("submit"); }
+    });
+    function setTypingFont() {
+      var passage = $("passage"), input = $("ta"), value = $("tsFontValue");
+      if (passage) passage.style.setProperty("font-size", (t.layout === "en" ? fontSize - 1 : fontSize) + "px", "important");
+      if (input) input.style.removeProperty("font-size");
+      if (value) value.textContent = fontSize;
     }
     var kb = C.keyboard ? keyboard($("kb"), t.layout) : null;
-    var highlightEnabled = cfg.hl !== false, currentHighlight = true, fontSize = 20;
-    var upd, eng = new JA.Engine({
+    var upd;
+    eng = new JA.Engine({
       passage: p.text, mode: t.layout, minutes: cfg.min, backspace: cfg.bs, backspaceWindow: cfg.backspaceWindow || 0, maxWords: cfg.maxWords || 0, upssscRule: !!cfg.upssscRule, ahcRule: !!cfg.ahcRule,
       onKey: function(key){if(kb)kb.onKey(key);playTypingTone();},
       onStart: function () { $("hint").innerHTML = ic("zap") + (cfg.backspaceWindow ? " टेस्ट चल रहा है। Backspace केवल वर्तमान और पिछले शब्द तक काम करेगा।" : (cfg.bs ? " टेस्ट चल रहा है।" : " टेस्ट चल रहा है। Backspace बंद है।")); },
@@ -610,32 +654,16 @@
     $("tsLimitCancel").checked = true;
     if(isSscCgl){$("tsTcsLayout").checked=false;document.querySelector(".test-shell").classList.add("ssc-cgl-test");$("sscTotalKeys").textContent=p.text.length;$("sscPending").textContent=words;}
     function closeTypingSettings(){ $("typingSettings").hidden=true; }
-    $("typingSettingsBtn").onclick=function(){ $("typingSettings").hidden=!$("typingSettings").hidden; };
-    $("typingSettingsClose").onclick=closeTypingSettings;
-    [].forEach.call(document.querySelectorAll("[data-ts-group]"),function(btn){btn.onclick=function(){var id=btn.getAttribute("data-ts-group"),body=$(id==="appearance"?"tsAppearance":id==="behavior"?"tsBehavior":"tsSound");body.hidden=!body.hidden;btn.classList.toggle("open",!body.hidden);};});
-    var soundOn=false;
     function playTypingTone(){if(!soundOn)return;try{var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;var ac=new AC(),osc=ac.createOscillator(),gain=ac.createGain();osc.frequency.value=660;gain.gain.value=.025;osc.connect(gain);gain.connect(ac.destination);osc.start();osc.stop(ac.currentTime+.035);osc.onended=function(){ac.close();};}catch(e){}}
-    $("quickSound").onclick=function(){soundOn=!soundOn;this.classList.toggle("active",soundOn);this.title=soundOn?"Sound on":"Sound off";};
-    $("quickFullscreen").onclick=function(){if(document.fullscreenElement){document.exitFullscreen().catch(function(){});}else if(testRoot&&testRoot.requestFullscreen){testRoot.requestFullscreen().catch(function(){});}};
-    $("quickFontDown").onclick=function(){fontSize=Math.max(14,fontSize-1);setTypingFont();};
-    $("quickFontReset").onclick=function(){fontSize=20;setTypingFont();};
-    $("quickFontUp").onclick=function(){fontSize=Math.min(32,fontSize+1);setTypingFont();};
-    function setTypingFont(){ var passageSize=(t.layout==="en"?fontSize-1:fontSize); $("passage").style.setProperty("font-size",passageSize+"px","important"); $("ta").style.removeProperty("font-size"); $("tsFontValue").textContent=fontSize; }
     function fitPassage(){var box=$("passage"),base=(t.layout==="en"?fontSize-1:fontSize);box.classList.toggle("fit-compact",true);box.style.setProperty("font-size",base+"px","important");}
     window.addEventListener("resize",fitPassage);
 
-    $("tsFontDown").onclick=function(){fontSize=Math.max(14,fontSize-1);setTypingFont();};
-    $("tsFontUp").onclick=function(){fontSize=Math.min(32,fontSize+1);setTypingFont();};
     $("tsBackspace").onchange=function(){eng.opt.backspace=this.checked;};
     if(isSscCgl){$("tsTcsLayout").onchange=function(){document.querySelector(".test-shell").classList.toggle("tcs-layout",this.checked);};}
     $("tsHighlight").onchange=function(){highlightEnabled=this.checked;upd(eng.live(),highlightEnabled);$("wr").textContent=highlightEnabled?eng.live().wrongLive:"—";};
     $("tsCurrent").onchange=function(){currentHighlight=this.checked;$("passage").classList.toggle("no-current-highlight",!currentHighlight);};
     $("tsLimitCancel").onchange=function(){ $("quit").setAttribute("data-confirm-cancel",this.checked?"1":"0"); };
     $("tsPlaySound").onclick=function(){try{var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;var ac=new AC(),osc=ac.createOscillator(),gain=ac.createGain();osc.frequency.value=660;gain.gain.value=.045;osc.connect(gain);gain.connect(ac.destination);osc.start();osc.stop(ac.currentTime+.12);osc.onended=function(){ac.close();};}catch(e){}};
-    $("tsFullscreen").onclick=function(){if(document.fullscreenElement){document.exitFullscreen().catch(function(){});}else if(testRoot&&testRoot.requestFullscreen){testRoot.requestFullscreen().catch(function(){});}};
-    $("quit").onclick = function(){if($("tsLimitCancel").checked&&!window.confirm("क्या आप टेस्ट छोड़ना चाहते हैं? आपका रिज़ल्ट सेव नहीं होगा।"))return;eng.destroy();if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(function(){});go(t.id==="custom"?"#/custom":e&&!e.hidden?"#/exam/"+t.exam:"#/typing");};
-    var submitArmed=false;
-    $("sub").onclick = function () { if(cfg.upssscRule && !submitArmed){submitArmed=true;this.textContent="Submit again";return;} eng.finish("submit"); };
     setTimeout(function () { $("ta").focus(); }, 60);
     return { destroy: function () { eng.destroy(); } };
   }

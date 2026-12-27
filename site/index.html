@@ -1365,6 +1365,33 @@ body{background:linear-gradient(180deg,#f4f1e8 0%,#efecdf 55%,#f4f0e6 100%)!impo
  .jd-hero-animated .jd-word{animation:none!important}
 }
 
+
+/* Restore the original gentle word-by-word entrance animation */
+.jd-hero-copy .jd-hero-animated{
+ display:block!important;line-height:1.85!important;
+ font-weight:800!important;
+}
+.jd-hero-animated .jd-word{
+ display:inline-block!important;
+ margin:0!important;padding:0!important;border-radius:0!important;
+ color:#34425b!important;background:transparent!important;
+ opacity:0;transform:translateY(9px) scale(.96);
+ filter:blur(2px);box-shadow:none!important;
+ animation:jdWordReveal .52s cubic-bezier(.2,.75,.25,1) forwards!important;
+ animation-delay:calc(var(--word-i)*.105s)!important;
+}
+.jd-hero-animated .jd-word:nth-child(3n+1){color:#315f9c!important}
+.jd-hero-animated .jd-word:nth-child(3n+2){color:#477b68!important}
+.jd-hero-animated .jd-word:nth-child(3n){color:#936a35!important}
+@keyframes jdWordReveal{
+ 0%{opacity:0;transform:translateY(9px) scale(.96);filter:blur(2px)}
+ 65%{opacity:1;transform:translateY(-2px) scale(1.025);filter:blur(0)}
+ 100%{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}
+}
+@media(prefers-reduced-motion:reduce){
+ .jd-hero-animated .jd-word{opacity:1!important;transform:none!important;filter:none!important;animation:none!important}
+}
+
 </style>
 </head>
 <body>
@@ -1401,7 +1428,7 @@ body{background:linear-gradient(180deg,#f4f1e8 0%,#efecdf 55%,#f4f0e6 100%)!impo
 <script src="../shared/passages.js?v=39"></script>
 <script src="../shared/typing.js?v=41"></script>
 <script src="../shared/mocks.js?v=31"></script>
-<script src="../shared/app.js?v=94"></script>
+<script src="../shared/app.js?v=95"></script>
 <script>
 JASite.init({ns:"s1",simple:true,theme:"light",brand:{name:"JobAlertTyping"}});
 (function(){

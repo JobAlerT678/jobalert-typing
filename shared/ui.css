@@ -722,3 +722,29 @@ body.testing .ahc-test .t-main textarea:focus{border-color:#2e8b57;box-shadow:0 
 .result-meta b{color:var(--ink)}
 @media(max-width:760px){.result-meta{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .res-grid>.result-meta{grid-column:1/-1}
+
+
+/* In-test settings drawer — inspired by the supplied typing UI reference */
+.test-shell .typing-settings-fab{position:fixed;right:18px;bottom:18px;z-index:100005;width:46px;height:46px;border:0;border-radius:50%;display:grid;place-items:center;background:#5545d9;color:#fff;box-shadow:0 5px 18px rgba(30,30,90,.28);cursor:pointer}
+.test-shell .typing-settings-fab .ic{width:23px;height:23px}
+.test-shell .typing-settings[hidden],.test-shell .ts-group-body[hidden]{display:none!important}
+.test-shell .typing-settings{position:fixed;z-index:100006;right:0;top:0;bottom:0;width:min(390px,94vw);overflow:auto;background:#fff;color:#18213a;box-shadow:-12px 0 34px rgba(20,30,60,.2);padding:18px 20px 28px}
+.test-shell .typing-settings>header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #e5e8ef;padding:0 0 16px;margin-bottom:14px;font-size:20px}
+.test-shell .typing-settings>header button{border:0;background:transparent;font-size:28px;color:#475569;cursor:pointer}
+.test-shell .ts-group{border-bottom:1px solid #e7eaf0;padding:7px 0 12px;margin-bottom:8px}
+.test-shell .ts-group-head{width:100%;border:0;border-radius:10px;background:#f5f6fb;padding:14px 12px;text-align:left;font-size:15px;font-weight:800;color:#202b48;cursor:pointer}
+.test-shell .ts-group-head span{float:right}.test-shell .ts-group-head.open span{transform:rotate(180deg)}
+.test-shell .ts-group-body{padding:16px 6px 8px}
+.test-shell .ts-group-body>label:not(.ts-switch){display:block;font-size:13px;font-weight:700;color:#536078;margin-bottom:8px}
+.test-shell .ts-font{display:flex;gap:10px}
+.test-shell .ts-font button,.test-shell .ts-action{border:1px solid #dce2ef;background:#fff;border-radius:9px;padding:9px 16px;color:#25304b;font-weight:800;cursor:pointer}
+.test-shell .ts-switch{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;font-size:13px;color:#4a556d}
+.test-shell .ts-switch input{position:absolute;opacity:0;pointer-events:none}
+.test-shell .ts-switch i{position:relative;display:block;flex:none;width:38px;height:22px;border-radius:20px;background:#cbd2df;transition:background .15s}
+.test-shell .ts-switch i:after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .15s}
+.test-shell .ts-switch input:checked+i{background:#3977e8}
+.test-shell .ts-switch input:checked+i:after{transform:translateX(16px)}
+.test-shell .ts-action{display:block;width:100%;margin:7px 0;background:#3977e8;border-color:#3977e8;color:#fff;text-align:left}
+.test-shell .ts-action.secondary{background:#fff;color:#3977e8}
+.test-shell .passage.no-current-highlight .w.cur,.test-shell .passage.no-current-highlight .w.warn{background:transparent!important;outline:0!important}
+@media(max-width:700px){.test-shell .typing-settings-fab{right:12px;bottom:12px;width:42px;height:42px}.test-shell .typing-settings{width:min(360px,94vw)}}

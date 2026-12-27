@@ -790,3 +790,16 @@ body.testing .ahc-test .t-main textarea:focus{border-color:#2e8b57;box-shadow:0 
 .test-shell #passage{font-size:19px}
 .test-shell .typing-quick-tools~.t-body #ta{font-size:20px!important}
 @media(max-width:700px){.test-shell .th-candidate-pic{width:34px;height:34px}.test-shell .th-candidate-pic:before{top:5px;left:11px;width:10px;height:10px}.test-shell .th-candidate-pic:after{left:5px;width:22px;height:13px}}
+
+
+/* Restore the Appearance & Layout section heading in the typing settings drawer */
+.test-shell #typingSettings .ts-group:first-of-type{display:block!important;visibility:visible!important;opacity:1!important}
+.test-shell #typingSettings .ts-group:first-of-type>.ts-group-head{
+  display:flex!important;align-items:center!important;justify-content:space-between!important;
+  width:100%!important;min-height:48px!important;padding:14px 12px!important;
+  margin:0 0 2px!important;background:#f0f3fb!important;color:#202b48!important;
+  font-size:15px!important;font-weight:800!important;line-height:1.35!important;
+  text-align:left!important;visibility:visible!important;opacity:1!important;
+}
+.test-shell #typingSettings .ts-group:first-of-type>.ts-group-head span{float:none!important;margin-left:auto!important}
+.test-shell #typingSettings #tsAppearance{display:block!important;visibility:visible!important;opacity:1!important;padding:14px 6px 12px!important}

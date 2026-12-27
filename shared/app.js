@@ -105,6 +105,8 @@
     { id: "j5", t: "LDC / JSA स्किल टेस्ट", org: "कर्मचारी चयन आयोग", cat: "केंद्र", q: "12वीं + DEST", st: "रिज़ल्ट", exam: "ssc" },
     { id: "j6", t: "कंप्यूटर ऑपरेटर", org: "राज्य विभाग", cat: "राज्य", q: "CPCT / कंप्यूटर ज्ञान", st: "जल्द आएगी", exam: "cpct" }
   ];
+  var EXTRA_COURSES=[];
+  function allCourses(){return COURSES.concat(EXTRA_COURSES||[]);}
   var COURSES = [
     { id: "c1", t: "टाइपिंग मास्टर कोर्स", sub: "कृतिदेव + मंगल + English", price: 199, mrp: 499, icon: "keyboard", hot: true, f: ["सभी परीक्षाओं के टाइपिंग टेस्ट", "हर हफ़्ते नए लंबे पैसेज", "गलतियों का पूरा विश्लेषण और PDF", "All India Rank और Leaderboard"] },
     { id: "c2", t: "कोर्ट क्लर्क टाइपिंग पैक", sub: "High Court / Civil Court", price: 149, mrp: 349, icon: "scale", f: ["न्यायालय विषयों पर पैसेज", "10 और 20 मिनट के टेस्ट", "हिंदी और English दोनों", "डेली लाइव टेस्ट"] },
@@ -970,16 +972,19 @@
 
   /* ---------- courses ---------- */
   VIEWS.courses = function () {
-    html(head("कोर्स और प्लान", "अपनी परीक्षा के हिसाब से पैक चुनें। शुरुआत हमेशा मुफ़्त।", '<a href="#/">होम</a> / कोर्स') +
-      '<div class="grid g4 courses">' + COURSES.map(function (c) {
-        return '<div class="card course' + (c.hot ? " hot" : "") + '">' + (c.hot ? '<span class="ribbon">बेस्टसेलर</span>' : "") + '<span class="ec-ic">' + ic(c.icon) + "</span><b>" + esc(c.t) + "</b><small>" + esc(c.sub) + '</small><ul class="ticks">' + c.f.map(function (x) { return "<li>" + ic("check") + esc(x) + "</li>"; }).join("") + '</ul><div class="c-price"><b>₹' + c.price + "</b><s>₹" + c.mrp + "</s><em>" + Math.round(100 - c.price * 100 / c.mrp) + '% छूट</em></div><a class="btn btn-p block" href="#/enroll/' + c.id + '">Request for Enrollment</a></div>';
-      }).join("") + '</div><div class="sec"><div class="sec-head center"><div><span class="kicker">प्लान</span><h2>सब्सक्रिप्शन</h2></div></div><div class="grid g3 plans">' + planCards() + "</div></div>");
+    var db=liveDb();
+    function draw(){html(head("कोर्स और प्लान", "अपनी परीक्षा के हिसाब से पैक चुनें। शुरुआत हमेशा मुफ़्त।", '<a href="#/">होम</a> / कोर्स') +
+      '<div class="grid g4 courses">' + allCourses().map(function (c) {
+        var features=Array.isArray(c.f)?c.f:[];
+        return '<div class="card course' + (c.hot ? " hot" : "") + '">' + (c.hot ? '<span class="ribbon">बेस्टसेलर</span>' : "") + '<span class="ec-ic">' + ic(c.icon||"award") + "</span><b>" + esc(c.t) + "</b><small>" + esc(c.sub||"") + '</small><ul class="ticks">' + features.map(function (x) { return "<li>" + ic("check") + esc(x) + "</li>"; }).join("") + '</ul><div class="c-price"><b>₹' + (+c.price||0) + "</b><s>₹" + (+c.mrp||+c.price||0) + "</s></div><a class="btn btn-p block" href="#/enroll/' + encodeURIComponent(c.id) + '">Request for Enrollment</a></div>';
+      }).join("") + '</div><div class="sec"><div class="sec-head center"><div><span class="kicker">प्लान</span><h2>सब्सक्रिप्शन</h2></div></div><div class="grid g3 plans">' + planCards() + "</div></div>");}
+    if(db)db.collection("typing_site_courses").get().then(function(snap){EXTRA_COURSES=snap.docs.map(function(d){var x=d.data()||{};return Object.assign({id:d.id},x);}).filter(function(x){return x.active!==false;});draw();}).catch(function(e){console.error("Custom courses load failed",e);draw();});else draw();
   };
 
   /* ---------- course enrollment ---------- */
   VIEWS.enroll = function (courseId) {
-    var u=user(), c=COURSES.filter(function(x){return x.id===courseId;})[0];
-    if(!c){return VIEWS.notfound();}
+    var u=user(), c=allCourses().filter(function(x){return x.id===courseId;})[0];
+    if(!c){var cdb=liveDb();if(cdb){html(head("Course Enrollment","कोर्स की जानकारी लोड हो रही है…"));cdb.collection("typing_site_courses").doc(courseId).get().then(function(d){if(!d.exists)return VIEWS.notfound();var x=Object.assign({id:d.id},d.data()||{});EXTRA_COURSES=EXTRA_COURSES.filter(function(y){return y.id!==x.id;}).concat([x]);VIEWS.enroll(courseId);}).catch(function(){VIEWS.notfound();});return;}return VIEWS.notfound();}
     if(!u){toast("Enrollment के लिए पहले Login करें");go("#/login");return;}
     var db=liveDb();
     html(head("Course Enrollment", "भुगतान का विवरण भरकर आवेदन भेजें। Admin की मंजूरी के बाद course access मिलेगा।", '<a href="#/">होम</a> / <a href="#/courses">Courses</a> / Enrollment')+
@@ -1145,7 +1150,7 @@
       stopAdminLive.push(watchLiveCollection("typing_site_users",function(rows,err){adminLiveRows.users=err?[]:rows;if(err)adminLiveErrors.push("students: "+err.code);renderAdminLive();}));
     }
     if (tab === "admins" && u.role === "owner") {
-      body = '<div class="grid g2"><div class="card pad"><h2>नया Admin जोड़ें</h2><p class="muted small">पहले से registered Firebase account का UID डालें।</p><form id="adminAdd" class="form"><label class="field"><span>Firebase UID</span><input name="uid" required minlength="8" placeholder="Firebase Authentication UID"></label><label class="field"><span>Email</span><input name="email" type="email" required placeholder="admin@example.com"></label><label class="field"><span>नाम</span><input name="name" maxlength="60" placeholder="Admin का नाम"></label><button class="btn btn-p" type="submit">Admin जोड़ें</button></form><p class="muted small">UID Firebase Console → Authentication → Users में मिलेगा।</p></div><div class="card pad"><h2>Admin सूची</h2><div id="adminList">सूची लोड हो रही है…</div></div></div>';
+      body = '<div class="grid g2"><div class="card pad"><h2>नया Admin जोड़ें</h2><p class="muted small">पहले से registered Firebase account का UID डालें।</p><form id="adminAdd" class="form"><label class="field"><span>Firebase UID</span><input name="uid" required minlength="8" placeholder="Firebase Authentication UID"></label><label class="field"><span>Email</span><input name="email" type="email" required placeholder="admin@example.com"></label><label class="field"><span>नाम</span><input name="name" maxlength="60" placeholder="Admin का नाम"></label><label class="field"><span>इस Admin को कौन-सा access देना है? (एक या अधिक चुनें)</span><select name="permissions" multiple size="6">{ADMIN_PERMISSIONS.map(function(p){return '<option value="'+p[0]+'">'+p[1]+'</option>';}).join("")}</select></label><button class="btn btn-p" type="submit">Admin जोड़ें</button></form><p class="muted small">UID Firebase Console → Authentication → Users में मिलेगा।</p></div><div class="card pad"><h2>Admin सूची</h2><div id="adminList">सूची लोड हो रही है…</div></div></div>';
     }
     html('<div class="admin"><aside class="ad-side card"><div class="ad-u"><span class="av">' + esc(u.name.charAt(0)) + "</span><div><b>" + esc(u.name) + "</b><small>Admin</small></div></div>" + tabs.map(function (x) { return '<a href="#/admin/' + x[0] + '" class="' + (x[0] === tab ? "on" : "") + '">' + ic(x[1]) + "<span>" + x[2] + "</span></a>"; }).join("") + '</aside><div class="ad-main">' + head("Admin Panel", (tabs.filter(function (x) { return x[0] === tab; })[0] || [])[2]) + body + "</div></div>");
     if(tab==="enrollments"){
@@ -1171,13 +1176,14 @@
         adb.collection("typing_site_admins").get().then(function(snap) {
           if (!listEl.isConnected) return;
           var docs=snap.docs.map(function(d){return {id:d.id,data:d.data()||{}};});
-          listEl.innerHTML = docs.length ? '<div class="table-wrap"><table class="table"><thead><tr><th>Email</th><th>Role</th><th></th></tr></thead><tbody>' + docs.map(function(x){return '<tr><td>'+esc(x.data.email||x.id)+'</td><td>'+esc(x.data.role||"admin")+'</td><td>'+(x.data.role==="admin" ? '<button class="btn btn-g sm" data-remove-admin="'+esc(x.id)+'">हटाएँ</button>' : "—")+'</td></tr>';}).join("") + '</tbody></table></div>' : '<p class="muted">अभी कोई Admin नहीं जोड़ा गया।</p>';
+          listEl.innerHTML = docs.length ? '<div class="table-wrap"><table class="table"><thead><tr><th>Email</th><th>Permissions</th><th>Action</th></tr></thead><tbody>' + docs.map(function(x){var selected=Array.isArray(x.data.permissions)?x.data.permissions:[];return '<tr><td>'+esc(x.data.email||x.id)+'<br><small>'+esc(x.data.role||"admin")+'</small></td><td>'+(x.data.role==="admin"?'<select multiple size="4" data-admin-perms="'+esc(x.id)+'">'+ADMIN_PERMISSIONS.map(function(p){return '<option value="'+p[0]+'" '+(selected.indexOf(p[0])>=0?"selected":"")+'>'+p[1]+'</option>';}).join("")+'</select>':"Owner — Full access")+'</td><td>'+(x.data.role==="admin" ? '<button class="btn btn-p sm" data-save-admin="'+esc(x.id)+'">Save access</button> <button class="btn btn-g sm" data-remove-admin="'+esc(x.id)+'">हटाएँ</button>' : "Protected")+'</td></tr>';}).join("") + '</tbody></table></div>' : '<p class="muted">अभी कोई Admin नहीं जोड़ा गया।</p>';
+          [].forEach.call(listEl.querySelectorAll("[data-save-admin]"),function(btn){btn.onclick=function(){var id=btn.getAttribute("data-save-admin"),sel=listEl.querySelector('[data-admin-perms="'+id+'"]'),permissions=Array.prototype.slice.call(sel.selectedOptions).map(function(o){return o.value;});adb.collection("typing_site_admins").doc(id).update({permissions:permissions}).then(function(){toast("Admin permissions update हो गईं");drawAdmins();}).catch(function(e){toast("Permissions save नहीं हुईं: "+(e.code||e.message));});};});
           [].forEach.call(listEl.querySelectorAll("[data-remove-admin]"),function(btn){btn.onclick=function(){var id=btn.getAttribute("data-remove-admin");if(!confirm("इस Admin का access हटाएँ?"))return;adb.collection("typing_site_admins").doc(id).delete().then(function(){toast("Admin access हटा दिया गया");drawAdmins();}).catch(function(){toast("Firestore Rules जाँचें।");});};});
         }).catch(function(){if(listEl.isConnected)listEl.textContent="Admin सूची नहीं खुली। Firestore Rules publish करें।";});
       }
       drawAdmins();
       var adminForm=$("adminAdd");
-      if(adminForm)adminForm.onsubmit=function(ev){ev.preventDefault();var fd=new FormData(adminForm),id=String(fd.get("uid")).trim(),email=String(fd.get("email")).trim(),name=String(fd.get("name")||"").trim();if(id===u.id){toast("आप पहले से Owner हैं");return;}adb.collection("typing_site_admins").doc(id).set({role:"admin",email:email,name:name,createdAt:new Date().toISOString(),createdBy:u.id}).then(function(){toast("Admin जोड़ दिया गया");adminForm.reset();drawAdmins();}).catch(function(){toast("Admin नहीं जुड़ा। UID और Firestore Rules जाँचें।");});};
+      if(adminForm)adminForm.onsubmit=function(ev){ev.preventDefault();var fd=new FormData(adminForm),id=String(fd.get("uid")).trim(),email=String(fd.get("email")).trim(),name=String(fd.get("name")||"").trim();if(id===u.id){toast("आप पहले से Owner हैं");return;}adb.collection("typing_site_admins").doc(id).set({role:"admin",email:email,name:name,permissions:Array.prototype.slice.call(adminForm.elements.permissions.selectedOptions).map(function(o){return o.value;}),createdAt:new Date().toISOString(),createdBy:u.id}).then(function(){toast("Admin जोड़ दिया गया");adminForm.reset();drawAdmins();}).catch(function(){toast("Admin नहीं जुड़ा। UID और Firestore Rules जाँचें।");});};
     }
     if (tab === "mocksite") {
       var msdb=liveDb(), msstatus=$("mockSiteContentStatus"), mslist=$("mockSiteContentList"), mseditor=$("mockSiteEditor"), msdata={categories:[],tests:[]}, msbusy=false;

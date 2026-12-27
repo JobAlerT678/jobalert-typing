@@ -1393,19 +1393,38 @@
 
   function sHome() {
     var daily = dailyTest(), n = visibleTests().length, b = C.brand || {};
-    var feats = [["butter", "हिंदी कृतिदेव", "Remington लेआउट"], ["sky", "हिंदी मंगल", "Inscript लेआउट"], ["peach", "English", "capital, विराम चिह्न तक जाँच"], ["mint", "रोज़ Live", "सबके लिए एक पैसेज"]];
     var dp = daily ? passage(daily.pid) : null;
-    var live = daily ? '<section class="wrap s-live-wrap"><a class="s-live" href="#/daily"><span class="lv-pill"><i class="dot"></i> LIVE</span><span class="lv-txt"><b>आज का Live Typing पैसेज</b><small>' + esc(dp ? dp.title : daily.title) + " · " + LAYOUT[daily.layout] + " · " + daily.min + ' मिनट · सबके लिए एक ही पैसेज</small></span><span class="lv-go">अभी टाइप करें ' + ic("arrow") + "</span></a></section>" : "";
-    var srch = '<form class="s-search" id="hsf" role="search"><span class="ss-ic">' + ic("search") + '</span><input id="hsq" placeholder="टेस्ट खोजें, जैसे UPSSSC, कोर्ट, SSC, मंगल" aria-label="टेस्ट खोजें"><button class="btn s-main">खोजें</button></form>';
-    var lipibot = '<section class="wrap lipibot-welcome"><span class="lipibot-watermark" aria-hidden="true">🤖</span><div class="lipibot-copy"><span class="lipibot-tag">आपका स्मार्ट टाइपिंग साथी</span><h2>राधे राधे 🙏</h2><p>मैं हूँ <b>Lipibot</b>, मैं आपकी किस प्रकार सहायता करूँ?</p><div class="lipibot-thinking" aria-hidden="true">🤔💭✨</div></div></section>';
-    html(lipibot + '<section class="wrap lipibot-search">' + srch + '</section>' +
-      '<section class="wrap s-sec"><div class="s-head2"><div><h2>Course Selection करें</h2><p>हर कार्ड में उस आयोग की सारी परीक्षाएँ और टेस्ट हैं।</p></div><a class="s-more" href="#/exams">सभी ' + n + ' टेस्ट ' + ic("arrow") + "</a></div>" + aGrid() + "</section>" +
+    var live = daily ? '<a class="jd-live" href="#/daily"><span class="jd-live-dot"></span><span><b>आज का Live Typing पैसेज</b><small>' + esc(dp ? dp.title : daily.title) + ' · ' + LAYOUT[daily.layout] + ' · ' + daily.min + ' मिनट</small></span><strong>अभी टाइप करें ' + ic("arrow") + '</strong></a>' : '';
+    var srch = '<form class="s-search jd-search" id="hsf" role="search"><span class="ss-ic">' + ic("search") + '</span><input id="hsq" placeholder="टेस्ट खोजें — UPSSSC, कोर्ट, SSC, मंगल..." aria-label="टेस्ट खोजें"><button class="btn s-main">खोजें</button></form>';
+    var chips = [["UPSSSC","UPSSSC"],["SSC CHSL/CGL","SSC"],["High Court","AHC"],["UP Police","UP Police"],["Railway","Railway"],["CPCT","CPCT"]];
+    var quick = chips.map(function(x){return '<a class="jd-chip" href="#/exams/' + encodeURIComponent(x[1]) + '">' + x[0] + '</a>';}).join("");
+    var feats = [
+      ["mistake","search","Mistake Auditor","टाइपिंग की गलतियाँ पहचानें और अपनी कमजोरियों पर काम करें।","#/results","रिज़ल्ट देखें","rose"],
+      ["audio","volume","Audio Dictation","पैसेज सुनकर अपनी सुनने और टाइप करने की क्षमता बढ़ाएँ।","#/daily","Live Practice","mint"],
+      ["notes","file","Typing Notes","परीक्षा की तैयारी के लिए Study Material और उपयोगी नोट्स।","#/study","Study Material","blue"],
+      ["layout","repeat","KrutiDev ↔ Mangal","हिंदी टाइपिंग के दोनों लेआउट में अभ्यास करें।","#/exams/kruti","लेआउट चुनें","gold"]
+    ];
+    var featureHtml=feats.map(function(f){return '<a class="jd-feature jd-' + f[6] + '" href="' + f[4] + '"><span class="jd-feature-ic">' + ic(f[1]) + '</span><b>' + f[2] + '</b><p>' + f[3] + '</p><small>' + f[5] + ' →</small></a>';}).join("");
+    var rooms=[
+      ["users","UPSSSC Junior Assistant","हिंदी (कृतिदेव/मंगल) · English · परीक्षा आधारित अभ्यास","UPSSSC"],
+      ["landmark","Allahabad High Court (AHC)","English typing · Court pattern practice","AHC"],
+      ["check","SSC CHSL / CGL","English typing · Speed और accuracy practice","SSC"]
+    ];
+    var roomHtml=rooms.map(function(r){return '<article class="jd-room"><span class="jd-room-ic">' + ic(r[0]) + '</span><h3>' + r[1] + '</h3><p>' + r[2] + '</p><a href="#/exams/' + encodeURIComponent(r[3]) + '">Course खोलें ' + ic("arrow") + '</a></article>';}).join("");
+    var u=user();
+    var greeting=u&&u.name?('नमस्ते, '+esc(u.name.split(" ")[0])+'!'):'राधे राधे 🙏';
+    var lipibot='<div class="jd-assistant"><div class="jd-assistant-head"><span class="jd-bot-icon">🤖</span><span><b>Lipibot</b><small>आपका स्मार्ट टाइपिंग साथी</small></span><span class="jd-online">● Online</span></div><h3>'+greeting+'</h3><p>मैं आपकी टाइपिंग तैयारी में किस प्रकार सहायता करूँ?</p><div class="jd-thinking">🤔 💭 ✨</div><div class="jd-assistant-links"><a href="#/learn">टाइपिंग सीखें</a><a href="#/study">Study Material</a></div></div>';
+    html('<section class="jd-hero"><div class="wrap jd-hero-grid"><div class="jd-hero-copy"><div class="jd-kicker">JOBALERT TYPING · EXAM SKILL PLATFORM</div><div class="jd-quick-label">Quick Selector · अपनी परीक्षा चुनें</div><div class="jd-chips">'+quick+'</div><h1>सिर्फ अभ्यास नहीं,<br><em>परीक्षा के नियमों से</em><br>तैयारी करें।</h1><p>UPSSSC, SSC, High Court, UP Police, Railway और CPCT के लिए Typing Tests, Mock Tests और Study Material — एक ही जगह।</p><div class="jd-hero-actions"><a class="btn s-main" href="#/daily">Live Typing Test ' + ic("arrow") + '</a><a class="btn s-soft" href="#/exams">सभी ' + n + ' टेस्ट देखें</a></div></div><div class="jd-hero-panel">'+lipibot+'</div></div></section>' +
+      '<section class="wrap jd-search-wrap">'+srch+live+'</section>' +
+      '<section class="wrap s-sec"><div class="jd-section-title"><span>✦</span><div><h2>Unique Features · JobAlert Typing की खास सुविधाएँ</h2><p>बेहतर typing speed और accuracy के लिए उपयोगी tools</p></div></div><div class="jd-feature-grid">'+featureHtml+'</div></section>' +
+      '<section class="wrap s-sec"><div class="jd-section-title"><span>⌘</span><div><h2>Interactive Center · Exam Practice Rooms</h2><p>अपनी परीक्षा के अनुसार अभ्यास शुरू करें</p></div></div><div class="jd-room-grid">'+roomHtml+'</div></section>' +
+      '<section class="wrap s-sec"><div class="jd-section-title"><span>▤</span><div><h2>Hybrid Hub · Mock Tests & Study Resources</h2><p>टेस्ट दीजिए और तैयारी के लिए सामग्री पढ़िए</p></div></div><div class="jd-hub-grid"><a class="jd-hub-card jd-hub-mock" href="#/mocks"><h3>🏆 Smart Mock Tests</h3><p>परीक्षा आधारित Mock Test Series</p><b>मॉक टेस्ट खोलें →</b></a><a class="jd-hub-card jd-hub-study" href="#/study"><h3>📚 Study Material & Revision</h3><p>Typing और परीक्षा की तैयारी के लिए सामग्री</p><b>Study Material पढ़ें →</b></a></div></section>' +
+      '<section class="wrap s-sec"><div class="s-head2"><div><h2>Course Selection · परीक्षा चुनें</h2><p>हर आयोग में उसकी सभी परीक्षाएँ और टेस्ट मिलेंगे।</p></div><a class="s-more" href="#/exams">सभी ' + n + ' टेस्ट ' + ic("arrow") + '</a></div>' + aGrid() + '</section>' +
       '<section class="wrap s-sec"><div class="s-board card"><div class="s-board-h"><div><h2><span class="ffh-trophy" aria-hidden="true">🏆</span> Fast Finger Holders</h2><p>छात्रों के हाल के टेस्ट: Gross और Net speed।</p></div><a class="btn s-soft" href="#/leaderboard">पूरा Leaderboard ' + ic("arrow") + '</a></div><div id="rtHome"></div></div></section>' +
-      '<section class="wrap s-sec"><div class="s-feats">' + feats.map(function (f) { return '<div class="s-feat t-' + f[0] + '"><b>' + f[1] + "</b><span>" + f[2] + "</span></div>"; }).join("") + "</div></section>" +
- bookStrip(), true);
+      bookStrip(), true);
     var stopHomeBoard=bindLiveTable($("rtHome"),5);
     runStrip($("bmq"));
-    $("hsf").onsubmit = function (ev) { ev.preventDefault(); var q = $("hsq").value.trim(); location.hash = "#/exams/" + encodeURIComponent(q || ""); };
+    $("hsf").onsubmit=function(ev){ev.preventDefault();var q=$("hsq").value.trim();location.hash="#/exams/"+encodeURIComponent(q||"");};
     return {destroy:stopHomeBoard};
   }
   function sExams(pre) {

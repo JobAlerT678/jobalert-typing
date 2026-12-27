@@ -270,7 +270,7 @@
       }
     }
   };
-  Engine.prototype.typedKeystrokes = function () { return this.mode === "kruti" ? this.raw.length : Array.from(this.text).length; };
+  Engine.prototype.typedKeystrokes = function () { return this.ahcRule ? this.keystrokes : (this.mode === "kruti" ? this.raw.length : Array.from(this.text).length); };
   Engine.prototype.live = function () {
     var tw = words(this.text), endsSpace = /\s$/.test(this.text) || this.text === "";
     var cur = endsSpace ? tw.length : tw.length - 1;
@@ -302,7 +302,7 @@
     var c = compare(this.passage, this.text, this.ahcRule);
     if(this.paragraphSlips)c.half+=this.paragraphSlips;
     var mins = Math.max(this.elapsed, 1) / 60;
-    var ks = this.ahcRule ? this.keystrokes : this.typedKeystrokes();
+    var ks = this.typedKeystrokes();
     var gross = this.started ? (ks / 5) / mins : 0;
     var errors = c.full + c.half / 2;
     var upPenalty = Math.max(0, errors - 5) * 5;

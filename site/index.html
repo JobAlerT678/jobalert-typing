@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preload" as="image" href="assets/lipibot.webp" fetchpriority="high">
 <title>JobAlert Official – Hindi & English Typing Test, Practice & Results</title>
 <meta name="description" content="JobAlert Official पर सरकारी परीक्षाओं के लिए Hindi (Kruti Dev, Mangal) और English typing test का अभ्यास करें। परीक्षा-वार typing practice, mock tests, speed, accuracy, results और rankings एक ही जगह।">
 <meta name="application-name" content="JobAlert Official">
@@ -693,6 +694,11 @@ input,select,textarea{background:#fff}
  .lipibot-thinking{font-size:24px;margin-top:6px}
 }
 
+/* Compact search directly under Lipibot */
+.lipibot-search{margin-top:12px;margin-bottom:22px}
+.lipibot-search .s-search{width:100%;max-width:none}
+@media(max-width:760px){.lipibot-search{margin-top:8px;margin-bottom:16px}}
+
 </style>
 </head>
 <body>
@@ -729,7 +735,7 @@ input,select,textarea{background:#fff}
 <script src="../shared/passages.js?v=39"></script>
 <script src="../shared/typing.js?v=41"></script>
 <script src="../shared/mocks.js?v=31"></script>
-<script src="../shared/app.js?v=77"></script>
+<script src="../shared/app.js?v=78"></script>
 <script>
 JASite.init({ns:"s1",simple:true,theme:"light",brand:{name:"JobAlertTyping"}});
 (function(){

@@ -317,9 +317,7 @@ body.testing .side-res,body[data-page="result"] .side-res,body[data-page="mockre
 JASite.init({ns:"s1",simple:true,theme:"light",brand:{name:"JobAlertTyping"}});
 (function(){
   var KEY="ja_typing_launch_welcome_2027_seen";
-  var START=new Date("2027-01-01T00:00:00+05:30").getTime();
   function showWelcome(){
-    if(Date.now()<START) return;
     try{if(localStorage.getItem(KEY)==="1")return;}catch(e){}
     if(document.getElementById("jaLaunchWelcome"))return;
     var wrap=document.createElement("div");

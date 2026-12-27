@@ -659,7 +659,26 @@
     window.addEventListener("resize",fitPassage);
 
     $("tsBackspace").onchange=function(){eng.opt.backspace=this.checked;};
-    if(isSscCgl){$("tsTcsLayout").onchange=function(){var shell=document.querySelector(".test-shell");shell.classList.toggle("tcs-layout",this.checked);fitPassage();};}
+    if(isSscCgl){
+      function applySscTcsLayout(enabled){
+        var shell=document.querySelector(".test-shell"), passageBox=$("passage"), typingBox=$("ta");
+        shell.classList.toggle("tcs-layout",!!enabled);
+        [passageBox,typingBox].forEach(function(node){if(!node)return;["height","min-height","max-height","flex","flex-basis"].forEach(function(prop){node.style.removeProperty(prop);});});
+        if(enabled){
+          passageBox.style.setProperty("height","150px","important");
+          passageBox.style.setProperty("min-height","150px","important");
+          passageBox.style.setProperty("max-height","150px","important");
+          passageBox.style.setProperty("flex","0 0 150px","important");
+          typingBox.style.setProperty("height","125px","important");
+          typingBox.style.setProperty("min-height","125px","important");
+          typingBox.style.setProperty("max-height","125px","important");
+          typingBox.style.setProperty("flex","0 0 125px","important");
+        }
+        fitPassage();
+      }
+      $("tsTcsLayout").onchange=function(){applySscTcsLayout(this.checked);};
+      applySscTcsLayout($("tsTcsLayout").checked);
+    }
     $("tsHighlight").onchange=function(){highlightEnabled=this.checked;upd(eng.live(),highlightEnabled);$("wr").textContent=highlightEnabled?eng.live().wrongLive:"—";};
     $("tsCurrent").onchange=function(){currentHighlight=this.checked;$("passage").classList.toggle("no-current-highlight",!currentHighlight);};
     $("tsLimitCancel").onchange=function(){ $("quit").setAttribute("data-confirm-cancel",this.checked?"1":"0"); };

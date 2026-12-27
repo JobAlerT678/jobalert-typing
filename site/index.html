@@ -615,6 +615,64 @@ html,body{width:100%;max-width:100%;min-width:0}
  .auth-main{padding:24px 20px}
 }
 
+/* Dashboard-inspired JobAlert theme: pale blue canvas, deep teal accents, clean cards */
+:root{
+ --bg:#eaf4f7;--surface:#ffffff;--surface2:#f2f8fa;--text:#183746;--muted:#6e8791;
+ --brand:#126b78;--brand2:#1b8990;--brand-soft:#dff1f1;--brand-ink:#ffffff;
+ --line:#d2e2e7;--grad:linear-gradient(135deg,#126b78,#39a89b);
+ --shadow:0 8px 24px rgba(23,67,82,.07);--shadow-lg:0 18px 44px rgba(23,67,82,.11);
+}
+body{background:linear-gradient(180deg,#eaf4f7 0%,#f4f8fa 100%);color:#183746}
+.card,.xc,.s-tile,.tool,.dash-hero{border:1px solid #d3e3e8;box-shadow:0 7px 22px rgba(25,69,82,.06)}
+.card{background:#fff}
+.page{background:transparent}
+.dash-hero{background:linear-gradient(120deg,#123e50 0%,#176b78 68%,#238a87 100%);color:#f4fbfc;border:0;border-radius:20px;box-shadow:0 14px 28px rgba(14,68,82,.18)}
+.dash-hero h1,.dash-hero h2,.dash-hero b,.dash-hero p,.dash-hero small{color:#f4fbfc}
+.dash-hero .muted{color:#c5dce2}
+.dash-hero .btn-g{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.25);color:#fff}
+.kpi{position:relative;overflow:hidden;border-radius:16px;background:#fff;padding:18px;border-top:3px solid #4caeaa}
+.kpi:nth-child(2n){border-top-color:#7ab8c5}
+.kpi b{color:#126b78;font-size:clamp(22px,3vw,30px)}
+.kpi span{color:#6b818b;font-weight:650}
+.sec-head h2,.s-h3{color:#174858}
+.prog-row .bar{background:#e4eff2;border-radius:99px;overflow:hidden}
+.prog-row .bar i{background:linear-gradient(90deg,#167b82,#67c4a6);border-radius:99px}
+.tool{border-radius:17px;background:#fff;transition:transform .18s,box-shadow .18s}
+.tool:hover{transform:translateY(-3px);box-shadow:0 12px 26px rgba(25,69,82,.1)}
+.q-ic{background:#e4f3f2;color:#126b78;border:1px solid #cde6e3}
+.q-ic.hot{background:#fff0e8;color:#b56d45}
+.bnav{background:rgba(255,255,255,.97);border-top:1px solid #d5e4e8;box-shadow:0 -6px 22px rgba(20,60,75,.05)}
+.bnav a.active{color:#126b78}
+.s-hdr{background:rgba(255,255,255,.96);border-bottom:1px solid #d5e4e8}
+.drawer{background:#f8fcfd}
+.drawer nav a.drawer-quick-link{background:linear-gradient(135deg,#fff,#eaf5f6);border-color:#d4e5e8}
+input,select,textarea{background:#fff}
+@media(min-width:901px){
+ .dash-hero{padding:24px 28px}
+ .kpis{gap:14px}
+ .dash-hero+.kpis{margin-top:18px}
+}
+@media(max-width:900px){
+ .page{padding-top:16px;padding-bottom:32px}
+ .dash-hero{display:flex;flex-wrap:wrap;gap:16px;padding:18px}
+ .dash-hero .dh-l{flex:1 1 100%;min-width:0}
+ .dash-hero .dh-goal{flex:1 1 auto;min-width:0}
+ .dash-hero #out{margin-left:auto}
+ .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .kpi{padding:14px;min-width:0}
+ .grid.g2-1{grid-template-columns:minmax(0,1fr)}
+ .grid.g3{grid-template-columns:repeat(1,minmax(0,1fr))}
+}
+@media(max-width:480px){
+ .wrap{padding-left:14px;padding-right:14px}
+ .dash-hero{border-radius:16px}
+ .dash-hero .dh-goal{width:100%}
+ .dash-hero #out{margin-left:0}
+ .kpi{border-radius:14px;padding:12px}
+ .kpi span{font-size:12px}
+ .kpi b{font-size:22px}
+}
+
 </style>
 </head>
 <body>

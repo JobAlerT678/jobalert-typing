@@ -861,7 +861,7 @@
   VIEWS.learn = function (lay) {
     lay = lay || "kruti";
     var done = get("lessons", {});
-    html(head("टाइपिंग सीखें", "होम रो से शुरू करके पूरे कीबोर्ड तक। हर पाठ छोटा है और स्क्रीन पर कीबोर्ड दिखता है।", '<a href="#/">होम</a> / <a href="#/typing">टाइपिंग</a> / सीखें') +
+    html(head("Learn Typing", "होम रो से शुरू करके पूरे कीबोर्ड तक। हर पाठ छोटा है और स्क्रीन पर कीबोर्ड दिखता है।", '<a href="#/">होम</a> / Learn Typing') +
       layoutTabs(lay, "#/learn/", true) +
       '<div class="grid g3 lessons">' + LESSONS[lay].map(function (ls, i) {
         var d = done[lay + i];
@@ -1361,7 +1361,7 @@
       [["home", "home", "Home", "होम", "#/"], ["dashboard", "user", "Student Dashboard", "Student Dashboard", "#/dashboard"], ["exams", "grid", "Course Selection", "Course Selection", "#/exams"], ["courses", "award", "Paid Courses", "Paid Courses", "#/courses"]].map(function (l) { return '<a class="drawer-quick-link" href="' + l[4] + '" data-nav="' + l[0] + '">' + ic(l[1]) + "<span>" + l[3] + "</span>" + ic("chev", "ch") + "</a>"; }).join("") + '</nav></aside><div class="scrim" id="scrim"></div>' +
       '<main id="app"></main>' +
       '<footer class="s-ftr"><div class="s-ftr-body"><div class="s-ftr-main"><a class="s-ftr-cta" href="#/exams">और टेस्ट देखें <span>→</span></a><div class="s-ftr-brand">' + brandMark(b) + '<p>सरकारी परीक्षाओं की हिंदी और English टाइपिंग, रोज़ थोड़ा-थोड़ा।</p>' + socialRow() + '</div><div class="s-ftr-contact"><a href="tel:+917880777471">' + ic("phone") + ' 7880777471</a><a href="mailto:jobalert316@gmail.com">' + ic("mail") + ' jobalert316@gmail.com</a></div><div class="s-ftr-bottom"><div class="s-ftr-nav"><a href="#/about">हमारे बारे में</a><a href="#/faq">FAQ</a><a href="#/contact">संपर्क</a><a href="#/privacy">Privacy</a><a href="#/admin">Admin</a></div><p>© ' + new Date().getFullYear() + ' ' + esc(b.name || "JobAlertTyping") + ' · All rights reserved</p></div></div></div></footer>' +
-      '<nav class="bnav">' + [["home", "home", "Home", "#/"], ["exams", "grid", "Course Selection", "#/exams"], ["study", "book", "Study Material", "#/study"], ["mocks", "clip", "Mock Test", "#/mocks"], ["dashboard", "user", "Profile", "#/dashboard"]].map(function (l) { return '<a href="' + l[3] + '" data-nav="' + l[0] + '">' + ic(l[1]) + "<span>" + l[2] + "</span></a>"; }).join("") + "</nav>" + '<a class="side-res" href="#/results" data-nav="results">' + ic("chart") + "<span>मेरे रिज़ल्ट</span></a>";
+      '<nav class="bnav">' + [["home", "home", "Home", "#/"], ["exams", "grid", "Course Selection", "#/exams"], ["study", "book", "Study Material", "#/study"], ["learn", "keyboard", "Learn Typing", "#/learn"], ["mocks", "clip", "Mock Test", "#/mocks"], ["dashboard", "user", "Profile", "#/dashboard"]].map(function (l) { return '<a href="' + l[3] + '" data-nav="' + l[0] + '">' + ic(l[1]) + "<span>" + l[2] + "</span></a>"; }).join("") + "</nav>" + '<a class="side-res" href="#/results" data-nav="results">' + ic("chart") + "<span>मेरे रिज़ल्ट</span></a>";
     $app = $("app");
     function close() { document.body.classList.remove("menu-open"); }
     $("menuBtn").onclick = function () { document.body.classList.add("menu-open"); };
@@ -1402,7 +1402,7 @@
       '<section class="wrap s-sec"><div class="s-head2"><div><h2>Course Selection करें</h2><p>हर कार्ड में उस आयोग की सारी परीक्षाएँ और टेस्ट हैं।</p></div><a class="s-more" href="#/exams">सभी ' + n + ' टेस्ट ' + ic("arrow") + "</a></div>" + aGrid() + "</section>" +
       '<section class="wrap s-sec"><div class="s-board card"><div class="s-board-h"><div><h2>🏁 स्पीड बोर्ड</h2><p>छात्रों के हाल के टेस्ट: Gross और Net speed।</p></div><a class="btn s-soft" href="#/leaderboard">पूरा Leaderboard ' + ic("arrow") + '</a></div><div id="rtHome"></div></div></section>' +
       '<section class="wrap s-sec"><div class="s-feats">' + feats.map(function (f) { return '<div class="s-feat t-' + f[0] + '"><b>' + f[1] + "</b><span>" + f[2] + "</span></div>"; }).join("") + "</div></section>" +
-      '<section class="wrap s-sec"><div class="s-tiles"><a class="s-tile t-peach" href="#/leaderboard">' + ic("trophy") + '<b>Leaderboard</b><p>टॉप टाइपिस्ट और All India Rank</p></a><a class="s-tile t-mint" href="#/mocks">' + ic("clip") + '<b>मॉक टेस्ट</b><p>Job Alert की फ़्री टेस्ट सीरीज़</p></a><a class="s-tile t-butter" href="#/learn">' + ic("book") + "<b>टाइपिंग सीखें</b><p>होम रो से वाक्य तक, स्क्रीन कीबोर्ड के साथ</p></a></div></section>" + bookStrip(), true);
+ bookStrip(), true);
     var stopHomeBoard=bindLiveTable($("rtHome"),5);
     runStrip($("bmq"));
     $("hsf").onsubmit = function (ev) { ev.preventDefault(); var q = $("hsq").value.trim(); location.hash = "#/exams/" + encodeURIComponent(q || ""); };

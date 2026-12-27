@@ -90,9 +90,9 @@
 
   function compare(passage, typed, strictExact) {
     var A = words(passage.normalize("NFC")), B = words(typed.normalize("NFC"));
-    var n = B.length, m = Math.min(A.length, n + 80);
+    var n = B.length, m = strictExact ? A.length : Math.min(A.length, n + 80);
     var ops = [];
-    if (n === 0) return { ops: ops, typedWords: 0, correct: 0, full: 0, half: 0, omitted: 0, extra: 0, wrong: 0, attempted: 0 };
+    if (n === 0) { if (strictExact) A.forEach(function (w) { ops.push(["del", w, null]); }); return { ops: ops, typedWords: 0, correct: 0, full: strictExact ? A.length : 0, half: 0, omitted: strictExact ? A.length : 0, extra: 0, wrong: 0, attempted: 0 }; }
     var W = m + 1, dp = new Uint16Array((n + 1) * W);
     for (var i = n - 1; i >= 0; i--) for (var j = m - 1; j >= 0; j--) {
       dp[i * W + j] = B[i] === A[j] ? dp[(i + 1) * W + j + 1] + 1 : Math.max(dp[(i + 1) * W + j], dp[i * W + j + 1]);
@@ -108,6 +108,7 @@
       else { raw.push(["del", A[y], null]); y++; }
     }
     while (x < n) { raw.push(["ins", null, B[x++]]); }
+    while (y < m) { raw.push(["del", A[y++], null]); }
     // pair neighbouring del/ins into substitutions
     for (var k = 0; k < raw.length; k++) {
       var o = raw[k];
@@ -286,7 +287,7 @@
       states[p++] = false; wrong++;
     }
     cur = p;
-    var mins = Math.max(this.elapsed, 1) / 60;
+    var mins = (this.ahcRule ? this.total : Math.max(this.elapsed, 1)) / 60;
     var gross = this.started && this.elapsed >= 5 ? (this.typedKeystrokes() / 5) / mins : 0;
     var curWord = endsSpace ? "" : (tw[tw.length - 1] || ""), target = this.pWords[cur] || "";
     return {
@@ -301,7 +302,7 @@
     if (this.started) this.elapsed = Math.min(this.total, (Date.now() - this.t0) / 1000);
     var c = compare(this.passage, this.text, this.ahcRule);
     if(this.paragraphSlips){if(this.ahcRule)c.full+=this.paragraphSlips;else c.half+=this.paragraphSlips;}
-    var mins = Math.max(this.elapsed, 1) / 60;
+    var mins = (this.ahcRule ? this.total : Math.max(this.elapsed, 1)) / 60;
     var ks = this.typedKeystrokes();
     var gross = this.started ? (ks / 5) / mins : 0;
     var errors = c.full + c.half / 2;

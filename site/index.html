@@ -494,6 +494,23 @@ html,body{width:100%;max-width:100%;min-width:0}
  .s-hdr .rbtn.rb-res{width:33px;height:33px;min-width:33px}
 }
 
+/* Footer refresh: distinct quick-link button design */
+.s-ftr-body{background:linear-gradient(145deg,#eaf6fb 0%,#e8f5ef 55%,#f2f7ff 100%)}
+.s-ftr-in{align-items:start;gap:22px}
+.s-ftr-group{min-width:0;padding:18px 14px;border:1px solid rgba(30,110,120,.13);border-radius:20px;background:rgba(255,255,255,.72);box-shadow:0 10px 24px -22px rgba(16,39,90,.45)}
+.s-ftr-group h4{margin:0 0 13px;padding:0 2px;font-size:17px;color:#123b4b}
+.s-ftr-links{display:grid;grid-template-columns:1fr;gap:8px}
+.s-ftr-link{display:flex!important;align-items:center;gap:10px;min-height:42px;padding:9px 11px;border:1px solid #d7e9e8;border-radius:12px;background:#fff;color:#29485a!important;font-size:14px;font-weight:700;text-decoration:none;box-shadow:0 3px 0 rgba(29,105,112,.07);transition:transform .16s,border-color .16s,background .16s}
+.s-ftr-link:hover{transform:translateY(-2px);border-color:#8fcfc2;background:#f5fffb}
+.s-ftr-link:first-child{border-color:#b8e0d5;background:#f2fcf8}
+.s-ftr-link span{min-width:0}
+.s-fbrand{padding:16px;border-radius:20px;background:rgba(255,255,255,.58);border:1px solid rgba(30,110,120,.12)}
+.s-fct{display:flex;flex-direction:column;gap:9px}
+.s-fct a{display:flex;align-items:center;gap:8px;overflow-wrap:anywhere}
+.s-ftr-bot{border-top:1px solid rgba(30,80,90,.12)}
+@media(max-width:900px){.s-ftr-in{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.s-fbrand{grid-column:1/-1}.s-ftr-group{padding:15px 12px}}
+@media(max-width:520px){.s-ftr-in{grid-template-columns:1fr;gap:12px}.s-fbrand{grid-column:auto;display:flex;align-items:flex-start;gap:10px}.s-fbrand>.mascot{width:54px;flex:0 0 54px}.s-ftr-group{padding:14px;border-radius:17px}.s-ftr-links{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.s-ftr-link{min-height:46px;padding:9px 8px;font-size:12.5px;gap:7px}.s-ftr-group:last-child .s-ftr-links{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 </style>
 </head>
 <body>

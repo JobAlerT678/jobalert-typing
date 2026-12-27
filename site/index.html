@@ -1128,6 +1128,27 @@ body{background:linear-gradient(180deg,#fff 0%,#fbfaff 48%,#f7f8ff 100%)!importa
 .s-ftr,.s-ftr h4{color:#f7f5ff!important}
 .s-ftr a{color:#ddd7ff!important}
 
+
+/* Course Selection exam boxes: stronger, distinct color identities */
+.jd-course-column .jd-exam-box,.jd-hero .jd-course-column .jd-exam-box{
+  border:1.5px solid #b8c9ec!important;
+  box-shadow:0 3px 10px rgba(42,62,120,.09),inset 0 1px 0 rgba(255,255,255,.8)!important;
+}
+.jd-course-column .agrid>.jd-exam-box:nth-child(6n+1){background:linear-gradient(110deg,#e4edff,#f4f7ff)!important;border-color:#9db8f0!important}
+.jd-course-column .agrid>.jd-exam-box:nth-child(6n+2){background:linear-gradient(110deg,#e2f7f0,#f2fcf7)!important;border-color:#91d5b8!important}
+.jd-course-column .agrid>.jd-exam-box:nth-child(6n+3){background:linear-gradient(110deg,#fff0df,#fff8ee)!important;border-color:#edc28c!important}
+.jd-course-column .agrid>.jd-exam-box:nth-child(6n+4){background:linear-gradient(110deg,#f0e8ff,#faf6ff)!important;border-color:#c3a8ef!important}
+.jd-course-column .agrid>.jd-exam-box:nth-child(6n+5){background:linear-gradient(110deg,#ffe9ef,#fff5f7)!important;border-color:#e8afc0!important}
+.jd-course-column .agrid>.jd-exam-box:nth-child(6n){background:linear-gradient(110deg,#e1f5fa,#f2fbfd)!important;border-color:#91cfdd!important}
+.jd-course-column .jd-exam-initial{background:rgba(255,255,255,.88)!important;box-shadow:0 2px 6px rgba(35,55,100,.08)}
+.jd-course-column .jd-exam-name b{color:#172e52!important;font-weight:900!important}
+.jd-course-column .jd-exam-count{color:#425a7c!important;font-weight:800!important}
+.jd-course-column .jd-exam-open{color:#174fae!important}
+.jd-course-column .jd-exam-box:hover{filter:saturate(1.12);transform:translateY(-2px);box-shadow:0 7px 16px rgba(42,62,120,.13)!important}
+@media(max-width:760px){
+ .jd-course-column .jd-exam-box{border-radius:13px;padding:11px!important}
+}
+
 </style>
 </head>
 <body>
@@ -1164,7 +1185,7 @@ body{background:linear-gradient(180deg,#fff 0%,#fbfaff 48%,#f7f8ff 100%)!importa
 <script src="../shared/passages.js?v=39"></script>
 <script src="../shared/typing.js?v=41"></script>
 <script src="../shared/mocks.js?v=31"></script>
-<script src="../shared/app.js?v=87"></script>
+<script src="../shared/app.js?v=88"></script>
 <script>
 JASite.init({ns:"s1",simple:true,theme:"light",brand:{name:"JobAlertTyping"}});
 (function(){

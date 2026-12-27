@@ -558,7 +558,7 @@
       '<label class="ts-switch"><span>Current Word Highlight</span><input type="checkbox" id="tsCurrent" checked><i></i></label>' +
       '<label class="ts-switch"><span>Limit Cancel (On)</span><input type="checkbox" id="tsLimitCancel" checked><i></i></label></div></div>' +
       '<div class="ts-group"><button type="button" class="ts-group-head" data-ts-group="sound">▣　Sound &amp; View <span>⌄</span></button><div class="ts-group-body" id="tsSound" hidden>' +
-      '<button type="button" class="ts-action" id="tsPlaySound">▶ Play Typing Sound</button><button type="button" class="ts-action secondary" id="tsFullscreen">⛶ Toggle Fullscreen</button></div></div></section></div>");
+      '<button type="button" class="ts-action" id="tsPlaySound">Play Typing Sound</button><button type="button" class="ts-action secondary" id="tsFullscreen">Toggle Fullscreen</button></div></div></section></div>");
     // Enter immersive full-screen typing mode immediately from the user's Start click.
     var testRoot = document.querySelector(".test-shell");
     if (testRoot && testRoot.requestFullscreen) {

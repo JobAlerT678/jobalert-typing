@@ -1365,6 +1365,9 @@
       '<main id="app"></main>' +
       '<footer class="s-ftr"><div class="s-ftr-body"><div class="s-ftr-main"><a class="s-ftr-cta" href="#/exams">और टेस्ट देखें <span>→</span></a><div class="s-ftr-brand">' + brandMark(b) + '<p>सरकारी परीक्षाओं की हिंदी और English टाइपिंग, रोज़ थोड़ा-थोड़ा।</p>' + socialRow() + '</div><div class="s-ftr-contact"><a href="tel:+917880777471">' + ic("phone") + ' 7880777471</a><a href="mailto:jobalert316@gmail.com">' + ic("mail") + ' jobalert316@gmail.com</a></div><div class="s-ftr-bottom"><div class="s-ftr-nav"><a href="#/about">हमारे बारे में</a><a href="#/faq">FAQ</a><a href="#/contact">संपर्क</a><a href="#/privacy">Privacy</a><a href="#/admin">Admin</a></div><p>© ' + new Date().getFullYear() + ' ' + esc(b.name || "JobAlertTyping") + ' · All rights reserved</p></div></div></div></footer>' +
       '<nav class="bnav">' + [["home", "home", "Home", "#/"], ["exams", "grid", "Course Selection", "#/exams"], ["study", "book", "Study Material", "#/study"], ["learn", "keyboard", "Learn Typing", "#/learn"], ["mocks", "clip", "Mock Test", "#/mocks"], ["dashboard", "user", "Profile", "#/dashboard"]].map(function (l) { return '<a href="' + l[3] + '" data-nav="' + l[0] + '">' + ic(l[1]) + "<span>" + l[2] + "</span></a>"; }).join("") + "</nav>" + '<a class="side-res" href="#/results" data-nav="results">' + ic("chart") + "<span>मेरे रिज़ल्ट</span></a>";
+    var topNav = document.querySelector(".bnav");
+    var siteHeader = document.querySelector(".s-hdr");
+    if (topNav && siteHeader) siteHeader.insertAdjacentElement("afterend", topNav);
     $app = $("app");
     function close() { document.body.classList.remove("menu-open"); }
     $("menuBtn").onclick = function () { document.body.classList.add("menu-open"); };

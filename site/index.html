@@ -1279,6 +1279,30 @@ body{background:linear-gradient(180deg,#f4f1e8 0%,#efecdf 55%,#f4f0e6 100%)!impo
 }
 .bnav a.active .ic,.bnav a[aria-current="page"] .ic{color:#245c52!important}
 
+
+/* Word-by-word animated hero description */
+.jd-hero-copy .jd-hero-animated{
+ display:block;max-width:680px;font-weight:800!important;color:#34425b!important;
+ line-height:1.85;letter-spacing:.005em
+}
+.jd-hero-animated .jd-word{
+ display:inline-block;font-weight:900;color:#344d70;
+ opacity:0;transform:translateY(9px) scale(.96);filter:blur(2px);
+ animation:jdWordReveal .52s cubic-bezier(.2,.75,.25,1) forwards;
+ animation-delay:calc(var(--word-i)*.105s);
+}
+.jd-hero-animated .jd-word:nth-child(3n+1){color:#315f9c}
+.jd-hero-animated .jd-word:nth-child(3n+2){color:#477b68}
+.jd-hero-animated .jd-word:nth-child(3n){color:#936a35}
+@keyframes jdWordReveal{
+ 0%{opacity:0;transform:translateY(9px) scale(.96);filter:blur(2px)}
+ 65%{opacity:1;transform:translateY(-2px) scale(1.025);filter:blur(0)}
+ 100%{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}
+}
+@media(prefers-reduced-motion:reduce){
+ .jd-hero-animated .jd-word{opacity:1;transform:none;filter:none;animation:none}
+}
+
 </style>
 </head>
 <body>
@@ -1315,7 +1339,7 @@ body{background:linear-gradient(180deg,#f4f1e8 0%,#efecdf 55%,#f4f0e6 100%)!impo
 <script src="../shared/passages.js?v=39"></script>
 <script src="../shared/typing.js?v=41"></script>
 <script src="../shared/mocks.js?v=31"></script>
-<script src="../shared/app.js?v=91"></script>
+<script src="../shared/app.js?v=92"></script>
 <script>
 JASite.init({ns:"s1",simple:true,theme:"light",brand:{name:"JobAlertTyping"}});
 (function(){

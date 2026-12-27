@@ -803,3 +803,29 @@ body.testing .ahc-test .t-main textarea:focus{border-color:#2e8b57;box-shadow:0 
 }
 .test-shell #typingSettings .ts-group:first-of-type>.ts-group-head span{float:none!important;margin-left:auto!important}
 .test-shell #typingSettings #tsAppearance{display:block!important;visibility:visible!important;opacity:1!important;padding:14px 6px 12px!important}
+
+
+/* SSC CGL DEST: TCS layout OFF is the spacious passage + typing layout;
+   ON is the compact two-column TCS-style layout with a white typing field. */
+.test-shell.ssc-cgl-test .ssc-only{display:none!important}
+.test-shell.ssc-cgl-test.tcs-layout .ssc-only{display:flex!important}
+.test-shell.ssc-cgl-test .t-body{display:grid!important;grid-template-columns:minmax(0,1fr) 0!important;gap:0!important}
+.test-shell.ssc-cgl-test .t-side{display:none!important}
+.test-shell.ssc-cgl-test.tcs-layout .t-body{grid-template-columns:minmax(0,1fr) 220px!important;gap:16px!important;align-items:start!important}
+.test-shell.ssc-cgl-test.tcs-layout .t-side{display:flex!important;flex-direction:column!important;gap:10px!important;padding:14px!important;background:#f5f7fc!important;border:1px solid #cbd3e3!important;border-radius:10px!important}
+.test-shell.ssc-cgl-test.tcs-layout .t-side>div{display:flex;justify-content:space-between;gap:8px;font-size:12px}
+.test-shell.ssc-cgl-test.tcs-layout .t-main{min-width:0!important}
+.test-shell.ssc-cgl-test .passage{background:#fff!important;color:#20233a!important;border:1px solid #8d96aa!important;border-radius:3px!important;min-height:220px!important;max-height:300px!important;overflow:auto!important;font-family:Georgia,serif!important;line-height:1.65!important;padding:12px!important}
+.test-shell.ssc-cgl-test #ta{background:#fff!important;color:#20233a!important;border:1px solid #8d96aa!important;border-radius:5px!important;min-height:145px!important;height:145px!important;font-family:Georgia,serif!important;font-size:20px!important;line-height:1.5!important}
+.test-shell.ssc-cgl-test .t-head{background:#163cce!important;color:#fff!important}
+.test-shell.ssc-cgl-test .t-head .live-tag{display:none!important}
+.test-shell.ssc-cgl-test.tcs-layout .passage{min-height:165px!important;max-height:205px!important;font-size:15px!important}
+.test-shell.ssc-cgl-test.tcs-layout #ta{background:#fff!important;height:170px!important;min-height:170px!important}
+.test-shell.ssc-cgl-test .ts-switch.ssc-only{display:flex!important}
+.test-shell.ssc-cgl-test .t-side .ssc-only{display:none!important}
+.test-shell.ssc-cgl-test.tcs-layout .t-side .ssc-only{display:flex!important}
+@media(max-width:760px){
+ .test-shell.ssc-cgl-test.tcs-layout .t-body{grid-template-columns:1fr!important}
+ .test-shell.ssc-cgl-test.tcs-layout .t-side{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .test-shell.ssc-cgl-test .passage{max-height:260px!important}
+}

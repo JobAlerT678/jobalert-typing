@@ -561,9 +561,35 @@
     return '<ol class="ins"><li>SSC CHSL LDC/JSA English Typing Test की अवधि <b>10 मिनट</b> है; scribe-eligible candidates को official test में 15 मिनट मिलते हैं.</li><li>न्यूनतम गति <b>35 WPM</b> (लगभग 10,500 key depressions/hour).</li>'+common+'</ol><div class="rule"><b>CHSL English</b> 10 मिनट · 35 WPM · qualifying test · error % दो दशमलव तक.</div>';
   }
 
+  /* ---------- subscription entitlements ---------- */
+  var PLAN_CACHE = {};
+  function getActivePlan(callback) {
+    var u=user(), db=liveDb();
+    if(!u){callback(null);return;}
+    if(u.admin){callback({planId:"pro",status:"active",admin:true});return;}
+    if(PLAN_CACHE[u.id] && PLAN_CACHE[u.id].checkedAt>Date.now()-60000){callback(PLAN_CACHE[u.id].plan);return;}
+    if(!db){callback(null);return;}
+    db.collection("typing_site_subscriptions").doc(u.id).get().then(function(doc){
+      var x=doc.exists?(doc.data()||{}):null;
+      var active=!!(x&&x.status==="active"&&Date.parse(x.expiresAt||"")>Date.now()&&["premium","pro"].indexOf(x.planId)>=0);
+      var plan=active?x:null;
+      PLAN_CACHE[u.id]={plan:plan,checkedAt:Date.now()};
+      callback(plan);
+    }).catch(function(err){console.warn("Subscription entitlement check failed",err);callback(null);});
+  }
+  function subscriptionGate(feature,returnHash,callback){
+    getActivePlan(function(plan){
+      var allowed=!!plan&&(plan.admin||plan.planId==="pro"||plan.planId==="premium");
+      if(allowed){callback(plan);return;}
+      html(head("Premium सुविधा", "यह सुविधा सक्रिय Premium या Pro subscription में उपलब्ध है।")+
+        '<div class="card pad lock-box"><h2>Subscription आवश्यक है</h2><p>'+esc(feature)+'</p><p class="muted">Premium ₹199 / 3 महीने · Pro Combo ₹299 / 6 महीने</p><a class="btn btn-p block" href="#/courses">Premium / Pro प्लान देखें</a><a class="btn btn-g block" href="'+esc(returnHash||"#/")+'">वापस जाएँ</a></div>');
+    });
+  }
+
   /* ---------- typing test ---------- */
-  VIEWS.test = function (id, flag) {
+  VIEWS.test = function (id, flag, entitlementChecked) {
     var t = test(id); if (!t) return VIEWS.notfound();
+    if(t.exam!=="practice"&&!entitlementChecked){return subscriptionGate("सभी परीक्षा-वार Typing Tests और सभी Keyboard Layouts", "#/typing", function(){VIEWS.test(id,flag,true);});}
     var e = exam(t.exam), p = passage(t.pid), u = user(), prefs = get("prefs", { bs: true, hl: true });
     if (!e || !p || typeof p.text !== "string") return VIEWS.notfound();
     var isPolice = !!e.policeType, isRailway = !!e.railway, isCpct = e.id === "cpct", isUpssscSection = e.id === "upsssc" || t.exam === "upsssc", isUpJr = e.id === "upsssc", isAhc = !!(e && e.ahc), isChslEnglish = e.id === "chsl-english", isChslHindi = e.id === "chsl-deo", isDeo = e.id === "chsl-deo-8000" || e.id === "chsl-deo-15000", isSscCgl = e.id === "ssc-cgl", isSscExam = isSscCgl || isChslEnglish || isChslHindi || isDeo;
@@ -780,8 +806,9 @@
       '<div class="grid g4 sec">' + ms.map(mockCard).join("") + "</div>" +
       (at.length ? '<div class="sec"><div class="sec-head"><h2>आपके पिछले मॉक</h2></div>' + mockTable(at.slice(0, 5)) + "</div>" : ""));
   };
-  VIEWS.mock = function (id) {
+  VIEWS.mock = function (id, entitlementChecked) {
     var m = mock(id); if (!m) return VIEWS.notfound();
+    if(!entitlementChecked){return subscriptionGate("सभी Mock Tests और All India Rank", "#/mocks", function(){VIEWS.mock(id,true);});}
     var u = user();
     html(head(esc(m.title), esc(m.en || ""), '<a href="#/">होम</a> / <a href="#/mocks">मॉक टेस्ट</a> / ' + esc(m.title)) +
       '<div class="grid g2 pre"><div class="card pad"><span class="kicker">निर्देश</span><h2>टेस्ट शुरू करने से पहले पढ़ें</h2><div class="kv-band in"><div><span>प्रश्न</span><b>' + m.qs.length + "</b></div><div><span>समय</span><b>" + m.min + " मिनट</b></div><div><span>सही उत्तर</span><b>+" + m.plus + "</b></div><div><span>गलत उत्तर</span><b>−" + m.minus + "</b></div></div>" +

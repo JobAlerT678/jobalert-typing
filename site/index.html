@@ -2244,8 +2244,7 @@ JASite.init({ns:"s1",simple:true,theme:"light",brand:{name:"JobAlertTyping"}});
       var w=260;
       var right=18;
       var heroHeading=document.querySelector(".jd-hero-copy h1");
-      var top=heroHeading ? Math.round(heroHeading.getBoundingClientRect().top) - 8 : 450;
-      top=Math.max(120,top);
+      var top=heroHeading ? Math.round(heroHeading.getBoundingClientRect().top) : 450;
       mascot.style.setProperty("position","fixed","important");
       mascot.style.setProperty("width",w+"px","important");
       mascot.style.setProperty("height",w+"px","important");
@@ -2261,6 +2260,15 @@ JASite.init({ns:"s1",simple:true,theme:"light",brand:{name:"JobAlertTyping"}});
     }
   }
   pinDesktopMascot();
+  var heroObserver=new MutationObserver(function(){
+    if(document.querySelector(".jd-hero-copy h1")){
+      pinDesktopMascot();
+      heroObserver.disconnect();
+    }
+  });
+  heroObserver.observe(document.body,{childList:true,subtree:true});
+  window.addEventListener("resize",pinDesktopMascot);
+
   window.addEventListener("resize",pinDesktopMascot);
 
   if(mascot.dataset.ready)return;

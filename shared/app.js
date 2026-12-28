@@ -1444,15 +1444,47 @@
   }
   VIEWS.aayog = function (id) {
     var a = aayog(id); if (!a) return sExams();
-    var lay = "";
-    function body() {
-      return a.posts.map(function (p, i) {
-        var e = exam(p[0]), ts = visibleTests().filter(function (t) { return t.exam === p[0] && (!lay || t.layout === lay); });
-        return '<section class="ay-post"><div class="ay-ph"><span class="ay-num">' + (i + 1) + '</span><div><b>' + esc(p[1]) + "</b><small>" + esc(e.name) + " · लक्ष्य हिंदी " + e.target.hi + " / English " + e.target.en + " WPM · " + e.min + ' मिनट</small></div><span class="ay-c">' + ts.length + ' टेस्ट</span></div><div class="xgrid">' + (ts.map(testCard).join("") || '<div class="empty">इस लेआउट में टेस्ट नहीं है।</div>') + "</div></section>";
-      }).join("");
+    var lay = "", selected = 0, page = 1;
+    function filtered() {
+      var p = a.posts[selected], ts = visibleTests().filter(function (t) { return t.exam === p[0] && (!lay || t.layout === lay); });
+      return ts;
     }
-    html('<div class="ay-crumb"><a href="#/">होम</a> / <a href="#/exams">Course Selection</a> / ' + esc(a.short) + '</div><div class="ay-head t-' + a.tint + '"><span class="ac-ini lg">' + a.ini + '</span><div><h1>' + esc(a.short) + "</h1><p>" + esc(a.name) + " · " + a.posts.length + " परीक्षा" + (a.posts.length > 1 ? "एँ" : "") + " · " + aTests(a).length + ' टेस्ट</p></div>' + mascot("tiny ay-m", true) + '</div><div class="seg ay-seg" id="ayl"><button data-l="" class="on">सभी</button><button data-l="kruti">कृतिदेव</button><button data-l="inscript">मंगल</button><button data-l="en">English</button></div><div id="ayb">' + body() + '</div><h2 class="s-h3">दूसरे Exam</h2>' + aGrid(a.id));
-    [].forEach.call(document.querySelectorAll("#ayl button"), function (b) { b.onclick = function () { lay = this.getAttribute("data-l"); [].forEach.call(document.querySelectorAll("#ayl button"), function (x) { x.classList.toggle("on", x === b); }); $("ayb").innerHTML = body(); }; });
+    function body() {
+      var p = a.posts[selected], e = exam(p[0]), ts = filtered(), pages = Math.max(1, Math.ceil(ts.length / 5));
+      page = Math.min(page, pages);
+      var shown = ts.slice((page - 1) * 5, page * 5);
+      var chips = a.posts.map(function (x, i) {
+        return '<button type="button" class="ay-quick-chip ' + (i === selected ? 'on' : '') + '" data-post="' + i + '">' + esc(x[1]) + '</button>';
+      }).join("");
+      var pager = pages > 1 ? '<div class="ay-pager"><button type="button" data-page="' + Math.max(1, page - 1) + '"' + (page === 1 ? ' disabled' : '') + '>← Previous</button><span>' + page + ' / ' + pages + '</span><button type="button" data-page="' + Math.min(pages, page + 1) + '"' + (page === pages ? ' disabled' : '') + '>Next →</button></div>' : '';
+      var other = a.posts.map(function (x, i) { return '<option value="' + i + '"' + (i === selected ? ' selected' : '') + '>' + esc(x[1]) + '</option>'; }).join("");
+      return '<section class="ay-choice"><h2>' + esc(a.short) + ' में अपनी पसंदीदा परीक्षा चुनें</h2><div class="ay-quick-list">' + chips + '</div></section>' +
+        '<section class="ay-post"><div class="ay-ph"><span class="ay-num">' + (selected + 1) + '</span><div><b>' + esc(p[1]) + '</b><small>' + esc(e.name) + ' · लक्ष्य हिंदी ' + e.target.hi + ' / English ' + e.target.en + ' WPM · ' + e.min + ' मिनट</small></div><span class="ay-c">' + ts.length + ' टेस्ट</span></div>' +
+        '<div class="xgrid">' + (shown.map(testCard).join("") || '<div class="empty">इस परीक्षा और चुने गए लेआउट में अभी टेस्ट उपलब्ध नहीं हैं।</div>') + '</div>' + pager + '</section>' +
+        '<section class="ay-other"><h3>' + esc(a.short) + ' की अन्य परीक्षाएँ</h3><label for="ayOther">दूसरी परीक्षा चुनें</label><select id="ayOther">' + other + '</select></section>';
+    }
+    html('<div class="ay-crumb"><a href="#/">होम</a> / <a href="#/exams">Course Selection</a> / ' + esc(a.short) + '</div>' +
+      '<div class="ay-head t-' + a.tint + '"><span class="ac-ini lg">' + a.ini + '</span><div><h1>' + esc(a.short) + '</h1><p>' + esc(a.name) + ' · ' + a.posts.length + ' परीक्षाएँ · ' + aTests(a).length + ' टेस्ट</p></div>' + mascot("tiny ay-m", true) + '</div>' +
+      '<div class="seg ay-seg" id="ayl"><button data-l="" class="on">सभी</button><button data-l="kruti">कृतिदेव</button><button data-l="inscript">मंगल</button><button data-l="en">English</button></div><div id="ayb">' + body() + '</div><h2 class="s-h3">दूसरे Course</h2>' + aGrid(a.id));
+    function refresh() { $("ayb").innerHTML = body(); bind(); }
+    function bind() {
+      [].forEach.call(document.querySelectorAll("#ayb [data-post]"), function (b) {
+        b.onclick = function () { selected = Number(this.getAttribute("data-post")); page = 1; refresh(); };
+      });
+      [].forEach.call(document.querySelectorAll("#ayb [data-page]"), function (b) {
+        b.onclick = function () { page = Number(this.getAttribute("data-page")); refresh(); };
+      });
+      var other = $("ayOther");
+      if (other) other.onchange = function () { selected = Number(this.value); page = 1; refresh(); };
+    }
+    [].forEach.call(document.querySelectorAll("#ayl button"), function (b) {
+      b.onclick = function () {
+        lay = this.getAttribute("data-l"); page = 1;
+        [].forEach.call(document.querySelectorAll("#ayl button"), function (x) { x.classList.toggle("on", x === b); });
+        refresh();
+      };
+    });
+    bind();
   };
   VIEWS.results = function () {
     var u = user();

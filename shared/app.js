@@ -808,7 +808,7 @@
   };
   VIEWS.mock = function (id, entitlementChecked) {
     var m = mock(id); if (!m) return VIEWS.notfound();
-    if(!entitlementChecked){return subscriptionGate("सभी Mock Tests और All India Rank", "#/mocks", function(){VIEWS.mock(id,true);});}
+    if(!entitlementChecked){var mu=user(),today=new Date().toDateString(),freeUsed=mockAttempts().some(function(a){return a.at&&new Date(a.at).toDateString()===today&&(mu?a.user===mu.id:!a.user);});if(!freeUsed){getActivePlan(function(plan){if(plan){VIEWS.mock(id,true);}else{VIEWS.mock(id,true);}});if(!mu){VIEWS.mock(id,true);}else if(!freeUsed){VIEWS.mock(id,true);}return;}return subscriptionGate("Premium में सभी Mock Tests और All India Rank उपलब्ध हैं। Free plan में प्रतिदिन 1 Mock Test मिलता है।", "#/mocks", function(){VIEWS.mock(id,true);});}
     var u = user();
     html(head(esc(m.title), esc(m.en || ""), '<a href="#/">होम</a> / <a href="#/mocks">मॉक टेस्ट</a> / ' + esc(m.title)) +
       '<div class="grid g2 pre"><div class="card pad"><span class="kicker">निर्देश</span><h2>टेस्ट शुरू करने से पहले पढ़ें</h2><div class="kv-band in"><div><span>प्रश्न</span><b>' + m.qs.length + "</b></div><div><span>समय</span><b>" + m.min + " मिनट</b></div><div><span>सही उत्तर</span><b>+" + m.plus + "</b></div><div><span>गलत उत्तर</span><b>−" + m.minus + "</b></div></div>" +

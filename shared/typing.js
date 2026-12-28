@@ -207,6 +207,11 @@
       if (self.opt.onTick) self.opt.onTick(self.total - self.elapsed, self.live());
       if (self.elapsed >= self.total) self.finish("time");
     }, 250);
+    // Backup deadline for browsers that throttle interval callbacks.
+    this.deadlineTimer = setTimeout(function () {
+      self.elapsed = self.total;
+      self.finish("time");
+    }, this.total * 1000);
     if (this.opt.onStart) this.opt.onStart();
   };
   Engine.prototype.mapChar = function (ch) {
@@ -311,6 +316,7 @@
   Engine.prototype.finish = function (why) {
     if (this.finished) return; this.finished = true;
     clearInterval(this.timer);
+    clearTimeout(this.deadlineTimer);
     if (this.started) this.elapsed = Math.min(this.total, (Date.now() - this.t0) / 1000);
     var c = compare(this.passage, this.text, this.ahcRule || this.opt.cpctRule, this.sscRule);
     if(this.paragraphSlips){if(this.ahcRule)c.full+=this.paragraphSlips;else c.half+=this.paragraphSlips;}
@@ -336,7 +342,7 @@
     if (this.opt.onFinish) this.opt.onFinish(res);
     return res;
   };
-  Engine.prototype.destroy = function () { clearInterval(this.timer); if(this._updateFrame){(window.cancelAnimationFrame||clearTimeout)(this._updateFrame);this._updateFrame=null;} this._updateQueued=false; this.finished = true; if (this.ac) this.ac.abort(); };
+  Engine.prototype.destroy = function () { clearInterval(this.timer); clearTimeout(this.deadlineTimer); if(this._updateFrame){(window.cancelAnimationFrame||clearTimeout)(this._updateFrame);this._updateFrame=null;} this._updateQueued=false; this.finished = true; if (this.ac) this.ac.abort(); };
 
   /* ---------- Helpers for pages ---------- */
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }

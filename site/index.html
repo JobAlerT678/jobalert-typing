@@ -2194,8 +2194,22 @@ JASite.init({ns:"s1",simple:true,theme:"light",brand:{name:"JobAlertTyping"}});
     min-height:68px!important;
     padding:11px 14px!important;
   }
-  .jd-feature-grid{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:12px!important}
-  .jd-feature{min-height:0!important;width:100%!important}
+  .jd-feature-grid{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:8px!important}
+  .jd-feature{
+    display:grid!important;
+    grid-template-columns:30px minmax(0,1fr) auto!important;
+    grid-template-rows:auto auto!important;
+    align-items:center!important;
+    column-gap:10px!important;
+    row-gap:1px!important;
+    min-height:0!important;
+    width:100%!important;
+    padding:8px 12px!important;
+  }
+  .jd-feature-ic{grid-column:1!important;grid-row:1 / span 2!important;width:29px!important;height:29px!important;margin:0!important}
+  .jd-feature b{grid-column:2!important;grid-row:1!important;font-size:13px!important;line-height:1.25!important}
+  .jd-feature p{grid-column:2!important;grid-row:2!important;margin:1px 0 0!important;font-size:11px!important;line-height:1.25!important}
+  .jd-feature small{grid-column:3!important;grid-row:1 / span 2!important;margin:0!important;padding:4px 7px!important;font-size:9px!important}
   .jd-room-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
   .jd-hero .wrap,.s-sec.wrap{max-width:1240px!important;width:calc(100% - 48px)!important}
 }

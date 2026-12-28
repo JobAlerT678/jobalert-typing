@@ -1752,7 +1752,7 @@ body:has(.s-ftr) .bnav{margin-top:0!important}
 .s-bks .bm-c{
  position:relative;overflow:hidden;
  transform-origin:50% 75%;
- animation:jaBookFloat 4.8s ease-in-out infinite;
+ animation:jaBookFloat 9s cubic-bezier(.4,0,.2,1) infinite;
  transition:box-shadow .35s ease,border-color .35s ease;
 }
 .s-bks .bm-c:nth-child(4n+1){animation-delay:-.4s}
@@ -1774,8 +1774,12 @@ body:has(.s-ftr) .bnav{margin-top:0!important}
 .s-bks .bm-c:nth-child(3n) .bm-img img{animation-delay:-4s}
 .s-bks .bm-c:hover{animation-play-state:paused;box-shadow:0 12px 28px rgba(35,75,110,.2)}
 @keyframes jaBookFloat{
- 0%,100%{transform:translateY(0) rotateY(-1.5deg) rotateZ(-.35deg)}
- 50%{transform:translateY(-9px) rotateY(1.5deg) rotateZ(.35deg)}
+ 0%,30%,100%{transform:translateY(0) rotateY(0deg) rotateZ(-.35deg)}
+ 38%{transform:translateY(-4px) rotateY(90deg) rotateZ(0deg)}
+ 46%{transform:translateY(-8px) rotateY(180deg) rotateZ(.35deg)}
+ 54%{transform:translateY(-4px) rotateY(270deg) rotateZ(0deg)}
+ 62%{transform:translateY(0) rotateY(360deg) rotateZ(-.35deg)}
+ 78%{transform:translateY(-5px) rotateY(360deg) rotateZ(.2deg)}
 }
 @keyframes jaBookShine{
  0%,58%{left:-75%;opacity:0}
@@ -1788,7 +1792,7 @@ body:has(.s-ftr) .bnav{margin-top:0!important}
 }
 @media(max-width:640px){
  .s-bks .bm{padding-top:13px;padding-bottom:20px}
- .s-bks .bm-c{animation-duration:4.4s}
+ .s-bks .bm-c{animation-duration:8.4s}
 }
 @media(prefers-reduced-motion:reduce){
  .s-bks .bm-c,.s-bks .bm-c::after,.s-bks .bm-img img{animation:none!important}
@@ -1830,7 +1834,7 @@ body:has(.s-ftr) .bnav{margin-top:0!important}
 <script src="../shared/passages.js?v=39"></script>
 <script src="../shared/typing.js?v=41"></script>
 <script src="../shared/mocks.js?v=31"></script>
-<script src="../shared/app.js?v=106"></script>
+<script src="../shared/app.js?v=107"></script>
 <script>
 JASite.init({ns:"s1",simple:true,theme:"light",brand:{name:"JobAlertTyping"}});
 (function(){

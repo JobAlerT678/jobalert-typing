@@ -1349,7 +1349,7 @@
         if(type==="typing-test"&&!selectedTest){toast("मौजूदा Typing Test चुनें");return;}
         if(type==="new-passage"){
           var examId=String(fd.get("newExam")||""),language=String(fd.get("newLang")||"hi"),passageText=String(fd.get("newPassageText")||"").trim(),courseExam={c1:"paid-c1",c2:"paid-c2",c3:"paid-c3",c4:"paid-c4"}[courseId];if(courseExam)examId=courseExam;var ex=exam(examId);
-          if(!ex||!passageText){toast("परीक्षा और पूरा Passage भरें");return;}
+          if(!ex||!passageText){toast("Paid Course और पूरा Passage भरें");return;}var passageWordCount=passageText.split(/\s+/).filter(Boolean).length;if(courseExam&&(passageWordCount<450||passageWordCount>550)){toast("Paid Course passage 450–550 शब्द का रखें (लगभग 500 शब्द)। अभी "+passageWordCount+" शब्द हैं।");return;}
           var layout=(ex.layouts||[]).filter(function(l){return langOf(l)===language;})[0];
           if(!layout){toast("इस परीक्षा में चुनी हुई भाषा उपलब्ध नहीं है");return;}
           var pid="batch-"+uid(),p={id:pid,custom:true,title:title||"New Passage",lang:language,text:passageText.replace(/\\s+/g," "),exams:[examId],min:ex.min};

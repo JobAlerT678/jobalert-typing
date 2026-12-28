@@ -1009,7 +1009,7 @@
   /* ---------- course enrollment ---------- */
   VIEWS.enroll = function (courseId) {
     var u=user(), c=allCourses().filter(function(x){return x.id===courseId;})[0], db=liveDb();
-    if(!u){toast("Enrollment के लिए पहले Login करें");go("#/login");return;}
+    if(!u){toast("Enrollment के लिए पहले Login करें");go("#/login");return;} if(u.admin){html(head("Admin Course Access","Admin खाते के लिए सभी Paid Courses स्वतः उपलब्ध हैं।",'<a href="#/courses">Courses</a> / Admin Access')+'<div class="card pad" style="max-width:680px;margin:18px auto"><div class="notice-ok">आप Admin के रूप में लॉगिन हैं। आपको payment, UTR या approval request भेजने की जरूरत नहीं है।</div><a class="btn btn-p block" href="#/batches">सभी Paid Batches खोलें</a></div>');return;}
     function renderCourse(course){
       if(!course||course.active===false){VIEWS.notfound();return;}
       html(head("Course Enrollment","भुगतान का विवरण भरकर आवेदन भेजें। Admin की मंजूरी के बाद course access मिलेगा।",'<a href="#/">होम</a> / <a href="#/courses">Courses</a> / Enrollment')+

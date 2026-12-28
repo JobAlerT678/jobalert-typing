@@ -1340,6 +1340,21 @@
         if(!courseId){toast("Course चुनें");return;}
         var selectedTest=type==="typing-test"?test(testId):null;
         if(type==="typing-test"&&!selectedTest){toast("मौजूदा Typing Test चुनें");return;}
+        if(type==="new-passage"){
+          var examId=String(fd.get("newExam")||""),language=String(fd.get("newLang")||"hi"),passageText=String(fd.get("newPassageText")||"").trim(),ex=exam(examId);
+          if(!ex||!passageText){toast("परीक्षा और पूरा Passage भरें");return;}
+          var layout=(ex.layouts||[]).filter(function(l){return langOf(l)===language;})[0];
+          if(!layout){toast("इस परीक्षा में चुनी हुई भाषा उपलब्ध नहीं है");return;}
+          var pid="batch-"+uid(),p={id:pid,custom:true,title:title||"New Passage",lang:language,text:passageText.replace(/\\s+/g," "),exams:[examId],min:ex.min};
+          var local=get("passages",[]);local.push(p);put("passages",local);
+          saveAdminContent().then(function(ok){
+            if(!ok){toast("Passage cloud में save नहीं हुआ; Firestore Rules जाँचें।");return;}
+            var made=tests().filter(function(t){return t.exam===examId&&t.pid===pid&&t.layout===layout;})[0];
+            if(!made){toast("Passage save हुआ, लेकिन Test generate नहीं हुआ।");return;}
+            var item={courseId:courseId,type:"typing-test",title:made.title,sectionTitle:String(fd.get("sectionTitle")||"General").trim()||"General",description:String(fd.get("description")||"").trim(),url:"",testId:made.id,order:+fd.get("order")||0,active:true,createdAt:new Date().toISOString(),createdBy:u.id};
+            bcdb.collection("typing_site_course_content").add(item).then(function(){toast("नया Passage/Test Course में जोड़ दिया गया");bcform.reset();updateBatchTestPicker();loadBatchContent();}).catch(function(e){toast("Passage save हुआ, Batch link नहीं जुड़ा: "+(e.code||e.message));});
+          });return;
+        }
         if(type!=="typing-test"&&!title){toast("Title भरें");return;}
         if((type==="pdf"||type==="video"||type==="link")&&!url){toast("इस Content के लिए URL भरें");return;}
         if(type==="typing-test")title=title||selectedTest.title;

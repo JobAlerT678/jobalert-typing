@@ -178,6 +178,7 @@
     });
     ta.addEventListener("keydown", function (e) {
       if (self.finished) { e.preventDefault(); return; }
+      if (self.opt.ahcRule && (e.key === "Delete" || e.key === "Insert" || /^F(?:[1-9]|1[0-2])$/.test(e.key))) e.preventDefault();
       if (/^(Arrow|Home|End|PageUp|PageDown)/.test(e.key) && !self.opt.allowArrows) e.preventDefault();
       if ((e.ctrlKey || e.metaKey) && /^[azxcv]$/i.test(e.key)) e.preventDefault();
       if (e.key === "Tab") e.preventDefault();

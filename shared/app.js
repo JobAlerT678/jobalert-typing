@@ -78,7 +78,11 @@
     { id: "police-si-confidential", name: "UP Police SI (गोपनीय)", en: "SI Confidential Typing", icon: "shield", layouts: ["inscript", "en"], min: 15, target: { hi: 25, en: 30 }, policeType: "confidential", about: "हिंदी 25 WPM, English 30 WPM और अलग हिंदी shorthand dictation 80 WPM; typing अभ्यास में 15 मिनट, हिंदी 400 और English 500 शब्द।" },
     { id: "deo", name: "Data Entry Operator", en: "DEO Speed Test", icon: "chart", layouts: ["en", "inscript"], min: 15, target: { hi: 25, en: 35 }, about: "डेटा एंट्री ऑपरेटर पदों के लिए तेज़ और शुद्ध टाइपिंग।" },
     { id: "endurance", name: "20 मिनट Endurance", en: "Long Passage Test", icon: "clock", layouts: ["kruti", "inscript", "en"], min: 20, target: { hi: 30, en: 35 }, about: "लंबा टेस्ट, बड़ा पैसेज। तेज़ टाइपिस्ट भी 20 मिनट में पूरा पैसेज नहीं कर पाता।" },
-    { id: "practice", hidden: true, name: "फ्री प्रैक्टिस", en: "Free Practice", icon: "zap", layouts: ["kruti", "inscript", "en"], min: 10, target: { hi: 25, en: 30 }, about: "अपनी पसंद के समय वाला अभ्यास।" }
+    { id: "practice", hidden: true, name: "फ्री प्रैक्टिस", en: "Free Practice", icon: "zap", layouts: ["kruti", "inscript", "en"], min: 10, target: { hi: 25, en: 30 }, about: "अपनी पसंद के समय वाला अभ्यास।" },
+    { id: "paid-c1", hidden: true, name: "Paid Course · Typing Master", en: "Course-only", icon: "lock", layouts: ["en", "inscript"], min: 10, target: { hi: 25, en: 30 } },
+    { id: "paid-c2", hidden: true, name: "Paid Course · Court Clerk", en: "Course-only", icon: "lock", layouts: ["en", "inscript"], min: 10, target: { hi: 25, en: 30 } },
+    { id: "paid-c3", hidden: true, name: "Paid Course · Mock Series", en: "Course-only", icon: "lock", layouts: ["en", "inscript"], min: 10, target: { hi: 25, en: 30 } },
+    { id: "paid-c4", hidden: true, name: "Paid Course · Complete Combo", en: "Course-only", icon: "lock", layouts: ["en", "inscript"], min: 10, target: { hi: 25, en: 30 } }
   ];
   var FAQ = [
     ["क्या टाइपिंग टेस्ट मोबाइल पर चलेगा?", "हाँ, पूरी साइट मोबाइल पर खुलती है। English टेस्ट और मॉक टेस्ट मोबाइल पर दिए जा सकते हैं। हिंदी कृतिदेव और मंगल का असली अभ्यास कंप्यूटर कीबोर्ड पर बेहतर रहता है।"],
@@ -1332,9 +1336,10 @@
         bctest.parentElement.hidden=!show;
         ["batchNewExamWrap","batchNewLangWrap","batchNewTextWrap"].forEach(function(id){var el=$(id);if(el)el.hidden=!create;});
         if(show){var ts=visibleTests();bctest.innerHTML='<option value="">Typing Test चुनें</option>'+ts.map(function(t){return '<option value="'+esc(t.id)+'">'+esc(t.title)+" · "+esc((exam(t.exam)||{}).name||t.exam)+" · "+esc(t.layout)+"</option>";}).join("");}
-        if(create){var es=$("batchNewExam");if(es&&es.options.length===1)es.innerHTML='<option value="">परीक्षा चुनें</option>'+shownExams().map(function(e){return '<option value="'+esc(e.id)+'">'+esc(e.name)+'</option>';}).join("");}
+        if(create){var es=$("batchNewExam"),course=String(bcselect&&bcselect.value||""),courseExam={c1:"paid-c1",c2:"paid-c2",c3:"paid-c3",c4:"paid-c4"}[course];if(es)es.innerHTML=courseExam?'<option value="'+courseExam+'">केवल इस Paid Course के लिए</option>':'<option value="">पहले Paid Course चुनें</option>';}
       }
       if(bctype)bctype.onchange=updateBatchTestPicker;
+      if(bcselect)bcselect.onchange=updateBatchTestPicker;
       updateBatchTestPicker();
       if(bcform)bcform.onsubmit=function(ev){
         ev.preventDefault();
@@ -1343,7 +1348,7 @@
         var selectedTest=type==="typing-test"?test(testId):null;
         if(type==="typing-test"&&!selectedTest){toast("मौजूदा Typing Test चुनें");return;}
         if(type==="new-passage"){
-          var examId=String(fd.get("newExam")||""),language=String(fd.get("newLang")||"hi"),passageText=String(fd.get("newPassageText")||"").trim(),ex=exam(examId);
+          var examId=String(fd.get("newExam")||""),language=String(fd.get("newLang")||"hi"),passageText=String(fd.get("newPassageText")||"").trim(),courseExam={c1:"paid-c1",c2:"paid-c2",c3:"paid-c3",c4:"paid-c4"}[courseId];if(courseExam)examId=courseExam;var ex=exam(examId);
           if(!ex||!passageText){toast("परीक्षा और पूरा Passage भरें");return;}
           var layout=(ex.layouts||[]).filter(function(l){return langOf(l)===language;})[0];
           if(!layout){toast("इस परीक्षा में चुनी हुई भाषा उपलब्ध नहीं है");return;}

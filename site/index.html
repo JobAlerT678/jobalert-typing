@@ -1818,6 +1818,18 @@ body:has(.s-ftr) .bnav{margin-top:0!important}
  .bnav{top:62px!important}
 }
 
+
+/* Home quick selector is followed immediately by search and daily live card */
+.jd-hero-copy .jd-search-wrap.jd-search-in-hero{
+ grid-column:auto!important;
+ width:100%!important;
+ max-width:760px!important;
+ margin:14px 0 4px!important;
+ padding-top:0!important;
+}
+.jd-hero-copy .jd-search-wrap .jd-search{margin:0!important;max-width:100%!important}
+.jd-hero-copy .jd-search-wrap .jd-live{margin:10px 0 0!important;max-width:100%!important}
+
 </style>
 </head>
 <body>
@@ -1854,7 +1866,7 @@ body:has(.s-ftr) .bnav{margin-top:0!important}
 <script src="../shared/passages.js?v=39"></script>
 <script src="../shared/typing.js?v=41"></script>
 <script src="../shared/mocks.js?v=31"></script>
-<script src="../shared/app.js?v=109"></script>
+<script src="../shared/app.js?v=110"></script>
 <script>
 JASite.init({ns:"s1",simple:true,theme:"light",brand:{name:"JobAlertTyping"}});
 (function(){

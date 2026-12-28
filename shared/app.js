@@ -957,16 +957,26 @@
   /* ---------- paid course batches ---------- */
   VIEWS.batches = function(){
     var u=user();if(!u)return VIEWS.login("batches");
-    html(head("My Batches","आपके approved paid courses और course-wise study material.",'<a href="#/dashboard">Dashboard</a> / My Batches')+'<div id="myBatchesRoot" class="grid g2"><div class="card pad">आपके batches लोड हो रहे हैं…</div></div>');
+    var admin=!!(u.role==="owner"||hasAdminPermission(u,"content"));
+    html(head("My Batches",admin?"Admin Content Access · सभी Paid Courses के batches.":"आपके approved paid courses और course-wise study material.",'<a href="#/dashboard">Dashboard</a> / My Batches')+'<div id="myBatchesRoot" class="grid g2"><div class="card pad">Paid batches लोड हो रहे हैं…</div></div>');
     var db=liveDb(),root=$("myBatchesRoot");if(!db||!root){if(root)root.textContent="Firebase connection उपलब्ध नहीं है।";return;}
-    db.collection("typing_site_course_access").where("userId","==",u.id).get().then(function(snap){
-      var active=snap.docs.map(function(d){return Object.assign({id:d.id},d.data()||{});}).filter(function(x){return x.status==="active";});
+    function renderGroups(groups){
+      if(!groups.length){root.innerHTML='<div class="card pad">अभी इस course में कोई content प्रकाशित नहीं है। Admin Panel → Batch Content से सामग्री जोड़ें।</div>';return;}
+      root.innerHTML=(admin?'<div class="notice-ok" style="grid-column:1/-1">Admin के लिए approval आवश्यक नहीं है। सभी paid course content यहाँ उपलब्ध है।</div>':"")+groups.map(function(g){var sections={};g.items.sort(function(a,b){return (+a.order||0)-(+b.order||0);}).forEach(function(x){var k=x.sectionTitle||"General";(sections[k]||(sections[k]=[])).push(x);});return '<section class="card pad"><h2>'+esc(g.access.courseTitle||g.access.courseId)+'</h2><span class="badge ok">'+(admin?"Admin Access":"Active Access")+'</span>'+Object.keys(sections).map(function(k){return '<div class="sec"><h3>'+esc(k)+'</h3>'+sections[k].map(function(x){var href=x.url||"",label=x.type==="pdf"?"PDF खोलें":x.type==="video"?"Video देखें":x.type==="link"?"Open Link":"पढ़ें";var action=x.type==="typing-test"&&x.testId?'<a class="btn btn-p sm" href="#/test/'+encodeURIComponent(x.testId)+'">टेस्ट शुरू करें</a>':(href?'<a class="btn btn-g sm" href="'+esc(href)+'" target="_blank" rel="noopener">'+label+'</a>':"");return '<article class="card pad" style="margin:7px 0"><b>'+esc(x.title)+'</b>'+(x.description?'<p>'+esc(x.description)+'</p>':"")+action+'</article>';}).join("")+'</div>';}).join("")+'</section>';}).join("");
+    }
+    function loadFor(active){
       if(!active.length){root.innerHTML='<div class="card pad">अभी कोई active paid batch नहीं है। Course approval के बाद यहाँ सामग्री दिखेगी। <a class="btn btn-p sm" href="#/courses">Paid Courses देखें</a></div>';return;}
-      return Promise.all(active.map(function(a){return db.collection("typing_site_course_content").where("courseId","==",a.courseId).where("active","==",true).get().then(function(q){return {access:a,items:q.docs.map(function(d){return Object.assign({id:d.id},d.data()||{});})};});})).then(function(groups){
-        root.innerHTML=groups.map(function(g){var sections={};g.items.sort(function(a,b){return (+a.order||0)-(+b.order||0);}).forEach(function(x){var k=x.sectionTitle||"General";(sections[k]||(sections[k]=[])).push(x);});return '<section class="card pad"><h2>'+esc(g.access.courseTitle||g.access.courseId)+'</h2><span class="badge ok">Active Access</span>'+Object.keys(sections).map(function(k){return '<div class="sec"><h3>'+esc(k)+'</h3>'+sections[k].map(function(x){var href=x.url||"",label=x.type==="pdf"?"PDF खोलें":x.type==="video"?"Video देखें":x.type==="link"?"Open Link":"पढ़ें";var action=x.type==="typing-test"&&x.testId?'<a class="btn btn-p sm" href="#/test/'+encodeURIComponent(x.testId)+'">टेस्ट शुरू करें</a>':(href?'<a class="btn btn-g sm" href="'+esc(href)+'" target="_blank" rel="noopener">'+label+'</a>':"");return '<article class="card pad" style="margin:7px 0"><b>'+esc(x.title)+'</b>'+(x.description?'<p>'+esc(x.description)+'</p>':"")+action+'</article>';}).join("")+'</div>';}).join("")+'</section>';}).join("");
-      });
-    }).catch(function(e){root.textContent="Batch content लोड नहीं हुआ: "+(e.code||e.message);});
-
+      Promise.all(active.map(function(a){return db.collection("typing_site_course_content").where("courseId","==",a.courseId).where("active","==",true).get().then(function(q){return {access:a,items:q.docs.map(function(d){return Object.assign({id:d.id},d.data()||{});})};});})).then(renderGroups).catch(function(e){root.textContent="Batch content लोड नहीं हुआ: "+(e.code||e.message)+" · Admin का Content permission और Firestore rules जाँचें।";});
+    }
+    if(admin){
+      db.collection("typing_site_courses").get().then(function(snap){
+        var courses=snap.docs.map(function(d){var x=d.data()||{};return {courseId:d.id,courseTitle:x.title||x.t||d.id};});
+        if(!courses.length)courses=allCourses().filter(function(x){return x.active!==false;}).map(function(x){return {courseId:x.id,courseTitle:x.t};});
+        loadFor(courses);
+      }).catch(function(e){root.textContent="Paid course list लोड नहीं हुई: "+(e.code||e.message);});
+    }else{
+      db.collection("typing_site_course_access").where("userId","==",u.id).get().then(function(snap){loadFor(snap.docs.map(function(d){return Object.assign({id:d.id},d.data()||{});}).filter(function(x){return x.status==="active";}));}).catch(function(e){root.textContent="Course access लोड नहीं हुआ: "+(e.code||e.message);});
+    }
   };
   /* ---------- jobs ---------- */
   VIEWS.jobs = function (cat) {

@@ -2097,5 +2097,78 @@ JASite.init({ns:"s1",simple:true,theme:"light",brand:{name:"JobAlertTyping"}});
   else showWelcome();
 })();
 </script>
+
+<style>
+/* Lipibot floating typing mascot — styles are fully scoped to avoid changing site UI */
+#lipibot-widget{position:fixed;right:12px;bottom:12px;width:144px;height:144px;z-index:850;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent}
+#lipibot-widget svg{width:100%;height:100%;overflow:visible}
+#lipibot-widget .lipibot-bubble{position:absolute;bottom:132px;left:50%;transform:translateX(-50%) translateY(8px) scale(.92);width:238px;max-width:calc(100vw - 32px);background:#fff;color:#1e293b;padding:10px 13px;border-radius:14px;font:500 13px/1.45 'Segoe UI',system-ui,sans-serif;text-align:center;box-shadow:0 8px 24px rgba(15,23,42,.16);border:1px solid #e2e8f0;opacity:0;pointer-events:none;transition:all .3s cubic-bezier(.34,1.56,.64,1)}
+#lipibot-widget .lipibot-bubble:after{content:"";position:absolute;bottom:-7px;left:50%;transform:translateX(-50%) rotate(45deg);width:12px;height:12px;background:#fff;border-right:1px solid #e2e8f0;border-bottom:1px solid #e2e8f0}
+#lipibot-widget.is-waving .lipibot-bubble{opacity:1;transform:translateX(-50%) translateY(0) scale(1)}
+#lipibot-widget .lipibot-letters{position:absolute;top:62px;left:0;width:100%;height:40px;pointer-events:none;z-index:5}
+#lipibot-widget .lipibot-key{position:absolute;font:700 11px/1.3 system-ui,sans-serif;color:#2563eb;background:#fff;border:1px solid #cbd5e1;border-radius:5px;padding:2px 5px;box-shadow:0 3px 8px rgba(15,23,42,.08);opacity:0;animation:lipibotFloat 1.8s ease-out infinite}
+#lipibot-widget .lipibot-a{left:26%;animation-delay:0s}#lipibot-widget .lipibot-s{left:42%;animation-delay:.45s}#lipibot-widget .lipibot-d{left:56%;animation-delay:.9s}#lipibot-widget .lipibot-f{left:68%;animation-delay:1.35s}
+#lipibot-widget.is-waving .lipibot-key{animation:none;opacity:0}
+#lipibot-widget .lipibot-hand-left{transform-origin:95px 158px;animation:lipibotType .3s ease-in-out infinite alternate}
+#lipibot-widget .lipibot-hand-right{transform-origin:145px 158px;animation:lipibotType .3s ease-in-out infinite alternate-reverse}
+#lipibot-widget.is-waving .lipibot-hand-right{animation:lipibotWave .45s ease-in-out 5 alternate;transform-origin:158px 132px}
+#lipibot-widget.is-waving .lipibot-hand-left{animation:none}
+#lipibot-widget .lipibot-head{transform-origin:120px 115px;animation:lipibotBob 1.6s ease-in-out infinite}
+#lipibot-widget.is-waving .lipibot-head{animation:none;transform:rotate(-4deg) translateY(-2px)}
+#lipibot-widget .lipibot-ear-left{transform-origin:100px 68px;animation:lipibotEarL 3s ease-in-out infinite}
+#lipibot-widget .lipibot-ear-right{transform-origin:140px 68px;animation:lipibotEarR 3s ease-in-out infinite}
+#lipibot-widget .lipibot-eyes{transform-origin:120px 92px;animation:lipibotBlink 2s infinite}
+#lipibot-widget .lipibot-glow{animation:lipibotPulse 1.5s ease-in-out infinite alternate}
+@keyframes lipibotFloat{0%{opacity:0;transform:translateY(28px) scale(.75)}20%{opacity:1;transform:translateY(14px) scale(1)}80%{opacity:.9;transform:translateY(-16px) scale(1.05)}100%{opacity:0;transform:translateY(-30px) scale(.9)}}
+@keyframes lipibotType{to{transform:translateY(-4px)}}
+@keyframes lipibotWave{0%{transform:translate(16px,-42px) rotate(-18deg)}100%{transform:translate(20px,-48px) rotate(18deg)}}
+@keyframes lipibotBob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(2px) rotate(1.2deg)}}
+@keyframes lipibotEarL{0%,85%,100%{transform:rotate(0)}92%{transform:rotate(-6deg)}}
+@keyframes lipibotEarR{0%,80%,100%{transform:rotate(0)}88%{transform:rotate(6deg)}}
+@keyframes lipibotBlink{0%,88%,100%{transform:scaleY(1)}94%{transform:scaleY(.1)}}
+@keyframes lipibotPulse{to{opacity:1}}
+@media(max-width:600px){#lipibot-widget{right:5px;bottom:6px;width:112px;height:112px}#lipibot-widget .lipibot-bubble{bottom:103px;width:220px;font-size:12px}}
+@media(prefers-reduced-motion:reduce){#lipibot-widget *{animation:none!important;transition:none!important}}
+</style>
+<div id="lipibot-widget" role="button" tabindex="0" aria-label="Lipibot typing assistant" title="Lipibot से मिलिए">
+  <div class="lipibot-bubble">Hii! मैं हूँ Lipibot. चलिए, मिलकर टाइपिंग प्रैक्टिस करते हैं।</div>
+  <div class="lipibot-letters" aria-hidden="true"><span class="lipibot-key lipibot-a">a</span><span class="lipibot-key lipibot-s">s</span><span class="lipibot-key lipibot-d">d</span><span class="lipibot-key lipibot-f">f</span></div>
+  <svg viewBox="0 0 240 240" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <ellipse cx="120" cy="204" rx="74" ry="10" fill="#e2e8f0"/>
+    <path d="M78 175C78 142 96 128 120 128C144 128 162 142 162 175V186H78V175Z" fill="#3b82f6"/>
+    <path d="M104 129C109 138 131 138 136 129" stroke="#2563eb" stroke-width="3" stroke-linecap="round"/>
+    <g class="lipibot-head">
+      <g class="lipibot-ear-left"><ellipse cx="101" cy="42" rx="11" ry="29" transform="rotate(-10 101 42)" fill="#fff" stroke="#cbd5e1" stroke-width="2"/><ellipse cx="102" cy="44" rx="5.5" ry="20" transform="rotate(-10 102 44)" fill="#fda4af"/></g>
+      <g class="lipibot-ear-right"><ellipse cx="139" cy="42" rx="11" ry="29" transform="rotate(10 139 42)" fill="#fff" stroke="#cbd5e1" stroke-width="2"/><ellipse cx="138" cy="44" rx="5.5" ry="20" transform="rotate(10 138 44)" fill="#fda4af"/></g>
+      <rect x="86" y="64" width="68" height="58" rx="29" fill="#fff" stroke="#cbd5e1" stroke-width="2"/>
+      <g class="lipibot-eyes"><circle cx="106" cy="91" r="4" fill="#0f172a"/><circle cx="107.2" cy="89.8" r="1.2" fill="#fff"/><circle cx="134" cy="91" r="4" fill="#0f172a"/><circle cx="135.2" cy="89.8" r="1.2" fill="#fff"/></g>
+      <circle cx="96" cy="100" r="5" fill="#fb7185" opacity=".25"/><circle cx="144" cy="100" r="5" fill="#fb7185" opacity=".25"/>
+      <ellipse cx="120" cy="99" rx="4.5" ry="3" fill="#f43f5e"/>
+      <path d="M120 102V105M114 105C116 108 119 107.5 120 105C121 107.5 124 108 126 105" stroke="#0f172a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <g class="lipibot-hand-left"><path d="M84 148L96 164" stroke="#2563eb" stroke-width="14" stroke-linecap="round"/><circle cx="99" cy="166" r="8" fill="#fff" stroke="#cbd5e1" stroke-width="1.5"/></g>
+    <g class="lipibot-hand-right"><path d="M156 148L144 164" stroke="#2563eb" stroke-width="14" stroke-linecap="round"/><circle cx="141" cy="166" r="8" fill="#fff" stroke="#cbd5e1" stroke-width="1.5"/></g>
+    <g><rect x="64" y="176" width="112" height="8" rx="4" fill="#94a3b8"/><rect x="74" y="140" width="92" height="40" rx="6" fill="#334155"/><rect x="78" y="144" width="84" height="32" rx="3" fill="#0f172a"/><g class="lipibot-glow"><rect x="86" y="152" width="38" height="3" rx="1.5" fill="#38bdf8"/><rect x="86" y="159" width="54" height="3" rx="1.5" fill="#64748b"/><rect x="86" y="166" width="26" height="3" rx="1.5" fill="#34d399"/></g></g>
+    <rect x="42" y="184" width="156" height="6" rx="3" fill="#cbd5e1"/>
+  </svg>
+</div>
+<script>
+(function(){
+  var mascot=document.getElementById("lipibot-widget");
+  if(!mascot||mascot.dataset.ready)return;
+  mascot.dataset.ready="1";
+  var waveTimer,firstTimer;
+  function triggerHi(){
+    if(mascot.classList.contains("is-waving"))return;
+    mascot.classList.add("is-waving");
+    clearTimeout(waveTimer);
+    waveTimer=setTimeout(function(){mascot.classList.remove("is-waving");},3500);
+  }
+  mascot.addEventListener("click",triggerHi);
+  mascot.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();triggerHi();}});
+  firstTimer=setTimeout(triggerHi,2000);
+})();
+</script>
+
 </body>
 </html>

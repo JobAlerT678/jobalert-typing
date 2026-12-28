@@ -1326,13 +1326,7 @@
     return watchLiveCollection("typing_site_attempts",function(data,err){if(!el.isConnected)return;if(err){el.innerHTML='<div class="empty">Live speed board अभी उपलब्ध नहीं है। Firestore rules जाँचें।</div>';return;}var rows=resultRows(data);if(!rows.length){el.innerHTML='<div class="empty">अभी कोई वास्तविक typing result नहीं है। Login करके पहला टेस्ट दें।</div>';return;}bindTable(el,rows,per);});
   }
   function mascot(cls, wave) {
-    return '<svg class="mascot ja-brand-mark ' + (cls || "") + '" viewBox="0 0 160 170" aria-hidden="true">' +
-      '<circle cx="80" cy="82" r="65" fill="#10263a" stroke="#48d6bd" stroke-width="7"/>' +
-      '<circle cx="80" cy="82" r="53" fill="none" stroke="#b9e56a" stroke-width="2" stroke-dasharray="4 6"/>' +
-      '<text x="80" y="75" text-anchor="middle" font-family="Nunito,sans-serif" font-size="17" font-weight="900" letter-spacing=".4" fill="#f5fbff">JOB ALERT</text>' +
-      '<path d="M39 84h82" stroke="#48d6bd" stroke-width="2"/>' +
-      '<text x="80" y="105" text-anchor="middle" font-family="Nunito,sans-serif" font-size="14" font-weight="900" letter-spacing=".2" fill="#b9e56a">WALE BABA</text>' +
-      '<text x="80" y="135" text-anchor="middle" font-family="Nunito,sans-serif" font-size="9" font-weight="800" letter-spacing="2" fill="#b9cbd7">JOBALERT FAMILY</text></svg>';
+    return '<img class="mascot ja-brand-mark ' + (cls || "") + '" src="../assets/logo-mark.jpg" alt="JobAlert logo" loading="lazy">';
   }
   var KEYCAPS = '<div class="s-keys" aria-hidden="true"><span class="k1">क</span><span class="k2">A</span><span class="k3">म</span><span class="k4">⌫</span></div>';
   var TINTS = ["sky", "peach", "mint", "butter"];

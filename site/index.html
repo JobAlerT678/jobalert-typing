@@ -1669,6 +1669,61 @@ body:has(.s-ftr) .bnav{margin-top:0!important}
  .jd-search.s-search .btn{width:100%!important;min-height:43px!important}
 }
 
+
+/* Exam-wise quick selector, five-test pages and other-exams dropdown */
+.ay-choice{
+ margin:18px 0 16px;padding:17px;
+ border:1.5px solid #d5e2ec;border-radius:20px;
+ background:linear-gradient(145deg,#fff 0%,#f4f8ff 55%,#f1f8f4 100%);
+ box-shadow:0 8px 22px rgba(35,67,112,.07);
+}
+.ay-choice h2{margin:0 0 12px;color:#203a55;font-size:19px;font-weight:850}
+.ay-quick-list{display:flex;flex-wrap:wrap;gap:9px}
+.ay-quick-chip{
+ border:1.5px solid #d6e2ee!important;border-radius:999px!important;
+ padding:10px 15px!important;background:#fff!important;color:#38566f!important;
+ font:inherit!important;font-size:14px!important;font-weight:800!important;
+ box-shadow:0 3px 8px rgba(38,74,111,.06)!important;
+}
+.ay-quick-chip.on{
+ color:#fff!important;border-color:#3979b9!important;
+ background:linear-gradient(135deg,#4b8bc8,#3269a9)!important;
+ box-shadow:0 4px 10px rgba(39,93,151,.2)!important;
+}
+.ay-post{margin-top:12px}
+.ay-pager{
+ display:flex;align-items:center;justify-content:center;gap:14px;
+ margin:18px 0 24px;padding:10px;
+}
+.ay-pager button{
+ min-height:42px;padding:9px 16px;border-radius:13px;
+ border:1.5px solid #cbdceb;background:#f5f9ff;color:#2e6092;
+ font:inherit;font-weight:800;
+}
+.ay-pager button:disabled{opacity:.42}
+.ay-pager span{min-width:48px;text-align:center;color:#536b80;font-weight:850}
+.ay-other{
+ margin:22px 0 28px;padding:17px;
+ border:1.5px solid #d7e2e9;border-radius:19px;
+ background:linear-gradient(145deg,#fffdf7,#f3f7f4);
+}
+.ay-other h3{margin:0 0 10px;color:#24495a;font-size:18px}
+.ay-other label{display:block;margin-bottom:7px;color:#687d8c;font-size:13px;font-weight:750}
+.ay-other select{
+ width:100%;min-height:50px;padding:0 14px;border-radius:14px;
+ border:1.5px solid #d2e0e7;background:#fff;color:#29475b;
+ font:inherit;font-weight:700;
+}
+@media(max-width:520px){
+ .ay-choice{padding:14px;border-radius:17px}
+ .ay-choice h2{font-size:17px}
+ .ay-quick-list{gap:7px}
+ .ay-quick-chip{padding:9px 12px!important;font-size:13px!important}
+ .ay-pager{gap:9px}
+ .ay-pager button{padding:8px 12px;font-size:13px}
+ .ay-other{padding:14px}
+}
+
 </style>
 </head>
 <body>
@@ -1705,7 +1760,7 @@ body:has(.s-ftr) .bnav{margin-top:0!important}
 <script src="../shared/passages.js?v=39"></script>
 <script src="../shared/typing.js?v=41"></script>
 <script src="../shared/mocks.js?v=31"></script>
-<script src="../shared/app.js?v=103"></script>
+<script src="../shared/app.js?v=104"></script>
 <script>
 JASite.init({ns:"s1",simple:true,theme:"light",brand:{name:"JobAlertTyping"}});
 (function(){

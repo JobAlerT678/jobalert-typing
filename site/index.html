@@ -2061,7 +2061,7 @@ body::before,body::after,#app::before,#app::after{
 <script src="../shared/passages.js?v=39"></script>
 <script src="../shared/typing.js?v=43"></script>
 <script src="../shared/mocks.js?v=31"></script>
-<script src="../shared/app.js?v=126"></script>
+<script src="../shared/app.js?v=127"></script>
 <script>
 JASite.init({ns:"s1",simple:true,theme:"light",brand:{name:"JobAlertTyping"}});
 (function(){
@@ -2131,7 +2131,7 @@ JASite.init({ns:"s1",simple:true,theme:"light",brand:{name:"JobAlertTyping"}});
 @keyframes lipibotEarR{0%,80%,100%{transform:rotate(0)}88%{transform:rotate(6deg)}}
 @keyframes lipibotBlink{0%,88%,100%{transform:scaleY(1)}94%{transform:scaleY(.1)}}
 @keyframes lipibotPulse{to{opacity:1}}
-@media(min-width:601px){html>#lipibot-widget{position:fixed!important;top:clamp(520px,51vh,640px)!important;right:clamp(8px,3vw,36px)!important;bottom:auto!important;left:auto!important;width:clamp(350px,33vw,470px);height:clamp(350px,33vw,470px);transform:none!important;z-index:800!important;contain:layout style paint}#lipibot-widget .lipibot-bubble{bottom:calc(100% - 8px);width:290px;max-width:min(290px,calc(100vw - 24px));font-size:15px;padding:13px 16px}#lipibot-widget .lipibot-letters{top:44%;height:60px}#lipibot-widget .lipibot-key{font-size:14px;padding:3px 7px}}
+@media(min-width:601px){html>#lipibot-widget{position:absolute!important;bottom:auto!important;transform:none!important;z-index:800!important;contain:none!important;overflow:visible!important}#lipibot-widget .lipibot-bubble{bottom:calc(100% - 8px);width:290px;max-width:min(290px,calc(100vw - 24px));font-size:15px;padding:13px 16px}#lipibot-widget .lipibot-letters{top:44%;height:60px}#lipibot-widget .lipibot-key{font-size:14px;padding:3px 7px}}
 @media(max-width:600px){#lipibot-widget{position:fixed!important;right:8px;bottom:6px!important;top:auto!important;width:112px;height:112px}#lipibot-widget .lipibot-bubble{bottom:103px;width:220px;font-size:12px}}
 @media(prefers-reduced-motion:reduce){#lipibot-widget *{animation:none!important;transition:none!important}}
 
@@ -2241,21 +2241,25 @@ JASite.init({ns:"s1",simple:true,theme:"light",brand:{name:"JobAlertTyping"}});
   if(mascot.parentNode!==document.documentElement)document.documentElement.appendChild(mascot);
   function pinDesktopMascot(){
     if(window.matchMedia("(min-width:601px)").matches){
-      mascot.style.setProperty("position","fixed","important");
-      mascot.style.setProperty("top","clamp(520px,51vh,640px)","important");
-      mascot.style.setProperty("right","clamp(8px,3vw,36px)","important");
+      var vw=window.innerWidth||document.documentElement.clientWidth;
+      var vh=window.innerHeight||document.documentElement.clientHeight;
+      var sx=window.pageXOffset||document.documentElement.scrollLeft||0;
+      var sy=window.pageYOffset||document.documentElement.scrollTop||0;
+      var w=Math.max(350,Math.min(470,vw*.33));
+      var right=Math.max(8,Math.min(36,vw*.03));
+      var top=Math.max(520,Math.min(640,vh*.51));
+      mascot.style.setProperty("position","absolute","important");
+      mascot.style.setProperty("width",w+"px","important");
+      mascot.style.setProperty("height",w+"px","important");
+      mascot.style.setProperty("left",(sx+vw-w-right)+"px","important");
+      mascot.style.setProperty("top",(sy+top)+"px","important");
+      mascot.style.setProperty("right","auto","important");
       mascot.style.setProperty("bottom","auto","important");
-      mascot.style.setProperty("left","auto","important");
       mascot.style.setProperty("z-index","800","important");
       mascot.style.setProperty("transform","none","important");
+      mascot.style.setProperty("overflow","visible","important");
     } else {
-      mascot.style.removeProperty("top");
-      mascot.style.removeProperty("right");
-      mascot.style.removeProperty("bottom");
-      mascot.style.removeProperty("left");
-      mascot.style.removeProperty("position");
-      mascot.style.removeProperty("z-index");
-      mascot.style.removeProperty("transform");
+      ["top","right","bottom","left","position","z-index","transform","width","height","overflow"].forEach(function(k){mascot.style.removeProperty(k);});
     }
   }
   pinDesktopMascot();

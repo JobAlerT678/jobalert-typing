@@ -257,3 +257,8 @@ match /typing_site_course_content/{contentId} {
 A separate `storage.rules` file is included in this repository. It permits file reads only to Typing Owner/Admins with the `content` permission or students whose Typing course-access document is active. Upload, replace and delete are limited to those Typing content admins. These rules do not reference JobAlert App collections.
 
 **Important:** deploy the Firestore block and Storage rules in Firebase Console / Firebase CLI before using uploads. The website code cannot publish Firebase security rules automatically. The student file viewer uses authenticated Storage SDK reads rather than saving public download-token URLs, so Storage rules remain in the access path.
+
+
+### Storage CORS note
+
+The student file viewer uses Firebase Storage `getBlob()` so each file read is authenticated and checked against Storage Rules (instead of handing out long-lived download-token URLs). Configure the bucket's CORS policy to allow the deployed site origin(s) and the `GET` method before testing file downloads; without CORS, browsers may block the blob read even when Storage Rules allow it. Do not make the bucket or `typing-paid-courses/**` public.

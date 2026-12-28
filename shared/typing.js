@@ -212,6 +212,12 @@
     if (this.mode === "inscript") return Object.prototype.hasOwnProperty.call(INSCRIPT, ch) ? INSCRIPT[ch] : ch;
     return ch;
   };
+  Engine.prototype.updateBackspaceFloor = function () {
+    if (this.backspaceWindow !== 2) { this.backspaceFloor = 0; return; }
+    var re = /\S+/g, m, starts = [];
+    while ((m = re.exec(this.raw))) starts.push(m.index);
+    this.backspaceFloor = starts.length > 2 ? starts[starts.length - 2] : 0;
+  };
   Engine.prototype.insert = function (s) {
     if (this.finished || !s) return;
     this.start();
@@ -222,10 +228,7 @@
       this.raw += this.mode === "kruti" ? ch : this.mapChar(ch);
       this.keystrokes++;
     }
-    if(this.backspaceWindow===2){
-      var re=/\S+/g,m,starts=[];while((m=re.exec(this.raw)))starts.push(m.index);
-      if(starts.length>2)this.backspaceFloor=Math.max(this.backspaceFloor,starts[starts.length-2]);
-    }
+    this.updateBackspaceFloor();
     this.render();
   };
   Engine.prototype.backspace = function (n) {
@@ -237,6 +240,7 @@
     } else {
       var a=Array.from(this.raw);if(a.length>cutoff){a.splice(-1,1);this.raw=a.join("");}
     }
+    this.updateBackspaceFloor();
     this.backspaces++;this.render();
   };
   Engine.prototype.resync = function () {
@@ -254,6 +258,7 @@
       }
       if (this.mode === "kruti") { while (this.raw && krutiToUnicode(this.raw).length > val.length) this.raw = this.raw.slice(0, -1); }
       else this.raw = val;
+      this.updateBackspaceFloor();
       this.backspaces++; this.render(); return;
     }
     if (p === cur.length) { this.insert(val.slice(p)); return; }

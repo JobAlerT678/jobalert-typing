@@ -1889,6 +1889,19 @@ body{padding-top:calc(var(--ja-fixed-header) + var(--ja-fixed-nav))!important}
  }
 }
 
+
+/* Pure white site-wide page theme background */
+html,body,#app{
+ background:#ffffff!important;
+}
+body{
+ background-color:#ffffff!important;
+ background-image:none!important;
+}
+#app,.s-page,.s-main-wrap,.jd-hero,.s-sec{
+ background-color:transparent!important;
+}
+
 </style>
 </head>
 <body>
@@ -1925,7 +1938,7 @@ body{padding-top:calc(var(--ja-fixed-header) + var(--ja-fixed-nav))!important}
 <script src="../shared/passages.js?v=39"></script>
 <script src="../shared/typing.js?v=41"></script>
 <script src="../shared/mocks.js?v=31"></script>
-<script src="../shared/app.js?v=114"></script>
+<script src="../shared/app.js?v=115"></script>
 <script>
 JASite.init({ns:"s1",simple:true,theme:"light",brand:{name:"JobAlertTyping"}});
 (function(){

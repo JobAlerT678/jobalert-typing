@@ -1134,7 +1134,7 @@
     if (tab === "users") body = '<div class="card pad"><p class="muted small" id="adminStudentStatus">Firestore से छात्रों का डेटा लोड हो रहा है…</p><div class="table-wrap" id="adminStudentsTable"></div></div>';
     if (tab === "results") body = '<p class="muted small" id="adminResultsStatus">Firestore से परिणाम लोड हो रहे हैं…</p><div id="adminResultsTyping"></div><h2 class="mt">मॉक</h2><div id="adminResultsMock"></div>';
     if (tab === "enrollments") body = '<div class="card pad"><p class="muted small" id="courseRequestStatus">Enrollment requests लोड हो रहे हैं…</p><div class="table-wrap" id="courseRequestsTable"></div></div>';
-    if(tab==="batchcontent") body='<div class="grid g2"><div class="card pad"><h2>Course में सामग्री जोड़ें</h2><p class="muted small">पहले course चुनें। Section बनाने के लिए Type में Section चुनें; फिर उसी course में PDF, Video, Note या Link जोड़ें।</p><form id="batchContentForm" class="form"><label class="field"><span>Paid Course</span><select name="courseId" id="batchCourseSelect" required><option value="">Courses लोड हो रहे हैं…</option></select></label><label class="field"><span>Content Type</span><select name="type"><option value="section">Section / अध्याय</option><option value="pdf">PDF / File</option><option value="video">Video URL</option><option value="link">Study Link</option><option value="note">Text Note</option></select></label><label class="field"><span>Section (मौजूदा या नया)</span><input name="sectionTitle" maxlength="100" placeholder="जैसे General Studies"></label><label class="field"><span>Title</span><input name="title" required maxlength="140"></label><label class="field"><span>Description / Note</span><textarea name="description" rows="4"></textarea></label><label class="field"><span>Video / External URL (PDF के लिए खाली छोड़ें)</span><input name="url" type="url" placeholder="https://..."></label><label class="field"><span>PDF / File Upload</span><input name="file" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.jpg,.jpeg,.png,.mp4,.webm"></label><label class="field"><span>Display Order</span><input name="order" type="number" min="0" value="0"></label><button class="btn btn-p" type="submit">Publish Content</button></form><p class="muted small" id="batchContentStatus">Upload से पहले Firebase Storage SDK और Rules उपलब्ध होने चाहिए।</p></div><div class="card pad"><h2>Published Course Content</h2><div id="batchContentList">लोड हो रहा है…</div></div></div>';
+    if(tab==="batchcontent") body='<div class="grid g2"><div class="card pad"><h2>Course में सामग्री जोड़ें</h2><p class="muted small">पहले course चुनें। Section बनाने के लिए Type में Section चुनें; फिर उसी course में PDF, Video, Note या Link जोड़ें।</p><form id="batchContentForm" class="form"><label class="field"><span>Paid Course</span><select name="courseId" id="batchCourseSelect" required><option value="">Courses लोड हो रहे हैं…</option></select></label><label class="field"><span>Content Type</span><select name="type"><option value="section">Section / अध्याय</option><option value="typing-test">मौजूदा Typing Test</option><option value="pdf">PDF Link</option><option value="video">Video URL</option><option value="link">Study Link</option><option value="note">Text Note</option></select></label><label class="field"><span>Section (मौजूदा या नया)</span><input name="sectionTitle" maxlength="100" placeholder="जैसे General Studies"></label><label class="field"><span>मौजूदा Typing Test</span><select name="testId" id="batchTestSelect"><option value="">पहले Type चुनें</option></select></label><label class="field"><span>Title</span><input name="title" maxlength="140"></label><label class="field"><span>Description / Note</span><textarea name="description" rows="4"></textarea></label><label class="field"><span>Video / External URL (PDF के लिए खाली छोड़ें)</span><input name="url" type="url" placeholder="https://..."></label><label class="field"><span>Display Order</span><input name="order" type="number" min="0" value="0"></label><button class="btn btn-p" type="submit">Publish Content</button></form><p class="muted small" id="batchContentStatus">Typing Test चुनकर मौजूदा टेस्ट Batch में जोड़ें। PDF के लिए public/share URL दें; Firebase Storage की जरूरत नहीं।</p></div><div class="card pad"><h2>Published Course Content</h2><div id="batchContentList">लोड हो रहा है…</div></div></div>';
     if (tab === "messages") body = '<div class="card pad"><p class="muted small" id="adminMessagesStatus">Firebase से संदेश लोड हो रहे हैं…</p><ul class="notice-list full" id="adminMessagesList"><li><p>लोड हो रहा है…</p></li></ul></div>';
     if(tab==="messages"){
       var msgDb=liveDb(),msgList=$("adminMessagesList"),msgStatus=$("adminMessagesStatus");
@@ -1311,14 +1311,26 @@
         }).catch(function(e){if(bcstatus)bcstatus.textContent="Content load नहीं हुआ: "+(e.code||e.message);});
       }
       loadBatchContent();
+      var bctype=$("batchContentType"),bctest=$("batchTestSelect");
+      function updateBatchTestPicker(){
+        if(!bctype||!bctest)return;
+        var show=bctype.value==="typing-test";
+        bctest.parentElement.hidden=!show;
+        if(show){var ts=visibleTests();bctest.innerHTML='<option value="">Typing Test चुनें</option>'+ts.map(function(t){return '<option value="'+esc(t.id)+'">'+esc(t.title)+" · "+esc((exam(t.exam)||{}).name||t.exam)+" · "+esc(t.layout)+"</option>";}).join("");}
+      }
+      if(bctype)bctype.onchange=updateBatchTestPicker;
+      updateBatchTestPicker();
       if(bcform)bcform.onsubmit=function(ev){
-        ev.preventDefault();var fd=new FormData(bcform),courseId=String(fd.get("courseId")||""),type=String(fd.get("type")||"note"),title=String(fd.get("title")||"").trim(),file=fd.get("file"),url=String(fd.get("url")||"").trim();
-        if(!courseId||!title){toast("Course और Title भरें");return;}
-        if(type==="pdf"&&(!file||!file.name)){toast("PDF / File चुनें");return;}
-        if((type==="video"||type==="link")&&!url){toast("URL भरें");return;}
-        var payload={courseId:courseId,type:type,title:title,sectionTitle:String(fd.get("sectionTitle")||"General").trim()||"General",description:String(fd.get("description")||"").trim(),url:url,order:+fd.get("order")||0,active:true,createdAt:new Date().toISOString(),createdBy:u.id};
-        var save=function(extra){bcdb.collection("typing_site_course_content").add(Object.assign(payload,extra||{})).then(function(){toast("Course content publish हो गया");bcform.reset();loadBatchContent();}).catch(function(e){toast("Publish नहीं हुआ: "+(e.code||e.message));});};
-        if(file&&file.name){toast("Firebase Storage paid है, इसलिए direct file upload बंद है। कृपया PDF को किसी accessible hosting पर upload करके उसका share URL डालें।");return;}else save();
+        ev.preventDefault();
+        var fd=new FormData(bcform),courseId=String(fd.get("courseId")||""),type=String(fd.get("type")||"note"),title=String(fd.get("title")||"").trim(),url=String(fd.get("url")||"").trim(),testId=String(fd.get("testId")||"");
+        if(!courseId){toast("Course चुनें");return;}
+        var selectedTest=type==="typing-test"?test(testId):null;
+        if(type==="typing-test"&&!selectedTest){toast("मौजूदा Typing Test चुनें");return;}
+        if(type!=="typing-test"&&!title){toast("Title भरें");return;}
+        if((type==="pdf"||type==="video"||type==="link")&&!url){toast("इस Content के लिए URL भरें");return;}
+        if(type==="typing-test")title=title||selectedTest.title;
+        var payload={courseId:courseId,type:type,title:title,sectionTitle:String(fd.get("sectionTitle")||"General").trim()||"General",description:String(fd.get("description")||"").trim(),url:url,testId:type==="typing-test"?testId:"",order:+fd.get("order")||0,active:true,createdAt:new Date().toISOString(),createdBy:u.id};
+        bcdb.collection("typing_site_course_content").add(payload).then(function(){toast("Course content publish हो गया");bcform.reset();updateBatchTestPicker();loadBatchContent();}).catch(function(e){toast("Publish नहीं हुआ: "+(e.code||e.message));});
       };
       if(bclist)bclist.addEventListener("click",function(ev){var b=ev.target.closest("[data-batch-delete]");if(!b||!confirm("यह content delete करें?"))return;var id=b.getAttribute("data-batch-delete");bcdb.collection("typing_site_course_content").doc(id).delete().then(function(){toast("Content delete हो गया");loadBatchContent();}).catch(function(e){toast("Delete नहीं हुआ: "+(e.code||e.message));});});
     }

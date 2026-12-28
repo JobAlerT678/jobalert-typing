@@ -966,7 +966,26 @@
     }
     function loadFor(active){
       if(!active.length){root.innerHTML='<div class="card pad">अभी कोई active paid batch नहीं है। Course approval के बाद यहाँ सामग्री दिखेगी। <a class="btn btn-p sm" href="#/courses">Paid Courses देखें</a></div>';return;}
-      Promise.all(active.map(function(a){return db.collection("typing_site_course_content").where("courseId","==",a.courseId).where("active","==",true).get().then(function(q){return {access:a,items:q.docs.map(function(d){return Object.assign({id:d.id},d.data()||{});})};});})).then(renderGroups).catch(function(e){root.textContent="Batch content लोड नहीं हुआ: "+(e.code||e.message)+" · Admin का Content permission और Firestore rules जाँचें।";});
+      function builtInCourseTests(a){
+        var examId="paid-"+String(a.courseId||"").replace(/^c/,"c"),ex=exam(examId);
+        if(!ex)return [];
+        return passages().filter(function(p){return p.custom===true&&Array.isArray(p.exams)&&p.exams.indexOf(examId)>=0;}).map(function(p,index){
+          var layout=p.lang==="en"?"en":"inscript";
+          return {id:"builtin-"+p.id,courseId:a.courseId,type:"typing-test",title:p.title,sectionTitle:p.lang==="en"?"English Typing Tests":"Hindi Typing Tests",description:"500 शब्द · 10 मिनट",testId:examId+"~"+p.id+"~"+layout,order:index+1,active:true,builtIn:true};
+        });
+      }
+      Promise.all(active.map(function(a){
+        return db.collection("typing_site_course_content").where("courseId","==",a.courseId).where("active","==",true).get().then(function(q){
+          var items=q.docs.map(function(d){return Object.assign({id:d.id},d.data()||{});});
+          var existing={};items.forEach(function(x){if(x.testId)existing[x.testId]=true;});
+          builtInCourseTests(a).forEach(function(x){if(!existing[x.testId])items.push(x);});
+          return {access:a,items:items};
+        }).catch(function(e){
+          var built=builtInCourseTests(a);
+          if(built.length)return {access:a,items:built};
+          throw e;
+        });
+      })).then(renderGroups).catch(function(e){root.textContent="Batch content लोड नहीं हुआ: "+(e.code||e.message)+" · Admin का Content permission और Firestore rules जाँचें।";});
     }
     if(admin){
       db.collection("typing_site_courses").get().then(function(snap){

@@ -2131,6 +2131,43 @@ JASite.init({ns:"s1",simple:true,theme:"light",brand:{name:"JobAlertTyping"}});
 @media(min-width:601px){#lipibot-widget{position:fixed;top:clamp(190px,22vh,300px);right:clamp(18px,7vw,120px);bottom:auto;width:clamp(250px,25vw,370px);height:clamp(250px,25vw,370px)}#lipibot-widget .lipibot-bubble{bottom:calc(100% - 8px);width:290px;max-width:min(290px,calc(100vw - 24px));font-size:15px;padding:13px 16px}#lipibot-widget .lipibot-letters{top:44%;height:60px}#lipibot-widget .lipibot-key{font-size:14px;padding:3px 7px}}
 @media(max-width:600px){#lipibot-widget{right:5px;bottom:6px;width:112px;height:112px}#lipibot-widget .lipibot-bubble{bottom:103px;width:220px;font-size:12px}}
 @media(prefers-reduced-motion:reduce){#lipibot-widget *{animation:none!important;transition:none!important}}
+
+/* Desktop homepage layout density — layout only; preserve the existing palette */
+@media(min-width:1100px){
+  .jd-hero-grid{
+    grid-template-columns:minmax(0,1fr)!important;
+    gap:22px!important;
+    align-items:start!important;
+  }
+  .jd-hero-copy{
+    width:100%!important;
+    max-width:100%!important;
+    box-sizing:border-box!important;
+    padding-right:clamp(260px,29vw,390px)!important;
+  }
+  .jd-hero-copy h1{max-width:760px}
+  .jd-hero-copy .jd-hero-subline{max-width:760px}
+  .jd-hero .jd-course-column{
+    grid-column:1!important;
+    width:100%!important;
+  }
+  .jd-hero .jd-course-column .agrid,
+  .jd-course-column .agrid,
+  .jd-hero .jd-course-column .agrid{
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    gap:12px!important;
+  }
+  .jd-hero .jd-course-column .jd-exam-box{
+    min-height:82px!important;
+    padding:13px 15px!important;
+  }
+  .jd-feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .jd-feature{min-height:145px}
+}
+@media(min-width:1500px){
+  .jd-hero-copy{padding-right:390px!important}
+  .jd-hero .jd-course-column .agrid{gap:14px!important}
+}
 </style>
 <div id="lipibot-widget" role="button" tabindex="0" aria-label="Lipibot typing assistant" title="Lipibot से मिलिए">
   <div class="lipibot-bubble">Hii! मैं हूँ Lipibot. चलिए, मिलकर टाइपिंग प्रैक्टिस करते हैं।</div>

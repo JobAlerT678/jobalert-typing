@@ -1859,6 +1859,36 @@ body{padding-top:calc(var(--ja-fixed-header) + var(--ja-fixed-nav))!important}
  :root{--ja-fixed-header:62px;--ja-fixed-nav:76px}
 }
 
+
+/* Homepage headline and continuous left-to-right subheading reveal */
+.jd-hero-copy h1{margin-top:18px!important;line-height:1.2!important}
+.jd-hero-copy .jd-hero-subline{
+ display:block!important;line-height:2!important;
+ margin:18px 0 22px!important;font-size:clamp(16px,2vw,20px)!important;
+ font-weight:750!important;color:#476d67!important;
+ overflow:visible!important;
+}
+.jd-hero-copy .jd-hero-subline .jd-sub-word{
+ display:inline-block!important;position:relative!important;
+ margin:0 2px 2px!important;
+ animation:jdSubWordFlow 3.8s cubic-bezier(.22,.7,.25,1) infinite!important;
+ animation-delay:calc(var(--sub-i)*.13s)!important;
+ will-change:transform,opacity;
+}
+@keyframes jdSubWordFlow{
+ 0%{opacity:.25;transform:translateX(-24px)}
+ 18%,72%{opacity:1;transform:translateX(0)}
+ 88%,100%{opacity:.25;transform:translateX(15px)}
+}
+@media(max-width:640px){
+ .jd-hero-copy .jd-hero-subline{font-size:16px!important;line-height:1.95!important}
+}
+@media(prefers-reduced-motion:reduce){
+ .jd-hero-copy .jd-hero-subline .jd-sub-word{
+  animation:jdSubWordFlow 3.8s ease-in-out infinite!important;
+ }
+}
+
 </style>
 </head>
 <body>
@@ -1895,7 +1925,7 @@ body{padding-top:calc(var(--ja-fixed-header) + var(--ja-fixed-nav))!important}
 <script src="../shared/passages.js?v=39"></script>
 <script src="../shared/typing.js?v=41"></script>
 <script src="../shared/mocks.js?v=31"></script>
-<script src="../shared/app.js?v=113"></script>
+<script src="../shared/app.js?v=114"></script>
 <script>
 JASite.init({ns:"s1",simple:true,theme:"light",brand:{name:"JobAlertTyping"}});
 (function(){

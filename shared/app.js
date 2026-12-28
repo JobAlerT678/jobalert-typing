@@ -1349,7 +1349,7 @@
   function socialRow() { return '<div class="s-social">' + JA_LINKS.map(function (l) { var ext = /^https/.test(l[3]); return '<a class="so jl-' + l[0] + '" href="' + l[3] + '"' + (ext ? ' target="_blank" rel="noopener"' : "") + ' aria-label="' + esc(l[1]) + '" title="' + esc(l[1] + " · " + l[2]) + '">' + ic(l[0]) + "</a>"; }).join("") + "</div>"; }
   function sShell() {
     var b = C.brand || {};
-    var nav = [["home", "होम", "#/"], ["exams", "Course Selection", "#/exams"], ["daily", "<i class=\"dot\"></i> Live Typing", "#/daily"], ["study", "Study Material", "#/study"], ["mocks", "मॉक टेस्ट", "#/mocks"], ["leaderboard", "Leaderboard", "#/leaderboard"], ["courses", "Pricing", "#/courses"]];
+    var nav = [["home", "होम", "#/"], ["exams", "Course Selection", "#/exams"], ["daily", "<i class=\"dot\"></i> Live Typing", "#/daily"], ["study", "Study Material", "#/study"], ["books", "किताबें", "#/books"], ["mocks", "मॉक टेस्ट", "#/mocks"], ["leaderboard", "Leaderboard", "#/leaderboard"], ["courses", "Pricing", "#/courses"]];
     var more = [["books", "book", "किताबें (Job Alert)", "#/books"], ["mocks", "clip", "मॉक टेस्ट", "#/mocks"], ["learn", "book", "टाइपिंग सीखें", "#/learn"], ["leaderboard", "trophy", "Leaderboard", "#/leaderboard"], ["jobs", "brief", "जॉब अलर्ट", "#/jobs"], ["dashboard", "user", "मेरा डैशबोर्ड", "#/dashboard"], ["custom", "pen", "अपना पैसेज", "#/custom"], ["faq", "file", "FAQ", "#/faq"], ["contact", "send", "Job Alert से जुड़ें / संपर्क", "#/contact"], ["admin", "gear", "Admin Panel", "#/admin"]];
     var logo = '<a class="logo" href="#/"><img src="../assets/logo-mark.jpg" alt="JobAlertTyping">' + brandMark(b) + "</a>";
     document.body.innerHTML =

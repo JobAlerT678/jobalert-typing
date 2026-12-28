@@ -1565,6 +1565,59 @@ body{background:linear-gradient(180deg,#f4f1e8 0%,#efecdf 55%,#f4f0e6 100%)!impo
 }
 body:has(.s-ftr) .bnav{margin-top:0!important}
 
+
+/* Premium search panel for Course Selection */
+.s-filter-top{
+ position:relative!important;
+ display:grid!important;
+ grid-template-columns:42px minmax(0,1fr)!important;
+ grid-template-areas:"icon query" "select select"!important;
+ align-items:center!important;
+ gap:12px!important;
+ padding:16px!important;
+ border:1.5px solid #c9d9e8!important;
+ border-radius:25px!important;
+ background:linear-gradient(145deg,#ffffff 0%,#f5f9ff 52%,#f1f7f4 100%)!important;
+ box-shadow:0 12px 28px rgba(37,72,112,.10),inset 0 1px 0 #fff!important;
+}
+.s-filter-top .ss-ic{
+ grid-area:icon!important;
+ display:grid!important;place-items:center!important;
+ width:42px!important;height:46px!important;padding:0!important;
+ border-radius:14px!important;
+ background:linear-gradient(145deg,#e6f1ff,#e4f5ef)!important;
+ color:#2868ad!important;
+}
+.s-filter-top .ss-ic .ic{width:22px!important;height:22px!important}
+.s-filter-top input{
+ grid-area:query!important;
+ width:100%!important;min-width:0!important;flex:none!important;
+ height:54px!important;box-sizing:border-box!important;
+ padding:0 17px!important;border:1.5px solid #d1dfeb!important;
+ border-radius:17px!important;
+ background:#fff!important;color:#20334a!important;
+ font-size:16px!important;font-weight:650!important;
+ box-shadow:inset 0 2px 5px rgba(31,64,99,.035)!important;
+}
+.s-filter-top input::placeholder{color:#8795a5!important;opacity:1!important}
+.s-filter-top input:focus{
+ outline:none!important;border-color:#6a9bd0!important;
+ box-shadow:0 0 0 4px rgba(76,139,202,.13)!important;
+}
+.s-filter-top select{
+ grid-area:select!important;width:100%!important;min-width:0!important;
+ height:52px!important;box-sizing:border-box!important;
+ padding:0 16px!important;border:1.5px solid #d5e3e8!important;
+ border-radius:16px!important;
+ background:linear-gradient(100deg,#f7fbff,#f3faf6)!important;
+ color:#30495b!important;font-weight:650!important;
+}
+@media(max-width:520px){
+ .s-filter-top{padding:13px!important;gap:10px!important;border-radius:22px!important}
+ .s-filter-top input{height:52px!important;font-size:15px!important;padding:0 13px!important}
+ .s-filter-top select{height:50px!important;font-size:15px!important}
+}
+
 </style>
 </head>
 <body>
@@ -1601,7 +1654,7 @@ body:has(.s-ftr) .bnav{margin-top:0!important}
 <script src="../shared/passages.js?v=39"></script>
 <script src="../shared/typing.js?v=41"></script>
 <script src="../shared/mocks.js?v=31"></script>
-<script src="../shared/app.js?v=101"></script>
+<script src="../shared/app.js?v=102"></script>
 <script>
 JASite.init({ns:"s1",simple:true,theme:"light",brand:{name:"JobAlertTyping"}});
 (function(){

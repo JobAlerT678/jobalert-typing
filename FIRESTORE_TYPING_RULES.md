@@ -225,3 +225,35 @@ match /typing_site_courses/{courseId} {
 }
 ```
 
+
+
+## Paid-course batch content (Typing-only)
+
+Add the following block once inside the existing `match /databases/{database}/documents` block. Keep all existing JobAlert and Typing matches unchanged. It is restricted to the Typing collections and uses the existing Typing Owner/Admin permission helper.
+
+```javascript
+function hasActiveTypingCourseAccess(courseId) {
+  return request.auth != null
+    && exists(/databases/$(database)/documents/typing_site_course_access/$(request.auth.uid + "_" + courseId))
+    && get(/databases/$(database)/documents/typing_site_course_access/$(request.auth.uid + "_" + courseId)).data.userId == request.auth.uid
+    && get(/databases/$(database)/documents/typing_site_course_access/$(request.auth.uid + "_" + courseId)).data.courseId == courseId
+    && get(/databases/$(database)/documents/typing_site_course_access/$(request.auth.uid + "_" + courseId)).data.status == "active";
+}
+
+match /typing_site_course_content/{contentId} {
+  allow get, list: if hasTypingPermission("content")
+    || (resource.data.active == true && hasActiveTypingCourseAccess(resource.data.courseId));
+  allow create: if hasTypingPermission("content")
+    && request.resource.data.courseId is string
+    && request.resource.data.title is string
+    && request.resource.data.type in ["section", "pdf", "video", "link", "note"];
+  allow update: if hasTypingPermission("content");
+  allow delete: if hasTypingPermission("content");
+}
+```
+
+### Firebase Storage rules for paid-course files
+
+A separate `storage.rules` file is included in this repository. It permits file reads only to Typing Owner/Admins with the `content` permission or students whose Typing course-access document is active. Upload, replace and delete are limited to those Typing content admins. These rules do not reference JobAlert App collections.
+
+**Important:** deploy the Firestore block and Storage rules in Firebase Console / Firebase CLI before using uploads. The website code cannot publish Firebase security rules automatically. The student file viewer uses authenticated Storage SDK reads rather than saving public download-token URLs, so Storage rules remain in the access path.

@@ -1798,6 +1798,30 @@ body:has(.s-ftr) .bnav{margin-top:0!important}
  .s-bks .bm-c,.s-bks .bm-c::after,.s-bks .bm-img img{animation:none!important}
 }
 
+
+/* Keep the site header and the six-item navigation pinned while scrolling */
+.s-hdr{
+ position:sticky!important;
+ top:0!important;
+ z-index:120!important;
+ width:100%!important;
+}
+.s-hdr .hdr-in{position:relative!important;z-index:121!important}
+.bnav{
+ position:sticky!important;
+ top:var(--ja-sticky-header-height,62px)!important;
+ z-index:119!important;
+ width:100%!important;
+}
+@media(min-width:641px){
+ .s-hdr{--ja-sticky-header-height:72px}
+ .bnav{top:72px!important}
+}
+@media(max-width:640px){
+ .s-hdr{--ja-sticky-header-height:62px}
+ .bnav{top:62px!important}
+}
+
 </style>
 </head>
 <body>
@@ -1834,7 +1858,7 @@ body:has(.s-ftr) .bnav{margin-top:0!important}
 <script src="../shared/passages.js?v=39"></script>
 <script src="../shared/typing.js?v=41"></script>
 <script src="../shared/mocks.js?v=31"></script>
-<script src="../shared/app.js?v=107"></script>
+<script src="../shared/app.js?v=108"></script>
 <script>
 JASite.init({ns:"s1",simple:true,theme:"light",brand:{name:"JobAlertTyping"}});
 (function(){

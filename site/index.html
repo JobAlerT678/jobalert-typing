@@ -2187,15 +2187,15 @@ JASite.init({ns:"s1",simple:true,theme:"light",brand:{name:"JobAlertTyping"}});
   }
   .jd-hero .jd-course-column .agrid{
     display:grid!important;
-    grid-template-columns:minmax(0,1fr)!important;
-    gap:9px!important;
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    gap:10px!important;
   }
   .jd-hero .jd-course-column .jd-exam-box{
     min-height:68px!important;
     padding:11px 14px!important;
   }
-  .jd-feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:13px!important}
-  .jd-feature{min-height:125px!important}
+  .jd-feature-grid{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:12px!important}
+  .jd-feature{min-height:0!important;width:100%!important}
   .jd-room-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
   .jd-hero .wrap,.s-sec.wrap{max-width:1240px!important;width:calc(100% - 48px)!important}
 }

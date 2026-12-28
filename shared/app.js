@@ -941,6 +941,7 @@
       '<div class="grid g2-1"><div class="card pad"><div class="sec-head sm"><h2>Net speed प्रगति</h2><span class="muted small">पिछले ' + trend.length + " टेस्ट</span></div>" + spark(trend, ["पहला", "नया"]) + '</div><div class="card pad"><h2>पाठ प्रगति</h2>' + ["kruti", "inscript", "en"].map(function (l) { var c = LESSONS[l].filter(function (_, i) { return lessons[l + i]; }).length; return '<div class="prog-row"><span>' + LAYOUT[l] + "</span><div class=\"bar\"><i style=\"width:" + (c / LESSONS[l].length * 100) + '%"></i></div><b>' + c + "/" + LESSONS[l].length + "</b></div>"; }).join("") + '<a class="btn btn-g sm" href="#/learn">पाठ जारी रखें</a></div></div>' +
       '<div class="grid g3 sec"><a class="card tool" href="#/daily"><span class="q-ic hot">' + ic("zap") + '</span><b>Daily Live</b><p>आज का पैसेज, आज की रैंक।</p></a><a class="card tool" href="#/mocks"><span class="q-ic">' + ic("clip") + "</span><b>मॉक टेस्ट</b><p>" + (bestM ? "आपका best: " + f2(bestM.score) + "/" + bestM.max : "पहला मॉक दें") + '</p></a><a class="card tool" href="#/leaderboard"><span class="q-ic">' + ic("trophy") + "</span><b>Leaderboard</b><p>देखें आप कहाँ हैं।</p></a></div>" +
       '<div class="sec"><div class="sec-head"><h2>मेरे टाइपिंग नतीजे</h2></div>' + historyTable(list.slice(0, 10)) + '</div>' + (C.simple ? "" : '<div class="sec"><div class="sec-head"><h2>मेरे मॉक नतीजे</h2></div>' + mockTable(ml.slice(0, 10)) + "</div>"));
+    var batchShortcut=document.createElement("div");batchShortcut.className="sec";batchShortcut.innerHTML='<div class="sec-head"><h2>My Batches</h2><a class="btn btn-p sm" href="#/batches">Open My Batches '+ic("arrow")+'</a></div><p class="muted small">Approved paid courses और उनके study material एक जगह देखें।</p>';if($app)$app.appendChild(batchShortcut);
     var courseDb=liveDb(), courseHost=document.createElement("div"); courseHost.className="sec"; courseHost.innerHTML='<div class="sec-head"><h2>मेरे Courses</h2></div><div class="card pad" id="myCourseAccess">Approved courses लोड हो रहे हैं…</div>'; var dashMain=$app; if(dashMain)dashMain.appendChild(courseHost);
     if(courseDb)courseDb.collection("typing_site_course_access").where("userId","==",u.id).get().then(function(snap){var el=$("myCourseAccess");if(!el)return;var rows=snap.docs.map(function(d){return d.data()||{};}).filter(function(x){return x.status==="active";});el.innerHTML=rows.length?'<ul class="ticks">'+rows.map(function(x){return '<li>'+ic("check")+esc(x.courseTitle||x.courseId)+' · Active</li>';}).join("")+'</ul>':'अभी कोई course approve नहीं हुआ है। Enrollment के लिए Pricing देखें।';}).catch(function(){var el=$("myCourseAccess");if(el)el.textContent="Course access अभी लोड नहीं हो सका।";});
     $("out").onclick = function () { if (window.JA_AUTH) window.JA_AUTH.signOut().then(function () { put("session", null); toast("आप logout हो गए"); go("#/"); }).catch(function () { toast("Logout नहीं हो पाया"); }); else { put("session", null); go("#/"); } };
@@ -948,6 +949,21 @@
     return {destroy:dashRankStop};
   };
 
+
+  /* ---------- paid course batches ---------- */
+  VIEWS.batches = function(){
+    var u=user();if(!u)return VIEWS.login("batches");
+    html(head("My Batches","आपके approved paid courses और course-wise study material.",'<a href="#/dashboard">Dashboard</a> / My Batches')+'<div id="myBatchesRoot" class="grid g2"><div class="card pad">आपके batches लोड हो रहे हैं…</div></div>');
+    var db=liveDb(),root=$("myBatchesRoot");if(!db||!root){if(root)root.textContent="Firebase connection उपलब्ध नहीं है।";return;}
+    db.collection("typing_site_course_access").where("userId","==",u.id).get().then(function(snap){
+      var active=snap.docs.map(function(d){return Object.assign({id:d.id},d.data()||{});}).filter(function(x){return x.status==="active";});
+      if(!active.length){root.innerHTML='<div class="card pad">अभी कोई active paid batch नहीं है। Course approval के बाद यहाँ सामग्री दिखेगी। <a class="btn btn-p sm" href="#/courses">Paid Courses देखें</a></div>';return;}
+      return Promise.all(active.map(function(a){return db.collection("typing_site_course_content").where("courseId","==",a.courseId).where("active","==",true).get().then(function(q){return {access:a,items:q.docs.map(function(d){return Object.assign({id:d.id},d.data()||{});})};});})).then(function(groups){
+        root.innerHTML=groups.map(function(g){var sections={};g.items.sort(function(a,b){return (+a.order||0)-(+b.order||0);}).forEach(function(x){var k=x.sectionTitle||"General";(sections[k]||(sections[k]=[])).push(x);});return '<section class="card pad"><h2>'+esc(g.access.courseTitle||g.access.courseId)+'</h2><span class="badge ok">Active Access</span>'+Object.keys(sections).map(function(k){return '<div class="sec"><h3>'+esc(k)+'</h3>'+sections[k].map(function(x){var href=x.url||"",label=x.type==="pdf"?"File खोलें":x.type==="video"?"Video देखें":x.type==="link"?"Open Link":"पढ़ें";var action=x.storagePath?'<button class="btn btn-g sm" data-batch-file="'+esc(x.storagePath)+'" data-file-name="'+esc(x.fileName||x.title)+'">Download / Open</button>':href?'<a class="btn btn-g sm" href="'+esc(href)+'" target="_blank" rel="noopener"> '+label+'</a>':"";return '<article class="card pad" style="margin:7px 0"><b>'+esc(x.title)+'</b>'+(x.description?'<p>'+esc(x.description)+'</p>':"")+action+'</article>';}).join("")+'</div>';}).join("")+'</section>';}).join("");
+      });
+    }).catch(function(e){root.textContent="Batch content लोड नहीं हुआ: "+(e.code||e.message);});
+    root.addEventListener("click",function(ev){var b=ev.target.closest("[data-batch-file]");if(!b)return;if(!window.firebase||!firebase.storage){toast("Storage SDK उपलब्ध नहीं है");return;}var p=b.getAttribute("data-batch-file");firebase.storage().ref().child(p).getDownloadURL().then(function(url){window.open(url,"_blank","noopener");}).catch(function(e){toast("File access नहीं मिला: "+(e.code||e.message));});});
+  };
   /* ---------- jobs ---------- */
   VIEWS.jobs = function (cat) {
     cat = cat || "सभी";
@@ -1097,7 +1113,7 @@
     var u = user();
     if (!u || !u.admin) { html(head("Admin Panel", "सिर्फ़ अधिकृत Admin खाते के लिए।") + '<div class="card pad lock-box"><h2>Admin access आवश्यक है</h2><p>' + (u ? "आपका खाता Admin सूची में नहीं है या role verify नहीं हुआ।" : "पहले अपने registered Firebase खाते से Login करें।") + '</p><a class="btn btn-p lg" href="#/login">Login</a><p class="muted small">यदि Admin access की आवश्यकता है, तो साइट संचालक से संपर्क करें।</p></div>'); return; }
     tab = tab || "dash";
-    var tabDefs=[["dash","grid","Dashboard","dash"],["passages","file","पैसेज / टेस्ट","content"],["jobs","brief","जॉब अलर्ट","content"],["notices","bell","Notices","content"],["mocksite","layers","Mock Website","mocksite"],["users","users","Students","students"],["results","chart","Results","results"],["messages","mail","संदेश","messages"],["enrollments","file","Course Requests","enrollments"],["courses","award","Course Management","owner"],["admins","shield","Admin Management","owner"]];
+    var tabDefs=[["dash","grid","Dashboard","dash"],["passages","file","पैसेज / टेस्ट","content"],["jobs","brief","जॉब अलर्ट","content"],["notices","bell","Notices","content"],["mocksite","layers","Mock Website","mocksite"],["users","users","Students","students"],["results","chart","Results","results"],["messages","mail","संदेश","messages"],["enrollments","file","Course Requests","enrollments"],["batchcontent","layers","Batch Content","content"],["courses","award","Course Management","owner"],["admins","shield","Admin Management","owner"]];
     var tabs=tabDefs.filter(function(x){return x[3]==="dash"?(u.role==="owner"||ADMIN_PERMISSIONS.some(function(p){return hasAdminPermission(u,p[0]);})):x[3]==="owner"?u.role==="owner":hasAdminPermission(u,x[3]);}).map(function(x){return x.slice(0,3);});
     if(!tabs.length){html(head("Admin Panel","इस खाते को अभी कोई Admin permission नहीं दी गई है।") + '<div class="card pad"><p>Owner से access देने का अनुरोध करें।</p></div>');return;}
     if(!tabs.some(function(x){return x[0]===tab;}))tab=tabs[0][0];
@@ -1118,6 +1134,7 @@
     if (tab === "users") body = '<div class="card pad"><p class="muted small" id="adminStudentStatus">Firestore से छात्रों का डेटा लोड हो रहा है…</p><div class="table-wrap" id="adminStudentsTable"></div></div>';
     if (tab === "results") body = '<p class="muted small" id="adminResultsStatus">Firestore से परिणाम लोड हो रहे हैं…</p><div id="adminResultsTyping"></div><h2 class="mt">मॉक</h2><div id="adminResultsMock"></div>';
     if (tab === "enrollments") body = '<div class="card pad"><p class="muted small" id="courseRequestStatus">Enrollment requests लोड हो रहे हैं…</p><div class="table-wrap" id="courseRequestsTable"></div></div>';
+    if(tab==="batchcontent") body='<div class="grid g2"><div class="card pad"><h2>Course में सामग्री जोड़ें</h2><p class="muted small">पहले course चुनें। Section बनाने के लिए Type में Section चुनें; फिर उसी course में PDF, Video, Note या Link जोड़ें।</p><form id="batchContentForm" class="form"><label class="field"><span>Paid Course</span><select name="courseId" id="batchCourseSelect" required><option value="">Courses लोड हो रहे हैं…</option></select></label><label class="field"><span>Content Type</span><select name="type"><option value="section">Section / अध्याय</option><option value="pdf">PDF / File</option><option value="video">Video URL</option><option value="link">Study Link</option><option value="note">Text Note</option></select></label><label class="field"><span>Section (मौजूदा या नया)</span><input name="sectionTitle" maxlength="100" placeholder="जैसे General Studies"></label><label class="field"><span>Title</span><input name="title" required maxlength="140"></label><label class="field"><span>Description / Note</span><textarea name="description" rows="4"></textarea></label><label class="field"><span>Video / External URL (PDF के लिए खाली छोड़ें)</span><input name="url" type="url" placeholder="https://..."></label><label class="field"><span>PDF / File Upload</span><input name="file" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.jpg,.jpeg,.png,.mp4,.webm"></label><label class="field"><span>Display Order</span><input name="order" type="number" min="0" value="0"></label><button class="btn btn-p" type="submit">Publish Content</button></form><p class="muted small" id="batchContentStatus">Upload से पहले Firebase Storage SDK और Rules उपलब्ध होने चाहिए।</p></div><div class="card pad"><h2>Published Course Content</h2><div id="batchContentList">लोड हो रहा है…</div></div></div>';
     if (tab === "messages") body = '<div class="card pad"><p class="muted small" id="adminMessagesStatus">Firebase से संदेश लोड हो रहे हैं…</p><ul class="notice-list full" id="adminMessagesList"><li><p>लोड हो रहा है…</p></li></ul></div>';
     if(tab==="messages"){
       var msgDb=liveDb(),msgList=$("adminMessagesList"),msgStatus=$("adminMessagesStatus");
@@ -1280,6 +1297,35 @@
       }
       if(msdb){msdb.collection("mock_website_content").doc("public").get().then(function(d){if(d.exists)msdata=Object.assign(msdata,d.data()||{});renderMockSiteAdmin();}).catch(function(e){if(msstatus)msstatus.textContent="डेटा नहीं खुला: "+(e.code||e.message)+" · Firestore Rules जाँचें";if(mseditor)mseditor.textContent="Sections लोड नहीं हुए। Firebase Rules और connection जाँचें।";});}
       else if(msstatus)msstatus.textContent="Firebase कनेक्शन उपलब्ध नहीं है।";
+    }
+
+    if(tab==="batchcontent"){
+      var bcdb=liveDb(),bcform=$("batchContentForm"),bcstatus=$("batchContentStatus"),bclist=$("batchContentList"),bcselect=$("batchCourseSelect");
+      function loadBatchContent(){
+        if(!bcdb){if(bcstatus)bcstatus.textContent="Firebase connection उपलब्ध नहीं है।";return;}
+        Promise.all([bcdb.collection("typing_site_courses").get(),bcdb.collection("typing_site_course_content").orderBy("order").get()]).then(function(res){
+          var courses=res[0].docs.map(function(d){return normalizeCourse(d.id,d.data()||{});});
+          if(bcselect)bcselect.innerHTML='<option value="">Course चुनें</option>'+courses.map(function(c){return '<option value="'+esc(c.id)+'">'+esc(c.t)+'</option>';}).join("");
+          var rows=res[1].docs.map(function(d){return Object.assign({id:d.id},d.data()||{});});
+          if(bclist)bclist.innerHTML=rows.length?rows.map(function(x){var c=courses.filter(function(z){return z.id===x.courseId;})[0];return '<div class="card pad" style="margin:8px 0"><b>'+esc(x.title||"Untitled")+'</b><p class="muted small">'+esc(c?c.t:x.courseId)+' · '+esc(x.type||"")+' · '+esc(x.sectionTitle||"General")+'</p><button class="btn btn-g sm" data-batch-delete="'+esc(x.id)+'">Delete</button></div>';}).join(""):'अभी कोई content publish नहीं हुआ है।';
+        }).catch(function(e){if(bcstatus)bcstatus.textContent="Content load नहीं हुआ: "+(e.code||e.message);});
+      }
+      loadBatchContent();
+      if(bcform)bcform.onsubmit=function(ev){
+        ev.preventDefault();var fd=new FormData(bcform),courseId=String(fd.get("courseId")||""),type=String(fd.get("type")||"note"),title=String(fd.get("title")||"").trim(),file=fd.get("file"),url=String(fd.get("url")||"").trim();
+        if(!courseId||!title){toast("Course और Title भरें");return;}
+        if(type==="pdf"&&(!file||!file.name)){toast("PDF / File चुनें");return;}
+        if((type==="video"||type==="link")&&!url){toast("URL भरें");return;}
+        var payload={courseId:courseId,type:type,title:title,sectionTitle:String(fd.get("sectionTitle")||"General").trim()||"General",description:String(fd.get("description")||"").trim(),url:url,order:+fd.get("order")||0,active:true,createdAt:new Date().toISOString(),createdBy:u.id};
+        var save=function(extra){bcdb.collection("typing_site_course_content").add(Object.assign(payload,extra||{})).then(function(){toast("Course content publish हो गया");bcform.reset();loadBatchContent();}).catch(function(e){toast("Publish नहीं हुआ: "+(e.code||e.message));});};
+        if(file&&file.name){
+          if(!window.firebase||!firebase.storage){toast("Firebase Storage SDK load नहीं हुआ");return;}
+          var safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_"),path="typing-paid-courses/"+courseId+"/"+Date.now()+"_"+safeName,ref=firebase.storage().ref().child(path);
+          if(bcstatus)bcstatus.textContent="File upload हो रही है…";
+          ref.put(file).then(function(){save({storagePath:path,fileName:file.name,mimeType:file.type||"application/octet-stream"});}).catch(function(e){if(bcstatus)bcstatus.textContent="Upload failed: "+(e.code||e.message);});
+        }else save();
+      };
+      if(bclist)bclist.addEventListener("click",function(ev){var b=ev.target.closest("[data-batch-delete]");if(!b||!confirm("यह content delete करें?"))return;var id=b.getAttribute("data-batch-delete");bcdb.collection("typing_site_course_content").doc(id).delete().then(function(){toast("Content delete हो गया");loadBatchContent();}).catch(function(e){toast("Delete नहीं हुआ: "+(e.code||e.message));});});
     }
     var pf = $("pf");
     if (pf) {

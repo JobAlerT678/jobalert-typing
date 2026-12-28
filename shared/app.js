@@ -1303,12 +1303,26 @@
       var bcdb=liveDb(),bcform=$("batchContentForm"),bcstatus=$("batchContentStatus"),bclist=$("batchContentList"),bcselect=$("batchCourseSelect");
       function loadBatchContent(){
         if(!bcdb){if(bcstatus)bcstatus.textContent="Firebase connection उपलब्ध नहीं है।";return;}
-        Promise.all([bcdb.collection("typing_site_courses").get(),bcdb.collection("typing_site_course_content").orderBy("order").get()]).then(function(res){
-          var courses=res[0].docs.map(function(d){return normalizeCourse(d.id,d.data()||{});});
-          if(bcselect)bcselect.innerHTML='<option value="">Course चुनें</option>'+courses.map(function(c){return '<option value="'+esc(c.id)+'">'+esc(c.t)+'</option>';}).join("");
-          var rows=res[1].docs.map(function(d){return Object.assign({id:d.id},d.data()||{});});
+        if(bcselect)bcselect.innerHTML='<option value="">Courses लोड हो रहे हैं…</option>';
+        if(bclist)bclist.textContent="Published content लोड हो रहा है…";
+        var courses=[];
+        // Course picker and published content load independently so one denied/slow query cannot freeze both.
+        bcdb.collection("typing_site_courses").get().then(function(snap){
+          courses=snap.docs.map(function(d){return normalizeCourse(d.id,d.data()||{});});
+          if(!courses.length)courses=allCourses().filter(function(c){return c.active!==false;});
+          if(bcselect)bcselect.innerHTML='<option value="">Course चुनें</option>'+courses.map(function(c){return '<option value="'+esc(c.id)+'">'+esc(c.t||c.id)+'</option>';}).join("");
+          if(bcstatus)bcstatus.textContent="Course सूची लोड हो गई।";
+          if(bclist){var old=bclist.querySelectorAll("[data-batch-delete]");[].forEach.call(old,function(b){b.disabled=false;});}
+        }).catch(function(e){
+          courses=allCourses().filter(function(c){return c.active!==false;});
+          if(bcselect)bcselect.innerHTML='<option value="">Course चुनें</option>'+courses.map(function(c){return '<option value="'+esc(c.id)+'">'+esc(c.t||c.id)+'</option>';}).join("");
+          if(bcstatus)bcstatus.textContent="Firestore course सूची नहीं खुली; उपलब्ध built-in courses दिखाए गए ("+(e.code||e.message)+").";
+        });
+        bcdb.collection("typing_site_course_content").get().then(function(snap){
+          var rows=snap.docs.map(function(d){return Object.assign({id:d.id},d.data()||{});});
+          rows.sort(function(a,b){return (+a.order||0)-(+b.order||0);});
           if(bclist)bclist.innerHTML=rows.length?rows.map(function(x){var c=courses.filter(function(z){return z.id===x.courseId;})[0];return '<div class="card pad" style="margin:8px 0"><b>'+esc(x.title||"Untitled")+'</b><p class="muted small">'+esc(c?c.t:x.courseId)+' · '+esc(x.type||"")+' · '+esc(x.sectionTitle||"General")+'</p><button class="btn btn-g sm" data-batch-delete="'+esc(x.id)+'">Delete</button></div>';}).join(""):'अभी कोई content publish नहीं हुआ है।';
-        }).catch(function(e){if(bcstatus)bcstatus.textContent="Content load नहीं हुआ: "+(e.code||e.message);});
+        }).catch(function(e){if(bclist)bclist.textContent="Published content load नहीं हुआ: "+(e.code||e.message);});
       }
       loadBatchContent();
       var bctype=$("batchContentType"),bctest=$("batchTestSelect");

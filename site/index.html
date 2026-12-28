@@ -1830,6 +1830,35 @@ body:has(.s-ftr) .bnav{margin-top:0!important}
 .jd-hero-copy .jd-search-wrap .jd-search{margin:0!important;max-width:100%!important}
 .jd-hero-copy .jd-search-wrap .jd-live{margin:10px 0 0!important;max-width:100%!important}
 
+
+/* Fixed mobile/desktop shell: header and navigation stay visible during all scrolling */
+:root{--ja-fixed-header:62px;--ja-fixed-nav:76px}
+body{padding-top:calc(var(--ja-fixed-header) + var(--ja-fixed-nav))!important}
+.s-hdr{
+ position:fixed!important;
+ top:0!important;left:0!important;right:0!important;
+ width:100%!important;height:var(--ja-fixed-header)!important;
+ min-height:var(--ja-fixed-header)!important;
+ z-index:10000!important;
+}
+.s-hdr .hdr-in{
+ height:100%!important;min-height:100%!important;
+}
+.bnav{
+ position:fixed!important;
+ top:var(--ja-fixed-header)!important;
+ left:0!important;right:0!important;
+ width:100%!important;
+ min-height:var(--ja-fixed-nav)!important;
+ z-index:9999!important;
+}
+@media(min-width:641px){
+ :root{--ja-fixed-header:72px;--ja-fixed-nav:52px}
+}
+@media(max-width:640px){
+ :root{--ja-fixed-header:62px;--ja-fixed-nav:76px}
+}
+
 </style>
 </head>
 <body>
@@ -1866,7 +1895,7 @@ body:has(.s-ftr) .bnav{margin-top:0!important}
 <script src="../shared/passages.js?v=39"></script>
 <script src="../shared/typing.js?v=41"></script>
 <script src="../shared/mocks.js?v=31"></script>
-<script src="../shared/app.js?v=110"></script>
+<script src="../shared/app.js?v=111"></script>
 <script>
 JASite.init({ns:"s1",simple:true,theme:"light",brand:{name:"JobAlertTyping"}});
 (function(){

@@ -1528,12 +1528,11 @@
   };
   VIEWS.books = function () {
     var tints = BK_TINTS;
-    html('<div class="s-pagehead">' + mascot("tiny") + '<h1>Job Alert की किताबें</h1><p>UPSSSC, UP Police, RO/ARO, Super TET और कंप्यूटर की तैयारी के लिए। किताब Book Haat से खरीदी जाती है।</p></div>' +
+    html('<div class="s-pagehead">' + mascot("tiny") + '<h1>Job Alert की किताबें</h1><p>UPSSSC, UP Police, RO/ARO, Super TET और कंप्यूटर की तैयारी के लिए।</p></div>' +
       '<div class="bk-grid">' + BOOKS.map(function (b, i) {
         var url = bookUrl(b);
         return '<div class="bk t-' + tints[i % tints.length] + '"><a class="bk-img" href="' + url + '" target="_blank" rel="noopener"><img src="' + BHI + b[3] + '&width=400" alt="' + esc(b[0]) + '" loading="lazy" width="400" height="400"></a><small class="bk-by">JOB ALERT</small><b class="bk-n" title="' + esc(b[0]) + '">' + esc(b[0]) + '</b><div class="bk-p">₹' + b[1] + '</div><a class="xc-go bk-go" href="' + url + '" target="_blank" rel="noopener">Book Haat पर खरीदें ' + ic("arrow") + "</a></div>";
-      }).join("") + "</div>" +
-      '<p class="muted small bk-note">दाम Book Haat पर 23 Dec 2026 को देखे गए थे। ऑर्डर और पेमेंट Book Haat की साइट पर होता है।</p>');
+      }).join("") + "</div>" );
   };
   VIEWS.notfound = function () { html('<div class="empty big">' + ic("search") + '<h2>पेज नहीं मिला</h2><a class="btn btn-p" href="#/">होम पर जाएँ</a></div>'); };
 

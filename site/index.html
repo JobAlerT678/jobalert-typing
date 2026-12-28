@@ -2061,7 +2061,7 @@ body::before,body::after,#app::before,#app::after{
 <script src="../shared/passages.js?v=39"></script>
 <script src="../shared/typing.js?v=43"></script>
 <script src="../shared/mocks.js?v=31"></script>
-<script src="../shared/app.js?v=127"></script>
+<script src="../shared/app.js?v=128"></script>
 <script>
 JASite.init({ns:"s1",simple:true,theme:"light",brand:{name:"JobAlertTyping"}});
 (function(){
@@ -2241,10 +2241,12 @@ JASite.init({ns:"s1",simple:true,theme:"light",brand:{name:"JobAlertTyping"}});
   if(mascot.parentNode!==document.documentElement)document.documentElement.appendChild(mascot);
   function pinDesktopMascot(){
     if(window.matchMedia("(min-width:601px)").matches){
+      var root=document.scrollingElement||document.documentElement;
+      var vv=window.visualViewport;
       var vw=window.innerWidth||document.documentElement.clientWidth;
       var vh=window.innerHeight||document.documentElement.clientHeight;
-      var sx=window.pageXOffset||document.documentElement.scrollLeft||0;
-      var sy=window.pageYOffset||document.documentElement.scrollTop||0;
+      var sx=Math.max(window.pageXOffset||0,root.scrollLeft||0,document.body.scrollLeft||0,vv?vv.pageLeft||0:0);
+      var sy=Math.max(window.pageYOffset||0,root.scrollTop||0,document.body.scrollTop||0,vv?vv.pageTop||0:0);
       var w=Math.max(350,Math.min(470,vw*.33));
       var right=Math.max(8,Math.min(36,vw*.03));
       var top=Math.max(520,Math.min(640,vh*.51));
@@ -2262,9 +2264,22 @@ JASite.init({ns:"s1",simple:true,theme:"light",brand:{name:"JobAlertTyping"}});
       ["top","right","bottom","left","position","z-index","transform","width","height","overflow"].forEach(function(k){mascot.style.removeProperty(k);});
     }
   }
+  var lipibotPinFrame=0;
+  function scheduleLipibotPin(){
+    if(lipibotPinFrame)return;
+    lipibotPinFrame=requestAnimationFrame(function(){
+      lipibotPinFrame=0;
+      pinDesktopMascot();
+    });
+  }
   pinDesktopMascot();
-  window.addEventListener("scroll",pinDesktopMascot,{passive:true});
-  window.addEventListener("resize",pinDesktopMascot);
+  window.addEventListener("scroll",scheduleLipibotPin,{passive:true});
+  document.addEventListener("scroll",scheduleLipibotPin,{passive:true,capture:true});
+  window.addEventListener("resize",scheduleLipibotPin);
+  if(window.visualViewport){
+    window.visualViewport.addEventListener("scroll",scheduleLipibotPin,{passive:true});
+    window.visualViewport.addEventListener("resize",scheduleLipibotPin);
+  }
   if(mascot.dataset.ready)return;
   mascot.dataset.ready="1";
   var waveTimer,firstTimer;

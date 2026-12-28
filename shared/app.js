@@ -582,7 +582,7 @@
     var dur = preset;
     if (!isUpJr && !isAhc && !isSscExam) on("#durSeg button", "click", function () { dur = +this.getAttribute("data-m"); [].forEach.call($app.querySelectorAll("#durSeg button"), function (b) { b.classList.toggle("on", +b.getAttribute("data-m") === dur); }); });
     $("go").onclick = function () {
-      var cfg = { railwayRule: isRailway, sscCglRule: isSscExam, sscRule: isSscExam, sscType: isSscExam ? e.id : null, maxChars: t.charLimit || 0, min: dur, bs: isUpssscSection ? true : ((isUpJr || isAhc || isRailway) ? false : (isCpct ? true : $("bs").checked)), backspaceWindow: 0, maxWords: (isUpJr || isPolice || isRailway || (isSscExam && !isDeo)) ? t.words : 0, upssscRule: isUpJr, policeRule: isPolice, ahcRule: isAhc, ahcKind: isAhc ? e.ahc : null, cpctRule: isCpct, hl: isAhc ? false : $("hl").checked };
+      var cfg = { railwayRule: isRailway, sscCglRule: isSscExam, sscRule: isSscExam, sscType: isSscExam ? e.id : null, maxChars: t.charLimit || 0, min: dur, bs: isUpssscSection ? true : ((isUpJr || isAhc || isRailway) ? false : (isCpct ? true : $("bs").checked)), backspaceWindow: isUpssscSection ? 2 : 0, maxWords: (isUpJr || isPolice || isRailway || (isSscExam && !isDeo)) ? t.words : 0, upssscRule: isUpJr, policeRule: isPolice, ahcRule: isAhc, ahcKind: isAhc ? e.ahc : null, cpctRule: isCpct, hl: isAhc ? false : $("hl").checked };
       put("prefs", { bs: cfg.bs, hl: cfg.hl });
       current = runTest(t, p, cfg, flag === "daily");
     };

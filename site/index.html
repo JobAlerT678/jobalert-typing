@@ -1745,6 +1745,55 @@ body:has(.s-ftr) .bnav{margin-top:0!important}
  padding-bottom:20px!important;
 }
 
+
+/* Book showcase: floating 3D shelf with a soft travelling highlight */
+.s-bks .bm{perspective:1000px;padding-top:16px;padding-bottom:22px}
+.s-bks .bm-track{align-items:stretch;transform-style:preserve-3d}
+.s-bks .bm-c{
+ position:relative;overflow:hidden;
+ transform-origin:50% 75%;
+ animation:jaBookFloat 4.8s ease-in-out infinite;
+ transition:box-shadow .35s ease,border-color .35s ease;
+}
+.s-bks .bm-c:nth-child(4n+1){animation-delay:-.4s}
+.s-bks .bm-c:nth-child(4n+2){animation-delay:-1.5s}
+.s-bks .bm-c:nth-child(4n+3){animation-delay:-2.6s}
+.s-bks .bm-c:nth-child(4n){animation-delay:-3.7s}
+.s-bks .bm-c::after{
+ content:"";position:absolute;inset:-35% auto -35% -75%;width:42%;
+ background:linear-gradient(105deg,transparent,rgba(255,255,255,.55),transparent);
+ transform:skewX(-18deg);pointer-events:none;
+ animation:jaBookShine 5.6s ease-in-out infinite;
+}
+.s-bks .bm-c:nth-child(4n+2)::after{animation-delay:1.4s}
+.s-bks .bm-c:nth-child(4n+3)::after{animation-delay:2.8s}
+.s-bks .bm-c:nth-child(4n)::after{animation-delay:4.2s}
+.s-bks .bm-img{overflow:hidden}
+.s-bks .bm-img img{animation:jaBookCover 6s ease-in-out infinite;transform-origin:center}
+.s-bks .bm-c:nth-child(3n+2) .bm-img img{animation-delay:-2s}
+.s-bks .bm-c:nth-child(3n) .bm-img img{animation-delay:-4s}
+.s-bks .bm-c:hover{animation-play-state:paused;box-shadow:0 12px 28px rgba(35,75,110,.2)}
+@keyframes jaBookFloat{
+ 0%,100%{transform:translateY(0) rotateY(-1.5deg) rotateZ(-.35deg)}
+ 50%{transform:translateY(-9px) rotateY(1.5deg) rotateZ(.35deg)}
+}
+@keyframes jaBookShine{
+ 0%,58%{left:-75%;opacity:0}
+ 68%{opacity:1}
+ 88%,100%{left:140%;opacity:0}
+}
+@keyframes jaBookCover{
+ 0%,100%{transform:scale(1)}
+ 50%{transform:scale(1.045)}
+}
+@media(max-width:640px){
+ .s-bks .bm{padding-top:13px;padding-bottom:20px}
+ .s-bks .bm-c{animation-duration:4.4s}
+}
+@media(prefers-reduced-motion:reduce){
+ .s-bks .bm-c,.s-bks .bm-c::after,.s-bks .bm-img img{animation:none!important}
+}
+
 </style>
 </head>
 <body>
@@ -1781,7 +1830,7 @@ body:has(.s-ftr) .bnav{margin-top:0!important}
 <script src="../shared/passages.js?v=39"></script>
 <script src="../shared/typing.js?v=41"></script>
 <script src="../shared/mocks.js?v=31"></script>
-<script src="../shared/app.js?v=105"></script>
+<script src="../shared/app.js?v=106"></script>
 <script>
 JASite.init({ns:"s1",simple:true,theme:"light",brand:{name:"JobAlertTyping"}});
 (function(){

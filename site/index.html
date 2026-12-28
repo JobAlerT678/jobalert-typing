@@ -2061,7 +2061,7 @@ body::before,body::after,#app::before,#app::after{
 <script src="../shared/passages.js?v=39"></script>
 <script src="../shared/typing.js?v=43"></script>
 <script src="../shared/mocks.js?v=31"></script>
-<script src="../shared/app.js?v=125"></script>
+<script src="../shared/app.js?v=126"></script>
 <script>
 JASite.init({ns:"s1",simple:true,theme:"light",brand:{name:"JobAlertTyping"}});
 (function(){
@@ -2070,6 +2070,9 @@ JASite.init({ns:"s1",simple:true,theme:"light",brand:{name:"JobAlertTyping"}});
     var wrap=document.createElement("div");
     wrap.id="jaLaunchWelcome";
     wrap.className="ja-launch-overlay";
+    wrap.style.setProperty("position","fixed","important");
+    wrap.style.setProperty("inset","0","important");
+    wrap.style.setProperty("z-index","2147483600","important");
     wrap.setAttribute("role","dialog");
     wrap.setAttribute("aria-modal","true");
     wrap.setAttribute("aria-label","JobAlert welcome");
@@ -2236,6 +2239,28 @@ JASite.init({ns:"s1",simple:true,theme:"light",brand:{name:"JobAlertTyping"}});
   if(!mascot)return;
   /* Keep the floating mascot outside page wrappers so desktop scrolling cannot move it. */
   if(mascot.parentNode!==document.documentElement)document.documentElement.appendChild(mascot);
+  function pinDesktopMascot(){
+    if(window.matchMedia("(min-width:601px)").matches){
+      mascot.style.setProperty("position","fixed","important");
+      mascot.style.setProperty("top","clamp(520px,51vh,640px)","important");
+      mascot.style.setProperty("right","clamp(8px,3vw,36px)","important");
+      mascot.style.setProperty("bottom","auto","important");
+      mascot.style.setProperty("left","auto","important");
+      mascot.style.setProperty("z-index","800","important");
+      mascot.style.setProperty("transform","none","important");
+    } else {
+      mascot.style.removeProperty("top");
+      mascot.style.removeProperty("right");
+      mascot.style.removeProperty("bottom");
+      mascot.style.removeProperty("left");
+      mascot.style.removeProperty("position");
+      mascot.style.removeProperty("z-index");
+      mascot.style.removeProperty("transform");
+    }
+  }
+  pinDesktopMascot();
+  window.addEventListener("scroll",pinDesktopMascot,{passive:true});
+  window.addEventListener("resize",pinDesktopMascot);
   if(mascot.dataset.ready)return;
   mascot.dataset.ready="1";
   var waveTimer,firstTimer;

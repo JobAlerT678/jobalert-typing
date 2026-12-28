@@ -2132,41 +2132,79 @@ JASite.init({ns:"s1",simple:true,theme:"light",brand:{name:"JobAlertTyping"}});
 @media(max-width:600px){#lipibot-widget{right:5px;bottom:6px;width:112px;height:112px}#lipibot-widget .lipibot-bubble{bottom:103px;width:220px;font-size:12px}}
 @media(prefers-reduced-motion:reduce){#lipibot-widget *{animation:none!important;transition:none!important}}
 
-/* Desktop homepage layout density — layout only; preserve the existing palette */
+/* Desktop homepage: use the available width and keep the page visually full, without changing colors */
 @media(min-width:761px){
+  .jd-hero{padding:24px 0 18px!important}
   .jd-hero-grid{
+    display:grid!important;
     grid-template-columns:minmax(0,1fr)!important;
-    gap:22px!important;
+    gap:18px!important;
     align-items:start!important;
   }
   .jd-hero-copy{
+    display:flex!important;
+    flex-direction:column!important;
     width:100%!important;
-    max-width:100%!important;
-    box-sizing:border-box!important;
-    padding-right:clamp(260px,29vw,390px)!important;
+    max-width:none!important;
+    padding-right:0!important;
+    min-width:0!important;
   }
-  .jd-hero-copy h1{max-width:760px}
-  .jd-hero-copy .jd-hero-subline{max-width:760px}
+  .jd-hero-copy h1{
+    max-width:min(72%,820px)!important;
+    margin:18px 0 10px!important;
+  }
+  .jd-hero-copy .jd-hero-subline{
+    max-width:min(72%,820px)!important;
+  }
+  .jd-hero-actions{margin-top:15px!important}
+  .jd-quick-lipi-row{
+    display:grid!important;
+    grid-template-columns:minmax(0,1.25fr) minmax(240px,.75fr)!important;
+    gap:14px!important;
+    width:100%!important;
+    align-items:stretch!important;
+  }
+  .jd-quick-panel,.jd-lipi-mini{min-width:0!important;width:100%!important}
+  .jd-search-in-hero{
+    width:100%!important;
+    max-width:none!important;
+    margin:0!important;
+  }
+  .jd-search-in-hero .jd-search,
+  .jd-search-in-hero .jd-live{
+    width:100%!important;
+    max-width:none!important;
+  }
   .jd-hero .jd-course-column{
     grid-column:1!important;
     width:100%!important;
+    min-width:0!important;
+    box-sizing:border-box!important;
+    padding:16px!important;
   }
-  .jd-hero .jd-course-column .agrid,
-  .jd-course-column .agrid,
   .jd-hero .jd-course-column .agrid{
-    grid-template-columns:repeat(2,minmax(0,1fr))!important;
-    gap:12px!important;
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr)!important;
+    gap:9px!important;
   }
   .jd-hero .jd-course-column .jd-exam-box{
-    min-height:82px!important;
-    padding:13px 15px!important;
+    min-height:68px!important;
+    padding:11px 14px!important;
   }
-  .jd-feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
-  .jd-feature{min-height:145px}
+  .jd-feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:13px!important}
+  .jd-feature{min-height:125px!important}
+  .jd-room-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+  .jd-hero .wrap,.s-sec.wrap{max-width:1240px!important;width:calc(100% - 48px)!important}
 }
-@media(min-width:1500px){
-  .jd-hero-copy{padding-right:390px!important}
-  .jd-hero .jd-course-column .agrid{gap:14px!important}
+@media(min-width:1100px){
+  .jd-hero-copy h1{font-size:clamp(38px,3.5vw,52px)!important;line-height:1.2!important}
+  .jd-hero-copy .jd-hero-subline{font-size:16px!important}
+  .jd-quick-lipi-row{grid-template-columns:minmax(0,1.4fr) minmax(270px,.6fr)!important}
+  .jd-hero .jd-course-column .jd-exam-box{min-height:72px!important}
+}
+@media(max-width:760px){
+  .jd-hero-copy{padding-right:0!important}
+  .jd-quick-lipi-row{grid-template-columns:minmax(0,1fr)!important}
 }
 </style>
 <div id="lipibot-widget" role="button" tabindex="0" aria-label="Lipibot typing assistant" title="Lipibot से मिलिए">

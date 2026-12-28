@@ -1,0 +1,40 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function signedIn() {
+      return request.auth != null;
+    }
+    function typingAdminCanManageContent() {
+      return signedIn()
+        && firestore.exists(/databases/(default)/documents/typing_site_admins/$(request.auth.uid))
+        && (
+          firestore.get(/databases/(default)/documents/typing_site_admins/$(request.auth.uid)).data.role == "owner"
+          || (
+            firestore.get(/databases/(default)/documents/typing_site_admins/$(request.auth.uid)).data.role == "admin"
+            && firestore.get(/databases/(default)/documents/typing_site_admins/$(request.auth.uid)).data.permissions is list
+            && "content" in firestore.get(/databases/(default)/documents/typing_site_admins/$(request.auth.uid)).data.permissions
+          )
+        );
+    }
+    function hasActiveTypingCourseAccess(courseId) {
+      return signedIn()
+        && firestore.exists(/databases/(default)/documents/typing_site_course_access/$(request.auth.uid + "_" + courseId))
+        && firestore.get(/databases/(default)/documents/typing_site_course_access/$(request.auth.uid + "_" + courseId)).data.status == "active"
+        && firestore.get(/databases/(default)/documents/typing_site_course_access/$(request.auth.uid + "_" + courseId)).data.userId == request.auth.uid
+        && firestore.get(/databases/(default)/documents/typing_site_course_access/$(request.auth.uid + "_" + courseId)).data.courseId == courseId;
+    }
+
+    match /typing-paid-courses/{courseId}/{fileName} {
+      allow read: if typingAdminCanManageContent() || hasActiveTypingCourseAccess(courseId);
+      allow create, update: if typingAdminCanManageContent()
+        && request.resource.size < 200 * 1024 * 1024
+        && request.resource.contentType.matches('application/pdf|image/.*|video/.*|application/msword|application/vnd.openxmlformats-officedocument.*|application/vnd.ms-powerpoint|application/vnd.openxmlformats-officedocument.presentationml.presentation');
+      allow delete: if typingAdminCanManageContent();
+    }
+
+    // Deny all other Storage paths by default.
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

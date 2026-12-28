@@ -2061,7 +2061,7 @@ body::before,body::after,#app::before,#app::after{
 <script src="../shared/passages.js?v=39"></script>
 <script src="../shared/typing.js?v=42"></script>
 <script src="../shared/mocks.js?v=31"></script>
-<script src="../shared/app.js?v=122"></script>
+<script src="../shared/app.js?v=123"></script>
 <script>
 JASite.init({ns:"s1",simple:true,theme:"light",brand:{name:"JobAlertTyping"}});
 (function(){
@@ -2100,7 +2100,7 @@ JASite.init({ns:"s1",simple:true,theme:"light",brand:{name:"JobAlertTyping"}});
 
 <style>
 /* Lipibot floating typing mascot — styles are fully scoped to avoid changing site UI */
-#lipibot-widget{position:fixed;right:12px;bottom:12px;width:144px;height:144px;z-index:850;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent}
+#lipibot-widget.lipibot-hidden{display:none!important}\n#lipibot-widget{position:fixed;right:12px;bottom:12px;width:144px;height:144px;z-index:850;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent}
 #lipibot-widget svg{width:100%;height:100%;overflow:visible}
 #lipibot-widget .lipibot-bubble{position:absolute;bottom:132px;left:50%;transform:translateX(-50%) translateY(8px) scale(.92);width:238px;max-width:calc(100vw - 32px);background:#fff;color:#1e293b;padding:10px 13px;border-radius:14px;font:500 13px/1.45 'Segoe UI',system-ui,sans-serif;text-align:center;box-shadow:0 8px 24px rgba(15,23,42,.16);border:1px solid #e2e8f0;opacity:0;pointer-events:none;transition:all .3s cubic-bezier(.34,1.56,.64,1)}
 #lipibot-widget .lipibot-bubble:after{content:"";position:absolute;bottom:-7px;left:50%;transform:translateX(-50%) rotate(45deg);width:12px;height:12px;background:#fff;border-right:1px solid #e2e8f0;border-bottom:1px solid #e2e8f0}
@@ -2158,12 +2158,20 @@ JASite.init({ns:"s1",simple:true,theme:"light",brand:{name:"JobAlertTyping"}});
   if(!mascot||mascot.dataset.ready)return;
   mascot.dataset.ready="1";
   var waveTimer,firstTimer;
+  function syncHomeVisibility(){
+    var route=(location.hash||"#/").replace(/^#\\/?/,"").split("/")[0];
+    var onHome=!route||route==="home";
+    mascot.classList.toggle("lipibot-hidden",!onHome);
+    if(!onHome)mascot.classList.remove("is-waving");
+  }
   function triggerHi(){
-    if(mascot.classList.contains("is-waving"))return;
+    if(mascot.classList.contains("lipibot-hidden")||mascot.classList.contains("is-waving"))return;
     mascot.classList.add("is-waving");
     clearTimeout(waveTimer);
     waveTimer=setTimeout(function(){mascot.classList.remove("is-waving");},3500);
   }
+  syncHomeVisibility();
+  window.addEventListener("hashchange",syncHomeVisibility);
   mascot.addEventListener("click",triggerHi);
   mascot.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();triggerHi();}});
   firstTimer=setTimeout(triggerHi,2000);

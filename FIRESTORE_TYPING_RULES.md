@@ -264,6 +264,35 @@ A separate `storage.rules` file is included in this repository. It permits file 
 The student file viewer uses Firebase Storage `getBlob()` so each file read is authenticated and checked against Storage Rules (instead of handing out long-lived download-token URLs). Configure the bucket's CORS policy to allow the deployed site origin(s) and the `GET` method before testing file downloads; without CORS, browsers may block the blob read even when Storage Rules allow it. Do not make the bucket or `typing-paid-courses/**` public.
 
 
+## Premium / Pro subscription enrollment requests
+
+Add this block inside the existing `match /databases/{database}/documents` block. It is for the Typing site only. Keep all existing JobAlert App rules unchanged.
+
+```javascript
+match /typing_site_subscription_requests/{requestId} {
+  allow create: if request.auth != null
+    && request.resource.data.userId == request.auth.uid
+    && request.resource.data.planId in ["premium", "pro"]
+    && request.resource.data.status == "pending"
+    && request.resource.data.name is string
+    && request.resource.data.mobile is string
+    && request.resource.data.mobile.matches("^[0-9]{10}$")
+    && request.resource.data.email is string
+    && request.resource.data.senderName is string
+    && request.resource.data.transactionId is string
+    && request.resource.data.transactionId.matches("^[A-Za-z0-9-]{6,40}$")
+    && request.resource.data.createdAtMs is number;
+  allow get, list: if hasTypingPermission("enrollments");
+  allow update: if hasTypingPermission("enrollments")
+    && request.resource.data.userId == resource.data.userId
+    && request.resource.data.planId == resource.data.planId
+    && request.resource.data.status in ["pending", "approved", "rejected"];
+  allow delete: if hasTypingPermission("enrollments");
+}
+```
+
+Deploy this additional block in the existing Typing Firestore rules before students submit subscription requests. Do not replace the complete rules file.
+
 ## Admin-managed Premium / Pro subscriptions
 
 Add this block once inside the existing `match /databases/{database}/documents` block. It keeps subscription records separate from paid-course enrollment records. Students can read only their own subscription; Admins with the existing `enrollments` permission can list, activate, update, and deactivate subscriptions.

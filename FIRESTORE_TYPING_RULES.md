@@ -262,3 +262,22 @@ A separate `storage.rules` file is included in this repository. It permits file 
 ### Storage CORS note
 
 The student file viewer uses Firebase Storage `getBlob()` so each file read is authenticated and checked against Storage Rules (instead of handing out long-lived download-token URLs). Configure the bucket's CORS policy to allow the deployed site origin(s) and the `GET` method before testing file downloads; without CORS, browsers may block the blob read even when Storage Rules allow it. Do not make the bucket or `typing-paid-courses/**` public.
+
+
+## Admin-managed Premium / Pro subscriptions
+
+Add this block once inside the existing `match /databases/{database}/documents` block. It keeps subscription records separate from paid-course enrollment records. Students can read only their own subscription; Admins with the existing `enrollments` permission can list, activate, update, and deactivate subscriptions.
+
+```javascript
+match /typing_site_subscriptions/{studentUid} {
+  allow get: if request.auth != null
+    && (request.auth.uid == studentUid || hasTypingPermission("enrollments"));
+  allow list: if hasTypingPermission("enrollments");
+  allow create, update: if hasTypingPermission("enrollments")
+    && request.resource.data.userId == studentUid
+    && request.resource.data.planId in ["premium", "pro"]
+    && request.resource.data.status in ["active", "inactive"]
+    && request.resource.data.expiresAt is string;
+  allow delete: if hasTypingPermission("enrollments");
+}
+```

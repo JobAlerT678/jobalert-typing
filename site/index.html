@@ -1902,6 +1902,24 @@ body{
  background-color:transparent!important;
 }
 
+
+/* Final white-theme override: clear all earlier page background gradients */
+html,body,#app,main#app{
+ background:#fff!important;
+ background-color:#fff!important;
+ background-image:none!important;
+}
+.s-hero,.jd-hero,.s-sec,.s-page,.s-wrap,.s-main,.s-content,
+.jd-hero-grid,.jd-hero-copy,.jd-search-wrap,
+#app>section,#app>.wrap{
+ background:#fff!important;
+ background-color:#fff!important;
+ background-image:none!important;
+}
+body::before,body::after,#app::before,#app::after{
+ background:none!important;
+}
+
 </style>
 </head>
 <body>
@@ -1938,7 +1956,7 @@ body{
 <script src="../shared/passages.js?v=39"></script>
 <script src="../shared/typing.js?v=41"></script>
 <script src="../shared/mocks.js?v=31"></script>
-<script src="../shared/app.js?v=115"></script>
+<script src="../shared/app.js?v=116"></script>
 <script>
 JASite.init({ns:"s1",simple:true,theme:"light",brand:{name:"JobAlertTyping"}});
 (function(){

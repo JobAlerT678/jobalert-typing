@@ -2128,7 +2128,7 @@ JASite.init({ns:"s1",simple:true,theme:"light",brand:{name:"JobAlertTyping"}});
 @keyframes lipibotEarR{0%,80%,100%{transform:rotate(0)}88%{transform:rotate(6deg)}}
 @keyframes lipibotBlink{0%,88%,100%{transform:scaleY(1)}94%{transform:scaleY(.1)}}
 @keyframes lipibotPulse{to{opacity:1}}
-@media(min-width:601px){#lipibot-widget{position:fixed!important;top:clamp(520px,51vh,640px)!important;right:clamp(8px,3vw,36px)!important;bottom:auto!important;left:auto!important;width:clamp(350px,33vw,470px);height:clamp(350px,33vw,470px);transform:none!important}#lipibot-widget .lipibot-bubble{bottom:calc(100% - 8px);width:290px;max-width:min(290px,calc(100vw - 24px));font-size:15px;padding:13px 16px}#lipibot-widget .lipibot-letters{top:44%;height:60px}#lipibot-widget .lipibot-key{font-size:14px;padding:3px 7px}}
+@media(min-width:601px){html>#lipibot-widget{position:fixed!important;top:clamp(520px,51vh,640px)!important;right:clamp(8px,3vw,36px)!important;bottom:auto!important;left:auto!important;width:clamp(350px,33vw,470px);height:clamp(350px,33vw,470px);transform:none!important;z-index:2147483000!important;contain:layout style paint}#lipibot-widget .lipibot-bubble{bottom:calc(100% - 8px);width:290px;max-width:min(290px,calc(100vw - 24px));font-size:15px;padding:13px 16px}#lipibot-widget .lipibot-letters{top:44%;height:60px}#lipibot-widget .lipibot-key{font-size:14px;padding:3px 7px}}
 @media(max-width:600px){#lipibot-widget{position:fixed!important;right:8px;bottom:6px!important;top:auto!important;width:112px;height:112px}#lipibot-widget .lipibot-bubble{bottom:103px;width:220px;font-size:12px}}
 @media(prefers-reduced-motion:reduce){#lipibot-widget *{animation:none!important;transition:none!important}}
 
@@ -2233,7 +2233,10 @@ JASite.init({ns:"s1",simple:true,theme:"light",brand:{name:"JobAlertTyping"}});
 <script>
 (function(){
   var mascot=document.getElementById("lipibot-widget");
-  if(!mascot||mascot.dataset.ready)return;
+  if(!mascot)return;
+  /* Keep the floating mascot outside page wrappers so desktop scrolling cannot move it. */
+  if(mascot.parentNode!==document.documentElement)document.documentElement.appendChild(mascot);
+  if(mascot.dataset.ready)return;
   mascot.dataset.ready="1";
   var waveTimer,firstTimer;
   function syncHomeVisibility(){

@@ -2159,7 +2159,7 @@ JASite.init({ns:"s1",simple:true,theme:"light",brand:{name:"JobAlertTyping"}});
   mascot.dataset.ready="1";
   var waveTimer,firstTimer;
   function syncHomeVisibility(){
-    var route=(location.hash||"#/").replace(/^#\\/?/,"").split("/")[0];
+    var route=(location.hash||"#/").substring(2).split("/")[0];
     var onHome=!route||route==="home";
     mascot.classList.toggle("lipibot-hidden",!onHome);
     if(!onHome)mascot.classList.remove("is-waving");

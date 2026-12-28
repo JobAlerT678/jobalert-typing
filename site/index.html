@@ -1544,6 +1544,27 @@ body{background:linear-gradient(180deg,#f4f1e8 0%,#efecdf 55%,#f4f0e6 100%)!impo
  .s-hdr #userBox .auth-entry{padding:9px 10px!important;font-size:12px!important}
 }
 
+
+/* End footer exactly after the copyright strip; remove inherited navy tail */
+.s-ftr{
+ margin-bottom:0!important;
+ padding-bottom:0!important;
+ background:linear-gradient(135deg,#f6d4b5 0%,#efc39c 52%,#e7b68b 100%)!important;
+}
+.s-ftr-body{
+ padding-bottom:0!important;
+ margin-bottom:0!important;
+}
+.s-ftr-bottom{
+ padding-bottom:20px!important;
+ margin-bottom:0!important;
+}
+.s-ftr::after,.s-ftr-body::after{
+ content:none!important;
+ display:none!important;
+}
+body:has(.s-ftr) .bnav{margin-top:0!important}
+
 </style>
 </head>
 <body>
@@ -1580,7 +1601,7 @@ body{background:linear-gradient(180deg,#f4f1e8 0%,#efecdf 55%,#f4f0e6 100%)!impo
 <script src="../shared/passages.js?v=39"></script>
 <script src="../shared/typing.js?v=41"></script>
 <script src="../shared/mocks.js?v=31"></script>
-<script src="../shared/app.js?v=99"></script>
+<script src="../shared/app.js?v=100"></script>
 <script>
 JASite.init({ns:"s1",simple:true,theme:"light",brand:{name:"JobAlertTyping"}});
 (function(){

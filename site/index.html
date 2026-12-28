@@ -1920,6 +1920,84 @@ body::before,body::after,#app::before,#app::after{
  background:none!important;
 }
 
+
+/* Distinct quick selector paired with a compact Lipibot card */
+.jd-quick-lipi-row{
+ display:grid!important;
+ grid-template-columns:minmax(0,1.55fr) minmax(145px,.85fr)!important;
+ gap:12px!important;align-items:stretch!important;
+ width:100%!important;margin:16px 0 12px!important;
+}
+.jd-quick-panel{
+ min-width:0;padding:14px!important;border:1px solid #d8e3ef!important;
+ border-radius:19px!important;
+ background:linear-gradient(145deg,#f5f9ff 0%,#fff 58%,#f1f8ff 100%)!important;
+ box-shadow:0 7px 20px rgba(42,76,120,.07)!important;
+}
+.jd-quick-panel .jd-quick-label{
+ display:flex!important;align-items:center!important;gap:8px!important;
+ margin:0 0 12px!important;color:#294b70!important;
+ font-size:14px!important;font-weight:900!important;
+}
+.jd-quick-symbol{
+ display:grid;place-items:center;width:25px;height:25px;flex:none;
+ border-radius:8px;background:#e5efff;color:#2869ad;
+}
+.jd-quick-panel .jd-chips{
+ display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ gap:8px!important;
+}
+.jd-quick-panel .jd-chip{
+ display:flex!important;align-items:center;justify-content:center;
+ min-height:39px!important;padding:8px 7px!important;
+ text-align:center!important;white-space:normal!important;
+ border-radius:12px!important;border:1px solid #d7e4f2!important;
+ background:#fff!important;color:#355a7d!important;
+ box-shadow:0 2px 6px rgba(39,76,118,.05)!important;
+ font-size:12px!important;font-weight:850!important;
+}
+.jd-quick-panel .jd-chip:active,.jd-quick-panel .jd-chip:hover{
+ background:#eaf3ff!important;border-color:#9ebfe5!important;
+}
+.jd-lipi-mini{min-width:0;display:flex}
+.jd-lipi-mini .jd-assistant{
+ width:100%!important;height:100%!important;min-width:0!important;
+ padding:12px!important;border-radius:19px!important;
+ background:linear-gradient(145deg,#eef0ff 0%,#e8edff 100%)!important;
+ border:1px solid #d5d5f0!important;
+ box-shadow:0 7px 20px rgba(74,75,137,.09)!important;
+}
+.jd-lipi-mini .jd-assistant-head{gap:7px!important;align-items:center!important}
+.jd-lipi-mini .jd-bot-icon{width:34px!important;height:34px!important;font-size:19px!important}
+.jd-lipi-mini .jd-assistant-head b{font-size:14px!important}
+.jd-lipi-mini .jd-assistant-head small{font-size:10px!important;line-height:1.3!important}
+.jd-lipi-mini .jd-online{font-size:9px!important}
+.jd-lipi-mini .jd-assistant h3{font-size:16px!important;margin:12px 0 5px!important}
+.jd-lipi-mini .jd-assistant>p{font-size:11px!important;line-height:1.5!important;margin:0 0 8px!important}
+.jd-lipi-mini .jd-thinking{font-size:17px!important;margin:6px 0!important}
+.jd-lipi-mini .jd-assistant-links{display:flex!important;flex-direction:column!important;gap:6px!important}
+.jd-lipi-mini .jd-assistant-links a{padding:6px 7px!important;font-size:10px!important;text-align:center!important}
+@media(max-width:640px){
+ .jd-quick-lipi-row{grid-template-columns:minmax(0,1.35fr) minmax(125px,.85fr)!important;gap:9px!important}
+ .jd-quick-panel{padding:10px!important;border-radius:16px!important}
+ .jd-quick-panel .jd-quick-label{font-size:12px!important;gap:5px!important;margin-bottom:9px!important}
+ .jd-quick-panel .jd-chips{gap:6px!important}
+ .jd-quick-panel .jd-chip{min-height:36px!important;padding:6px 4px!important;font-size:10px!important;border-radius:10px!important}
+ .jd-lipi-mini .jd-assistant{padding:9px!important;border-radius:16px!important}
+ .jd-lipi-mini .jd-assistant-head{flex-wrap:wrap!important}
+ .jd-lipi-mini .jd-online{display:none!important}
+ .jd-lipi-mini .jd-assistant h3{font-size:14px!important;margin-top:9px!important}
+ .jd-lipi-mini .jd-assistant>p{font-size:10px!important}
+ .jd-lipi-mini .jd-thinking{font-size:14px!important}
+ .jd-lipi-mini .jd-assistant-links{gap:5px!important}
+ .jd-lipi-mini .jd-assistant-links a{font-size:9px!important;padding:5px 4px!important}
+}
+@media(max-width:380px){
+ .jd-quick-lipi-row{grid-template-columns:minmax(0,1.25fr) minmax(116px,.8fr)!important;gap:7px!important}
+ .jd-quick-panel .jd-chip{font-size:9px!important}
+ .jd-lipi-mini .jd-assistant-head small{display:none!important}
+}
+
 </style>
 </head>
 <body>
@@ -1956,7 +2034,7 @@ body::before,body::after,#app::before,#app::after{
 <script src="../shared/passages.js?v=39"></script>
 <script src="../shared/typing.js?v=41"></script>
 <script src="../shared/mocks.js?v=31"></script>
-<script src="../shared/app.js?v=116"></script>
+<script src="../shared/app.js?v=117"></script>
 <script>
 JASite.init({ns:"s1",simple:true,theme:"light",brand:{name:"JobAlertTyping"}});
 (function(){

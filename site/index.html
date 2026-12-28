@@ -2061,7 +2061,7 @@ body::before,body::after,#app::before,#app::after{
 <script src="../shared/passages.js?v=39"></script>
 <script src="../shared/typing.js?v=43"></script>
 <script src="../shared/mocks.js?v=31"></script>
-<script src="../shared/app.js?v=128"></script>
+<script src="../shared/app.js?v=129"></script>
 <script>
 JASite.init({ns:"s1",simple:true,theme:"light",brand:{name:"JobAlertTyping"}});
 (function(){
@@ -2131,7 +2131,7 @@ JASite.init({ns:"s1",simple:true,theme:"light",brand:{name:"JobAlertTyping"}});
 @keyframes lipibotEarR{0%,80%,100%{transform:rotate(0)}88%{transform:rotate(6deg)}}
 @keyframes lipibotBlink{0%,88%,100%{transform:scaleY(1)}94%{transform:scaleY(.1)}}
 @keyframes lipibotPulse{to{opacity:1}}
-@media(min-width:601px){html>#lipibot-widget{position:absolute!important;bottom:auto!important;transform:none!important;z-index:800!important;contain:none!important;overflow:visible!important}#lipibot-widget .lipibot-bubble{bottom:calc(100% - 8px);width:290px;max-width:min(290px,calc(100vw - 24px));font-size:15px;padding:13px 16px}#lipibot-widget .lipibot-letters{top:44%;height:60px}#lipibot-widget .lipibot-key{font-size:14px;padding:3px 7px}}
+@media(min-width:601px){html>#lipibot-widget{position:fixed!important;top:clamp(520px,51vh,640px)!important;right:clamp(8px,3vw,36px)!important;bottom:auto!important;left:auto!important;transform:none!important;z-index:800!important;contain:none!important;overflow:visible!important}#lipibot-widget .lipibot-bubble{bottom:calc(100% - 8px);width:290px;max-width:min(290px,calc(100vw - 24px));font-size:15px;padding:13px 16px}#lipibot-widget .lipibot-letters{top:44%;height:60px}#lipibot-widget .lipibot-key{font-size:14px;padding:3px 7px}}
 @media(max-width:600px){#lipibot-widget{position:fixed!important;right:8px;bottom:6px!important;top:auto!important;width:112px;height:112px}#lipibot-widget .lipibot-bubble{bottom:103px;width:220px;font-size:12px}}
 @media(prefers-reduced-motion:reduce){#lipibot-widget *{animation:none!important;transition:none!important}}
 
@@ -2241,22 +2241,18 @@ JASite.init({ns:"s1",simple:true,theme:"light",brand:{name:"JobAlertTyping"}});
   if(mascot.parentNode!==document.documentElement)document.documentElement.appendChild(mascot);
   function pinDesktopMascot(){
     if(window.matchMedia("(min-width:601px)").matches){
-      var root=document.scrollingElement||document.documentElement;
-      var vv=window.visualViewport;
       var vw=window.innerWidth||document.documentElement.clientWidth;
       var vh=window.innerHeight||document.documentElement.clientHeight;
-      var sx=Math.max(window.pageXOffset||0,root.scrollLeft||0,document.body.scrollLeft||0,vv?vv.pageLeft||0:0);
-      var sy=Math.max(window.pageYOffset||0,root.scrollTop||0,document.body.scrollTop||0,vv?vv.pageTop||0:0);
       var w=Math.max(350,Math.min(470,vw*.33));
       var right=Math.max(8,Math.min(36,vw*.03));
       var top=Math.max(520,Math.min(640,vh*.51));
-      mascot.style.setProperty("position","absolute","important");
+      mascot.style.setProperty("position","fixed","important");
       mascot.style.setProperty("width",w+"px","important");
       mascot.style.setProperty("height",w+"px","important");
-      mascot.style.setProperty("left",(sx+vw-w-right)+"px","important");
-      mascot.style.setProperty("top",(sy+top)+"px","important");
-      mascot.style.setProperty("right","auto","important");
+      mascot.style.setProperty("top",top+"px","important");
+      mascot.style.setProperty("right",right+"px","important");
       mascot.style.setProperty("bottom","auto","important");
+      mascot.style.setProperty("left","auto","important");
       mascot.style.setProperty("z-index","800","important");
       mascot.style.setProperty("transform","none","important");
       mascot.style.setProperty("overflow","visible","important");
@@ -2264,22 +2260,9 @@ JASite.init({ns:"s1",simple:true,theme:"light",brand:{name:"JobAlertTyping"}});
       ["top","right","bottom","left","position","z-index","transform","width","height","overflow"].forEach(function(k){mascot.style.removeProperty(k);});
     }
   }
-  var lipibotPinFrame=0;
-  function scheduleLipibotPin(){
-    if(lipibotPinFrame)return;
-    lipibotPinFrame=requestAnimationFrame(function(){
-      lipibotPinFrame=0;
-      pinDesktopMascot();
-    });
-  }
   pinDesktopMascot();
-  window.addEventListener("scroll",scheduleLipibotPin,{passive:true});
-  document.addEventListener("scroll",scheduleLipibotPin,{passive:true,capture:true});
-  window.addEventListener("resize",scheduleLipibotPin);
-  if(window.visualViewport){
-    window.visualViewport.addEventListener("scroll",scheduleLipibotPin,{passive:true});
-    window.visualViewport.addEventListener("resize",scheduleLipibotPin);
-  }
+  window.addEventListener("resize",pinDesktopMascot);
+
   if(mascot.dataset.ready)return;
   mascot.dataset.ready="1";
   var waveTimer,firstTimer;

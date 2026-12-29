@@ -1187,7 +1187,7 @@
     var u = user();
     if (!u || !u.admin) { html(head("Admin Panel", "सिर्फ़ अधिकृत Admin खाते के लिए।") + '<div class="card pad lock-box"><h2>Admin access आवश्यक है</h2><p>' + (u ? "आपका खाता Admin सूची में नहीं है या role verify नहीं हुआ।" : "पहले अपने registered Firebase खाते से Login करें।") + '</p><a class="btn btn-p lg" href="#/login">Login</a><p class="muted small">यदि Admin access की आवश्यकता है, तो साइट संचालक से संपर्क करें।</p></div>'); return; }
     tab = tab || "dash";
-    var tabDefs=[["dash","grid","Dashboard","dash"],["passages","file","पैसेज / टेस्ट","content"],["jobs","brief","जॉब अलर्ट","content"],["notices","bell","Notices","content"],["mocksite","layers","Mock Website","mocksite"],["users","users","Students","students"],["results","chart","Results","results"],["messages","mail","संदेश","messages"],["enrollments","file","Course Requests","enrollments"],["subscriptions","award","Plan Subscriptions","content"],["batchcontent","layers","Batch Content","content"],["courses","award","Course Management","owner"],["admins","shield","Admin Management","owner"]];
+    var tabDefs=[["dash","grid","Dashboard","dash"],["passages","file","पैसेज / टेस्ट","content"],["jobs","brief","जॉब अलर्ट","content"],["notices","bell","Notices","content"],["mocksite","layers","Mock Website","mocksite"],["users","users","Students","students"],["results","chart","Results","results"],["messages","mail","संदेश","messages"],["enrollments","file","Course Requests","enrollments"],["subscriptions","award","Plan Subscriptions","content"],["batchcontent","layers","Batch Content","content"],["study","book","Study Material","content"],["courses","award","Course Management","owner"],["admins","shield","Admin Management","owner"]];
     var tabs=tabDefs.filter(function(x){return x[3]==="dash"?(u.role==="owner"||ADMIN_PERMISSIONS.some(function(p){return hasAdminPermission(u,p[0]);})):x[3]==="owner"?u.role==="owner":(x[0]==="subscriptions"?(hasAdminPermission(u,"enrollments")||hasAdminPermission(u,"content")):hasAdminPermission(u,x[3]));}).map(function(x){return x.slice(0,3);});
     if(!tabs.length){html(head("Admin Panel","इस खाते को अभी कोई Admin permission नहीं दी गई है।") + '<div class="card pad"><p>Owner से access देने का अनुरोध करें।</p></div>');return;}
     if(!tabs.some(function(x){return x[0]===tab;}))tab=tabs[0][0];
@@ -1246,6 +1246,9 @@
       stopAdminLive.push(watchLiveCollection("typing_site_mock_attempts",function(rows,err){adminLiveRows.mocks=err?[]:rows;if(err)adminLiveErrors.push("mock: "+err.code);renderAdminLive();}));
       if(hasAdminPermission(u,"students"))stopAdminLive.push(watchLiveCollection("typing_site_users",function(rows,err){adminLiveRows.users=err?[]:rows;if(err)adminLiveErrors.push("students: "+err.code);renderAdminLive();}));
     }
+    if(tab==="study"){
+      body='<div class="grid g2"><div class="card pad"><h2>फ़ोल्डर बनाएँ</h2><form id="studyFolderForm" class="form"><label class="field"><span>Parent Folder</span><select name="parent_id" id="studyParent"><option value="">मुख्य फ़ोल्डर</option></select></label><label class="field"><span>नाम</span><input name="title" required maxlength="160"></label><label class="field"><span>विवरण</span><textarea name="description" rows="2"></textarea></label><label class="field"><span>क्रम</span><input name="sort_order" type="number" value="0"></label><label><input type="checkbox" name="is_published" checked> Publish करें</label><button class="btn btn-p" type="submit">Folder जोड़ें</button></form><hr><h2>PDF Upload</h2><form id="studyPdfForm" class="form"><label class="field"><span>Folder</span><select name="folder_id" id="studyPdfFolder" required></select></label><label class="field"><span>PDF Title</span><input name="title" required></label><label class="field"><span>Description</span><textarea name="description" rows="2"></textarea></label><label class="field"><span>PDF (max 50 MB)</span><input name="pdf" type="file" accept="application/pdf,.pdf" required></label><label><input type="checkbox" name="is_published" checked> Publish करें</label><button class="btn btn-p" type="submit">Upload PDF</button></form><p id="studyAdminStatus" class="muted small">सभी logged-in students को access मिलेगा; paid plan आवश्यक नहीं।</p></div><div class="card pad"><h2>फ़ोल्डर और PDFs</h2><div id="studyAdminList">लोड हो रहा है…</div></div></div>';
+    }
     if (tab === "courses" && u.role === "owner") {
       body = '<div class="grid g2"><div class="card pad"><h2>Course Management</h2><p class="muted small">नीचे से कोई भी मौजूदा course चुनकर उसका नाम, विवरण, कीमत, MRP और features बदलें। बदलाव Pricing page पर भी दिखेंगे।</p><form id="newCourseForm" class="form"><label class="field"><span>कौन-सा Course edit करना है?</span><select name="courseSelect" id="courseEditorSelect"><option value="__new__">+ नया Course जोड़ें</option></select></label><label class="field"><span>Course Name *</span><input name="title" required maxlength="90"></label><label class="field"><span>Short Description *</span><input name="sub" required maxlength="140"></label><div class="row2"><label class="field"><span>Price (₹) *</span><input name="price" type="number" min="1" max="100000" required></label><label class="field"><span>MRP (₹)</span><input name="mrp" type="number" min="1" max="100000"></label></div><label class="field"><span>Course Features (हर line पर एक)</span><textarea name="features" rows="5" required placeholder="सभी टाइपिंग टेस्ट&#10;नए अभ्यास पैसेज&#10;रिजल्ट विश्लेषण"></textarea></label><label class="field"><span><input type="checkbox" name="active" checked> Pricing page पर Course Active रखें</span></label><div class="row2"><button class="btn btn-p" type="submit">Save / Publish Course</button><button class="btn btn-g" type="button" id="deleteCourseBtn">Delete Course</button></div></form><p id="newCourseStatus" class="muted small"></p></div><div class="card pad"><h2>सभी Courses</h2><p class="muted small">चारों पुराने courses और नए custom courses यहाँ दिखाई देंगे।</p><div id="ownerCourseList">Courses लोड हो रहे हैं…</div></div></div>';
     }
@@ -1253,6 +1256,19 @@
       body = '<div class="grid g2"><div class="card pad"><h2>नया Admin जोड़ें</h2><p class="muted small">पहले से registered Firebase account का UID डालें।</p><form id="adminAdd" class="form"><label class="field"><span>Firebase UID</span><input name="uid" required minlength="8" placeholder="Firebase Authentication UID"></label><label class="field"><span>Email</span><input name="email" type="email" required placeholder="admin@example.com"></label><label class="field"><span>नाम</span><input name="name" maxlength="60" placeholder="Admin का नाम"></label><label class="field"><span>कौन-सा access देना है? (एक या अधिक चुनें)</span><select name="permissions" multiple size="6">' + ADMIN_PERMISSIONS.map(function(p){return '<option value="'+p[0]+'">'+p[1]+'</option>';}).join('') + '</select><small class="muted">मोबाइल में multiple access चुनने के लिए Ctrl की जरूरत नहीं; विकल्पों पर टैप करें।</small></label><button class="btn btn-p" type="submit">Admin जोड़ें</button></form><p class="muted small">UID Firebase Console → Authentication → Users में मिलेगा।</p></div><div class="card pad"><h2>Admin सूची</h2><div id="adminList">सूची लोड हो रही है…</div></div></div>';
     }
     html('<div class="admin"><aside class="ad-side card"><div class="ad-u"><span class="av">' + esc(u.name.charAt(0)) + "</span><div><b>" + esc(u.name) + "</b><small>Admin</small></div></div>" + tabs.map(function (x) { return '<a href="#/admin/' + x[0] + '" class="' + (x[0] === tab ? "on" : "") + '">' + ic(x[1]) + "<span>" + x[2] + "</span></a>"; }).join("") + '</aside><div class="ad-main">' + head("Admin Panel", (tabs.filter(function (x) { return x[0] === tab; })[0] || [])[2]) + body + "</div></div>");
+    if(tab==="study"){
+      var sf=$("studyFolderForm"),sl=$("studyAdminList"),ss=$("studyAdminStatus"),sp=$("studyParent"),sfp=$("studyPdfFolder");
+      function loadStudyAdmin(){studyApi("admin_list").then(function(d){var fs=d.folders||[],ms=d.materials||[];
+        sp.innerHTML='<option value="">मुख्य फ़ोल्डर</option>'+fs.map(function(x){return '<option value="'+esc(x.id)+'">'+esc(x.title)+'</option>';}).join("");
+        sfp.innerHTML='<option value="">PDF folder चुनें</option>'+fs.map(function(x){return '<option value="'+esc(x.id)+'">'+esc(x.title)+'</option>';}).join("");
+        sl.innerHTML=fs.map(function(x){return '<div class="card pad sec"><b>'+esc(x.title)+'</b> <small>'+(x.is_published?"Published":"Draft")+'</small><p>'+esc(x.description||"")+'</p><button class="btn btn-g sm" data-sdf="'+esc(x.id)+'">Delete folder</button>'+ms.filter(function(m){return m.folder_id===x.id;}).map(function(m){return '<div class="row sec"><span>'+esc(m.title)+'</span><button class="btn btn-g sm" data-sdm="'+esc(m.id)+'">Delete PDF</button></div>';}).join("")+'</div>';}).join("")||"कोई फ़ोल्डर नहीं है।";
+        [].forEach.call(sl.querySelectorAll("[data-sdf]"),function(b){b.onclick=function(){if(confirm("Folder और उसके अंदर की सामग्री delete करें?"))studyApi("folder_delete",{id:b.getAttribute("data-sdf")}).then(loadStudyAdmin).catch(function(e){toast(e.message);});};});
+        [].forEach.call(sl.querySelectorAll("[data-sdm]"),function(b){b.onclick=function(){if(confirm("PDF delete करें?"))studyApi("material_delete",{id:b.getAttribute("data-sdm")}).then(loadStudyAdmin).catch(function(e){toast(e.message);});};});
+      }).catch(function(e){sl.textContent="Admin list error: "+e.message;});}
+      if(sf)sf.onsubmit=function(ev){ev.preventDefault();var fd=new FormData(sf);studyApi("folder_create",{parent_id:fd.get("parent_id")||null,title:fd.get("title"),description:fd.get("description"),sort_order:+fd.get("sort_order")||0,is_published:!!fd.get("is_published")}).then(function(){toast("Folder बन गया");sf.reset();loadStudyAdmin();}).catch(function(e){toast(e.message);});};
+      var pdfForm=$("studyPdfForm");if(pdfForm)pdfForm.onsubmit=function(ev){ev.preventDefault();var fd=new FormData(pdfForm),file=fd.get("pdf");if(!file||file.type!=="application/pdf"||file.size>50*1024*1024){toast("50 MB तक की सही PDF चुनें");return;}var btn=pdfForm.querySelector('button[type="submit"]');btn.disabled=true;studyApi("material_upload_url",{folder_id:fd.get("folder_id"),title:fd.get("title"),filename:file.name}).then(function(up){return fetch(up.signedUrl,{method:"PUT",headers:{"Content-Type":"application/pdf","x-upsert":"false"},body:file}).then(function(res){if(!res.ok)throw new Error("Storage upload failed");return studyApi("material_register",{folder_id:fd.get("folder_id"),title:fd.get("title"),description:fd.get("description"),storage_path:up.path,is_published:!!fd.get("is_published")});});}).then(function(){toast("PDF publish हो गई");pdfForm.reset();loadStudyAdmin();}).catch(function(e){ss.textContent=e.message;toast("Upload failed: "+e.message);}).then(function(){btn.disabled=false;});};
+      loadStudyAdmin();
+    }
     if(tab==="subscriptions"){
       var psdb=liveDb(),psform=$("subscriptionAdminForm"),psstatus=$("subscriptionAdminStatus"),pslist=$("subscriptionAdminList");
       function renderSubscriptions(){
@@ -1721,20 +1737,37 @@
     }
     requestAnimationFrame(tick);
   }
+
+  var STUDY_API_URL="https://izzphsufclhilcaihlmd.supabase.co/functions/v1/typing-study-material";
+  var STUDY_API_KEY="sb_publishable_gW9eBfsTnLSiwNZfVxm7rQ_Y9eerD--";
+  function studyApi(action,data){
+    var fb=window.JA_AUTH&&window.JA_AUTH.currentUser;
+    if(!fb)return Promise.reject(new Error("पहले Login करें"));
+    return fb.getIdToken().then(function(token){return fetch(STUDY_API_URL,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token,"apikey":STUDY_API_KEY},body:JSON.stringify(Object.assign({action:action},data||{}))});}).then(function(res){return res.json().then(function(d){if(!res.ok)throw new Error(d.error||"Request failed");return d;});});
+  }
+
   var STUDY = [
     ["magazine", "MONTHLY MAGAZINE CURRENT AFFAIRS", "हर महीने की करंट अफेयर्स मैगज़ीन", "cal", "sky"],
     ["pyq", "UPSSSC PREVIOUS YEAR PAPER", "UPSSSC के पिछले वर्षों के प्रश्नपत्र", "file", "mint"],
     ["notes", "SHORT NOTES / ONE LINER", "छोटे नोट्स और वन लाइनर", "pen", "peach"]
   ];
-  VIEWS.study = function (id) {
-    var f = STUDY.filter(function (x) { return x[0] === id; })[0];
-    if (f) {
-      html('<div class="ay-crumb"><a href="#/">होम</a> / <a href="#/study">Study Material</a> / ' + esc(f[1]) + '</div><div class="ay-head t-' + f[4] + '"><span class="ac-ini lg">' + ic(f[3]) + '</span><div><h1>' + esc(f[1]) + "</h1><p>" + esc(f[2]) + '</p></div></div><div class="empty st-empty">' + ic("file") + '<p>इस फ़ोल्डर में फ़ाइलें जल्द ही जोड़ी जाएँगी।</p><a class="btn s-soft" href="#/study">' + "सभी फ़ोल्डर</a></div>");
-      return;
-    }
-    html('<div class="s-pagehead">' + mascot("tiny") + '<h1>Study Material</h1><p>करंट अफेयर्स मैगज़ीन, पिछले वर्षों के पेपर और शॉर्ट नोट्स, सब एक जगह।</p></div><div class="agrid st-grid">' + STUDY.map(function (x) {
-      return '<a class="xc ac st-card t-' + x[4] + '" href="#/study/' + x[0] + '"><div class="xc-top"><span class="ac-ini st-ic">' + ic(x[3]) + '</span><small>फ़ोल्डर</small></div><b>' + esc(x[1]) + "</b><p>" + esc(x[2]) + '</p><span class="xc-go">खोलें ' + ic("arrow") + "</span></a>";
-    }).join("") + "</div>");
+  VIEWS.study = function(id){
+    var parts=String(id||"").split("/"),folderId=parts[0]||"",materialId=parts[1]||"";
+    html('<div class="s-pagehead">'+mascot("tiny")+'<h1>Study Material</h1><p>सभी logged-in छात्रों के लिए उपलब्ध PDF सामग्री।</p></div><div class="card pad" id="studyContent">लोड हो रहा है…</div>');
+    var host=$("studyContent");if(!host)return;
+    studyApi("list").then(function(d){
+      var folders=d.folders||[],materials=d.materials||[];
+      if(materialId){
+        return studyApi("pdf_url",{id:materialId}).then(function(p){
+          if(!host.isConnected)return;
+          host.innerHTML='<div class="ay-crumb"><a href="#/study">Study Material</a> / PDF Reader</div><h2>PDF Reader</h2><iframe title="Study Material PDF" src="'+esc(p.url)+'#toolbar=0&navpanes=0" style="width:100%;height:78vh;border:0;background:#fff"></iframe><p class="muted small">Download/print controls छिपाने का प्रयास किया गया है। Screenshots या screen recording पूरी तरह रोकना संभव नहीं है।</p><a class="btn s-soft" href="#/study/'+encodeURIComponent(folderId)+'">वापस जाएँ</a>';
+        });
+      }
+      var selected=folderId?folders.filter(function(x){return x.id===folderId;})[0]:null;
+      var sub=selected?folders.filter(function(x){return x.parent_id===selected.id;}):folders.filter(function(x){return !x.parent_id;});
+      var docs=selected?materials.filter(function(x){return x.folder_id===selected.id;}):[];
+      host.innerHTML=(selected?'<div class="ay-crumb"><a href="#/study">Study Material</a> / '+esc(selected.title)+'</div><h2>'+esc(selected.title)+'</h2><p>'+esc(selected.description||"")+'</p>':'<h2>सभी मुख्य फ़ोल्डर</h2>')+'<div class="agrid st-grid">'+sub.map(function(x){return '<a class="xc ac st-card t-mint" href="#/study/'+encodeURIComponent(x.id)+'"><span class="ac-ini st-ic">'+ic("file")+'</span><b>'+esc(x.title)+'</b><p>'+esc(x.description||"")+'</p><span class="xc-go">खोलें '+ic("arrow")+'</span></a>';}).join("")+docs.map(function(x){return '<a class="xc ac st-card t-sky" href="#/study/'+encodeURIComponent(selected.id)+'/'+encodeURIComponent(x.id)+'"><span class="ac-ini st-ic">'+ic("file")+'</span><b>'+esc(x.title)+'</b><p>'+esc(x.description||"")+'</p><span class="xc-go">PDF पढ़ें '+ic("arrow")+'</span></a>';}).join("")+'</div>'+(sub.length||docs.length?"":'<div class="empty">इस फ़ोल्डर में अभी सामग्री प्रकाशित नहीं हुई है।</div>')+(selected?'<p><a class="btn s-soft" href="#/study">सभी फ़ोल्डर</a></p>':"");
+    }).catch(function(e){if(host.isConnected)host.innerHTML='<div class="empty">'+esc(e.message||"Study Material लोड नहीं हो पाया")+'</div>';});
   };
   VIEWS.books = function () {
     var tints = BK_TINTS;

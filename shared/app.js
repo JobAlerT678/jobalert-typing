@@ -170,6 +170,13 @@
   var SSC_CHSL_EN_PASSAGES = ["chsl-en-1","en-1","ahc-en","en-3","en-4"];
   var SSC_HI_PASSAGES = ["hi-1","ahc-hi","hi-3","hi-4","hi-5"];
   var SSC_DEO_PASSAGES = ["deo-en-1","deo-en-2","deo-en-3","deo-en-4","deo-en-5"];
+  function passageDifficulty(p){
+    if(p&&["easy","moderate","tough"].indexOf(p.difficulty)>=0)return p.difficulty;
+    var text=String(p&&p.text||""),words=text.match(/[\\p{L}\\p{N}]+/gu)||[],sentences=text.split(/[.!?।]+/).filter(function(x){return x.trim();});
+    if(!words.length)return "moderate";
+    var avg=words.reduce(function(n,w){return n+w.length;},0)/words.length,long=words.filter(function(w){return w.length>=9;}).length/words.length,avgSentence=words.length/Math.max(1,sentences.length),score=(avg-4.4)*1.4+long*18+(avgSentence-12)*.055+(words.length>700?0.35:0);
+    return score<1.1?"easy":score<2.8?"moderate":"tough";
+  }
   function tests() {
     var out = [];
     EXAMS.forEach(function (ex) {
@@ -197,7 +204,7 @@
           var wordLimit = ex.railway ? (lay === "en" ? 300 : 250) : ex.id === "police-asi-accounts" ? 250 : (ex.id === "police-asi-clerk" || ex.id === "police-si-confidential") ? (lay === "en" ? 500 : 400) : ex.id === "chsl-english" ? 350 : ex.id === "chsl-deo" ? 300 : ex.ahc === "roaro" ? 500 : ex.ahc ? (lay === "en" ? 300 : 250) : (ex.id === "upsssc" ? (lay === "en" ? 350 : 225) : 0);
           var charLimit = ex.id === "ssc-cgl" ? 2000 : ex.id === "chsl-deo-8000" ? 2200 : ex.id === "chsl-deo-15000" ? 4000 : 0;
           var passageWords = p.text.trim().split(/\s+/);
-          out.push({ id: ex.id + "~" + p.id + "~" + lay, exam: ex.id, pid: p.id, layout: lay, min: ex.min, title: "Passage " + n + ": " + p.title, words: wordLimit ? Math.min(wordLimit, passageWords.length) : (charLimit ? p.text.trim().slice(0,charLimit).replace(/\s+\S*$/,"").trim().split(/\s+/).filter(Boolean).length : passageWords.length), wordLimit: wordLimit, charLimit: charLimit, custom: !!p.custom, rules: p.rules || null, hidden: !!ex.hidden });
+          out.push({ id: ex.id + "~" + p.id + "~" + lay, exam: ex.id, pid: p.id, layout: lay, min: ex.min, title: "Passage " + n + ": " + p.title, words: wordLimit ? Math.min(wordLimit, passageWords.length) : (charLimit ? p.text.trim().slice(0,charLimit).replace(/\s+\S*$/,"").trim().split(/\s+/).filter(Boolean).length : passageWords.length), wordLimit: wordLimit, charLimit: charLimit, difficulty: passageDifficulty(p), custom: !!p.custom, rules: p.rules || null, hidden: !!ex.hidden });
         });
       });
     });
@@ -494,8 +501,8 @@
   VIEWS.exam = function (id) {
     var e = exam(id); if (!e) return VIEWS.notfound();
     var ts = tests().filter(function (t) { return t.exam === id; }), done = attempts();
-    function rows(f) {
-      return ts.filter(function (t) { return f === "all" || t.layout === f; }).map(function (t) {
+    function rows(f,difficulty) {
+      return ts.filter(function (t) { return (f === "all" || t.layout === f) && (difficulty === "all" || t.difficulty === difficulty); }).map(function (t) {
         var best = done.filter(function (a) { return a.test === t.id; }).sort(function (a, b) { return b.net - a.net; })[0];
         return '<div class="card t-row"><div class="tr-l"><span class="tr-n">' + ic("file") + "</span><div><b>" + esc(t.title) + (t.custom ? ' <span class="badge">नया</span>' : "") + "</b><small>" + LAYOUT_FULL[t.layout] + " · " + t.min + " मिनट · " + t.words + " शब्द</small></div></div><div class=\"tr-r\">" + (best ? '<span class="best">Best ' + n2(best.net) + " WPM</span>" : "") + '<a class="btn btn-p sm" href="#/test/' + encodeURIComponent(t.id) + '">' + (best ? "फिर दें" : "शुरू करें") + "</a></div></div>";
       }).join("");
@@ -503,12 +510,14 @@
     html(head(esc(e.name), esc(e.about), '<a href="#/">होम</a> / <a href="#/typing">टाइपिंग</a> / ' + esc(e.name)) +
       '<div class="kv-band card"><div><span>समय</span><b>' + e.min + ' मिनट</b></div><div><span>लक्ष्य (हिंदी)</span><b>' + e.target.hi + ' WPM</b></div><div><span>लक्ष्य (English)</span><b>' + e.target.en + ' WPM</b></div><div><span>कुल टेस्ट</span><b>' + ts.length + "</b></div></div>" +
       '<div class="seg" id="tabs"><button data-f="all" class="on">सभी</button>' + e.layouts.map(function (l) { return '<button data-f="' + l + '">' + LAYOUT[l] + "</button>"; }).join("") + "</div>" +
-      '<div class="t-list" id="rows">' + rows("all") + '</div><p class="muted small">लक्ष्य speed अभ्यास के लिए है। आधिकारिक मानक परीक्षा की अधिसूचना में देखें।</p>');
+      '<div class="field sec"><label for="difficultyFilter"><b>कठिनाई स्तर चुनें</b></label><select id="difficultyFilter"><option value="all" selected>All · सभी स्तर</option><option value="easy">Easy · आसान</option><option value="moderate">Moderate · मध्यम</option><option value="tough">Tough · कठिन</option></select></div>' +
+      '<div class="t-list" id="rows">' + rows("all","all") + '</div><p class="muted small">लक्ष्य speed अभ्यास के लिए है। आधिकारिक मानक परीक्षा की अधिसूचना में देखें।</p>');
     on("#tabs button", "click", function () {
       var f = this.getAttribute("data-f");
       [].forEach.call($app.querySelectorAll("#tabs button"), function (b) { b.classList.toggle("on", b.getAttribute("data-f") === f); });
-      $("rows").innerHTML = rows(f);
+      $("rows").innerHTML = rows(f,$("difficultyFilter").value);
     });
+    $("difficultyFilter").onchange=function(){var active=$app.querySelector("#tabs button.on"),f=active?active.getAttribute("data-f"):"all";$("rows").innerHTML=rows(f,this.value);};
   };
 
   function dailyTest() {
@@ -1210,7 +1219,7 @@
         '<div class="grid g2-1"><div class="card pad"><h2>पिछले 7 दिन की गतिविधि</h2><div class="bars">' + days.map(function (x) { return '<div><i style="height:' + (x[1] / mx * 100) + '%"><em>' + x[1] + "</em></i><span>" + x[0] + "</span></div>"; }).join("") + '</div></div><div class="card pad"><h2>सामग्री</h2><table class="table kvt"><tr><th>पैसेज</th><td>' + passages().length + "</td></tr><tr><th>मॉक / प्रश्न</th><td>" + mocks().length + " / " + mocks().reduce(function (s, m) { return s + m.qs.length; }, 0) + "</td></tr><tr><th>जॉब अलर्ट</th><td>" + jobs().length + "</td></tr><tr><th>Notices</th><td>" + notices().length + "</td></tr><tr><th>संदेश</th><td>" + get("messages", []).length + "</td></tr></table></div></div>" +
         '<div class="sec"><h2>हाल के टाइपिंग टेस्ट</h2><div id="adminRecentTyping">' + historyTable(at.slice(0, 6)) + '</div></div>';
     }
-    if (tab === "passages") body = '<div class="grid g2"><div class="card pad"><h2>नया पैसेज जोड़ें</h2><form id="pf" class="form"><label class="field"><span>शीर्षक</span><input name="title" required></label><label class="field"><span>भाषा</span><select name="lang"><option value="hi">हिंदी (यूनिकोड; कृतिदेव और मंगल दोनों में टेस्ट बनेंगे)</option><option value="en">English</option></select></label><label class="field"><span>परीक्षाएँ</span><select name="exams" multiple size="5">' + shownExams().map(function (e) { return '<option value="' + e.id + '">' + esc(e.name) + "</option>"; }).join("") + '</select><small class="muted">किसी एक/कुछ परीक्षा के लिए वही चुनें। कुछ भी select न करने पर पैसेज सभी परीक्षाओं में दिखेगा। मोबाइल में कई चुनने के लिए विकल्पों को एक-एक करके चुनें।</small></label><label class="field"><span>समय (मिनट)</span><select name="min"><option value="">परीक्षा के अनुसार</option><option>5</option><option>10</option><option>15</option><option>20</option></select></label><label class="field"><span>पैसेज (बड़ा रखें, 20 मिनट के टेस्ट के लिए 1000+ शब्द)</span><textarea name="text" rows="8" required></textarea></label><p class="muted small" id="wc">0 शब्द</p><button class="btn btn-p">' + ic("plus") + ' पैसेज जोड़ें</button></form></div>' +
+    if (tab === "passages") body = '<div class="grid g2"><div class="card pad"><h2>नया पैसेज जोड़ें</h2><form id="pf" class="form"><label class="field"><span>शीर्षक</span><input name="title" required></label><label class="field"><span>भाषा</span><select name="lang"><option value="hi">हिंदी (यूनिकोड; कृतिदेव और मंगल दोनों में टेस्ट बनेंगे)</option><option value="en">English</option></select></label><label class="field"><span>परीक्षाएँ</span><select name="exams" multiple size="5">' + shownExams().map(function (e) { return '<option value="' + e.id + '">' + esc(e.name) + "</option>"; }).join("") + '</select><small class="muted">किसी एक/कुछ परीक्षा के लिए वही चुनें। कुछ भी select न करने पर पैसेज सभी परीक्षाओं में दिखेगा। मोबाइल में कई चुनने के लिए विकल्पों को एक-एक करके चुनें।</small></label><label class="field"><span>कठिनाई स्तर</span><select name="difficulty"><option value="easy">Easy (आसान)</option><option value="moderate" selected>Moderate (मध्यम)</option><option value="tough">Tough (कठिन)</option></select></label><label class="field"><span>समय (मिनट)</span><select name="min"><option value="">परीक्षा के अनुसार</option><option>5</option><option>10</option><option>15</option><option>20</option></select></label><label class="field"><span>पैसेज (बड़ा रखें, 20 मिनट के टेस्ट के लिए 1000+ शब्द)</span><textarea name="text" rows="8" required></textarea></label><p class="muted small" id="wc">0 शब्द</p><button class="btn btn-p">' + ic("plus") + ' पैसेज जोड़ें</button></form></div>' +
       '<div class="card table-wrap"><div class="card-h"><h2>सभी पैसेज</h2></div><table class="table"><thead><tr><th>शीर्षक</th><th>भाषा</th><th>शब्द</th><th></th></tr></thead><tbody>' + passages().map(function (p) { return "<tr><td>" + esc(p.title) + "</td><td>" + (p.lang === "hi" ? "हिंदी" : "English") + "</td><td>" + p.text.split(/\s+/).length + "</td><td>" + (p.custom ? '<button class="btn btn-g sm" data-del="' + p.id + '">हटाएँ</button>' : '<span class="muted small">built-in</span>') + "</td></tr>"; }).join("") + "</tbody></table></div></div>";
 
     if (tab === "jobs") body = '<div class="grid g2"><div class="card pad"><h2>नई भर्ती / सूचना</h2><form id="jf" class="form"><label class="field"><span>पद का नाम</span><input name="t" required maxlength="80"></label><label class="field"><span>विभाग</span><input name="org" required maxlength="80"></label><div class="row2"><label class="field"><span>श्रेणी</span><select name="cat"><option>राज्य</option><option>केंद्र</option><option>कोर्ट</option><option>पुलिस</option></select></label><label class="field"><span>स्थिति</span><select name="st"><option>आवेदन जारी</option><option>जल्द आएगी</option><option>एडमिट कार्ड</option><option>रिज़ल्ट</option></select></label></div><label class="field"><span>योग्यता</span><input name="q" maxlength="80"></label><label class="field"><span>आवेदन की तारीखें</span><input name="dates" maxlength="80"></label><label class="field"><span>टाइपिंग तैयारी</span><select name="exam">' + shownExams().map(function (e) { return '<option value="' + e.id + '">' + esc(e.name) + "</option>"; }).join("") + '</select></label><button class="btn btn-p">' + ic("plus") + ' जोड़ें</button></form></div><div class="card pad"><h2>सभी सूचनाएँ</h2><div class="job-list">' + jobs().map(jobRow).join("") + "</div></div></div>";
@@ -1492,7 +1501,7 @@
       pf.text.addEventListener("input", function () { $("wc").textContent = this.value.trim().split(/\s+/).filter(Boolean).length + " शब्द"; });
       pf.onsubmit = function (ev) {
         ev.preventDefault(); var fd = new FormData(pf), ps = get("passages", []);
-        ps.push({ id: "c-" + uid(), custom: true, title: String(fd.get("title")).trim(), lang: fd.get("lang"), text: String(fd.get("text")).replace(/\s+/g, " ").trim(), exams: fd.getAll("exams"), min: fd.get("min") ? +fd.get("min") : null });
+        ps.push({ id: "c-" + uid(), custom: true, title: String(fd.get("title")).trim(), lang: fd.get("lang"), text: String(fd.get("text")).replace(/\s+/g, " ").trim(), exams: fd.getAll("exams"), difficulty: fd.get("difficulty") || "moderate", min: fd.get("min") ? +fd.get("min") : null });
         put("passages", ps); saveAdminContent().then(function(ok){toast(ok?"पैसेज सभी छात्रों के लिए प्रकाशित":"पैसेज इस ब्राउज़र में सेव हुआ; Cloud publish जाँचें");route();});
       };
       on("[data-del]", "click", function () { var id = this.getAttribute("data-del"); put("passages", get("passages", []).filter(function (p) { return p.id !== id; })); CLOUD_ADMIN_CONTENT.passages=(CLOUD_ADMIN_CONTENT.passages||[]).filter(function(p){return p.id!==id;}); saveAdminContent().then(function(){route();}); });

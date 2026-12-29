@@ -2224,6 +2224,13 @@ JASite.init({ns:"s1",simple:true,theme:"light",brand:{name:"JobAlertTyping"}});
   .jd-quick-lipi-row{display:grid!important;grid-template-columns:minmax(0,1.35fr) minmax(125px,.85fr)!important;gap:9px!important;align-items:stretch!important}
   .jd-quick-panel,.jd-lipi-mini{min-width:0!important;width:100%!important}
 }
+
+/* Keep language/layout and difficulty dropdowns visible on separate rows */
+.s-filter-top{
+  grid-template-areas:"icon query" "layout layout" "difficulty difficulty"!important;
+}
+.s-filter-top #fl{grid-area:layout!important}
+.s-filter-top #courseDifficulty{grid-area:difficulty!important}
 </style>
 <div id="lipibot-widget" role="button" tabindex="0" aria-label="Lipibot typing assistant" title="Lipibot से मिलिए">
   <div class="lipibot-bubble">Hii! मैं हूँ Lipibot. चलिए, मिलकर टाइपिंग प्रैक्टिस करते हैं।</div>
@@ -2310,11 +2317,3 @@ JASite.init({ns:"s1",simple:true,theme:"light",brand:{name:"JobAlertTyping"}});
 
 </body>
 </html>
-
-
-/* Keep both Course Selection filters visible on separate rows */
-.s-filter-top{
-  grid-template-areas:"icon query" "layout layout" "difficulty difficulty"!important;
-}
-.s-filter-top #fl{grid-area:layout!important}
-.s-filter-top #courseDifficulty{grid-area:difficulty!important}

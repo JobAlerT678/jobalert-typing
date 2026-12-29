@@ -1623,7 +1623,7 @@
     var chips = [["UPSSSC","UPSSSC"],["SSC CHSL/CGL","SSC"],["High Court","AHC"],["UP Police","UP Police"],["Railway","Railway"],["CPCT","CPCT"]];
     var quick = chips.map(function(x){return '<a class="jd-chip" href="#/exams/' + encodeURIComponent(x[1]) + '">' + x[0] + '</a>';}).join("");
     var feats = [
-      ["mistake","search","Mistake Auditor","टाइपिंग की गलतियाँ पहचानें और अपनी कमजोरियों पर काम करें।","#/results","रिज़ल्ट देखें","rose"],
+      ["notices","bell","Notices","New vacancy information / results / admit cards will be shown here.","#/notices","View Notices","rose"],
       ["game","gamepad","Typing Game","Play a game and test your typing speed...","typing-game.html","Play Now","mint"],
       ["notes","file","Study Material","परीक्षा की तैयारी के लिए उपयोगी सामग्री और नोट्स।","#/study","खोलें","blue"],
       ["layout","repeat","KrutiDev ↔ Mangal","हिंदी टाइपिंग के दोनों लेआउट में अभ्यास करें।","#/exams/kruti","लेआउट चुनें","gold"]

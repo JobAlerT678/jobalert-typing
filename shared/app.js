@@ -1751,8 +1751,8 @@
     ["pyq", "UPSSSC PREVIOUS YEAR PAPER", "UPSSSC के पिछले वर्षों के प्रश्नपत्र", "file", "mint"],
     ["notes", "SHORT NOTES / ONE LINER", "छोटे नोट्स और वन लाइनर", "pen", "peach"]
   ];
-  VIEWS.study = function(id){
-    var parts=String(id||"").split("/"),folderId=parts[0]||"",materialId=parts[1]||"";
+  VIEWS.study = function(folderId,materialId){
+    folderId=folderId||"";materialId=materialId||"";
     html('<div class="s-pagehead">'+mascot("tiny")+'<h1>Study Material</h1><p>सभी logged-in छात्रों के लिए उपलब्ध PDF सामग्री।</p></div><div class="card pad" id="studyContent">लोड हो रहा है…</div>');
     var host=$("studyContent");if(!host)return;
     studyApi("list").then(function(d){

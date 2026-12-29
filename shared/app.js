@@ -1078,7 +1078,7 @@
   VIEWS.notice = function(id){
     var n=notices().filter(function(x){return x.id===id&&x.status!=="draft";})[0];
     if(!n){VIEWS.notfound();return;}
-    var paragraphs=String(n.content||n.t||"").split(/\\n\\s*\\n/).map(function(p){return "<p>"+esc(p).replace(/\\n/g,"<br>")+"</p>";}).join("");
+    var paragraphs=String(n.content||n.t||"").split(String.fromCharCode(10)+String.fromCharCode(10)).map(function(p){return "<p>"+esc(p).replace(/\n/g,"<br>")+"</p>";}).join("");
     html(head(esc(n.title||n.t),esc(n.excerpt||""), '<a href="#/">होम</a> / <a href="#/notices">Articles</a> / Article') + '<article class="card pad" style="max-width:850px;margin:auto">' + (n.image?'<img src="' + esc(n.image) + '" alt="' + esc(n.title||"Article") + '" style="width:100%;max-height:420px;object-fit:cover;border-radius:12px;margin-bottom:18px">':"") + '<div class="muted small">' + esc(n.author||"JobAlerT Official") + " · " + fmtDate(n.d) + "</div>" + paragraphs + "</article>");
   };
 

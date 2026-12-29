@@ -353,7 +353,7 @@
     var u = user(), el = $("userBox");
     document.body.classList.toggle("guest", !u);
     if (!el) return;
-    el.innerHTML = u ? '<a href="#/dashboard" class="ubtn user"><span class="av">' + esc(u.name.charAt(0).toUpperCase()) + "</span><span class=\"un\">" + esc(u.name.split(" ")[0]) + "</span></a>"
+    el.innerHTML = u ? '<a href="#/dashboard" class="ubtn user"><span class="av av-profile">' + ic("user-round") + "</span><span class=\"un\">" + esc(u.name.split(" ")[0]) + "</span></a>"
       : '<a href="#/login" class="ubtn solid auth-entry">Login / Sign up</a>';
     var d = $("drawerUser");
     if (d) d.innerHTML = u ? '<div class="du"><span class="av">' + esc(u.name.charAt(0)) + "</span><div><b>" + esc(u.name) + "</b><small>" + (u.admin ? "Admin" : "Student") + '</small></div></div><button class="btn btn-g sm" id="dOut">' + ic("logout") + " Logout</button>"

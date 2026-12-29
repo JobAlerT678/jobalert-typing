@@ -108,7 +108,8 @@
     { id: "j3", t: "Data Entry Operator", org: "केंद्रीय विभाग", cat: "केंद्र", q: "12वीं + DEO स्पीड टेस्ट", st: "आवेदन जारी", exam: "deo" },
     { id: "j4", t: "पुलिस लिपिक / ASI (लिपिक)", org: "पुलिस भर्ती बोर्ड", cat: "पुलिस", q: "12वीं + टाइपिंग टेस्ट", st: "एडमिट कार्ड", exam: "police" },
     { id: "j5", t: "LDC / JSA स्किल टेस्ट", org: "कर्मचारी चयन आयोग", cat: "केंद्र", q: "12वीं + DEST", st: "रिज़ल्ट", exam: "ssc" },
-    { id: "j6", t: "कंप्यूटर ऑपरेटर", org: "राज्य विभाग", cat: "राज्य", q: "CPCT / कंप्यूटर ज्ञान", st: "जल्द आएगी", exam: "cpct" }
+    { id: "j6", t: "कंप्यूटर ऑपरेटर", org: "राज्य विभाग", cat: "राज्य", q: "CPCT / कंप्यूटर ज्ञान", st: "जल्द आएगी", exam: "cpct" },
+    { id: "rrb-group-d-cen-10-2026", t: "RRB Group D Recruitment 2026-27 (CEN 10/2026)", org: "Railway Recruitment Boards (RRBs)", cat: "केंद्र", q: "योग्यता, आयु सीमा और अन्य शर्तें विस्तृत CEN में जारी होंगी", st: "जल्द आएगी", dates: "आवेदन शुरू: 05 जनवरी 2027 (Tentative) · अंतिम तिथि: 03 फरवरी 2027 (Tentative)", exam: "Railway", applyUrl: "https://www.sarkariresult.com/2027/rrb-group-d-cen-10-2026/", vacancies: "लगभग 35,600 Level-1 पद", pay: "प्रारंभिक मूल वेतन ₹18,000", noticeType: "Indicative Notice" }
   ];
   var COURSES = [
     { id: "c1", t: "टाइपिंग मास्टर कोर्स", sub: "कृतिदेव + मंगल + English", price: 199, mrp: 499, icon: "keyboard", hot: true, f: ["सभी परीक्षाओं के टाइपिंग टेस्ट", "हर हफ़्ते नए लंबे पैसेज", "गलतियों का पूरा विश्लेषण और PDF", "All India Rank और Leaderboard"] },
@@ -1068,7 +1069,7 @@
     var e = exam(j.exam);
     html(head(esc(j.t), esc(j.org), '<a href="#/">होम</a> / <a href="#/jobs">जॉब अलर्ट</a> / ' + esc(j.t)) +
       (j.sample ? '<div class="notice-warn">' + ic("info") + "<span>यह नमूना सूचना है, आधिकारिक भर्ती विवरण नहीं। आवेदन से पहले आधिकारिक विज्ञापन देखें।</span></div>" : "") +
-      '<div class="grid g2-1"><div class="card pad"><table class="table kvt"><tr><th>पद</th><td>' + esc(j.t) + "</td></tr><tr><th>विभाग</th><td>" + esc(j.org) + "</td></tr><tr><th>श्रेणी</th><td>" + esc(j.cat) + "</td></tr><tr><th>योग्यता</th><td>" + esc(j.q) + "</td></tr><tr><th>स्थिति</th><td>" + esc(j.st) + "</td></tr><tr><th>आवेदन की तारीखें</th><td>" + esc(j.dates || "आधिकारिक विज्ञापन के अनुसार") + "</td></tr></table></div>" +
+      '<div class="grid g2-1"><div class="card pad"><table class="table kvt"><tr><th>पद</th><td>' + esc(j.t) + "</td></tr><tr><th>विभाग</th><td>" + esc(j.org) + "</td></tr><tr><th>श्रेणी</th><td>" + esc(j.cat) + "</td></tr><tr><th>योग्यता</th><td>" + esc(j.q) + "</td></tr>" + (j.vacancies ? "<tr><th>कुल पद</th><td>"+esc(j.vacancies)+"</td></tr>" : "") + (j.pay ? "<tr><th>वेतन</th><td>"+esc(j.pay)+"</td></tr>" : "") + (j.noticeType ? "<tr><th>नोटिस</th><td>"+esc(j.noticeType)+"</td></tr>" : "") + "<tr><th>स्थिति</th><td>" + esc(j.st) + "</td></tr><tr><th>आवेदन की तारीखें</th><td>" + esc(j.dates || "आधिकारिक विज्ञापन के अनुसार") + "</td></tr></table>" + (j.applyUrl ? '<p style="margin-top:16px"><a class="btn btn-p block" href="' + esc(j.applyUrl) + '" target="_blank" rel="noopener">पूरी भर्ती जानकारी देखें ' + ic("arrow") + "</a></p>" : "") + "</div>" +
       '<div class="card pad prep"><h2>' + ic("target") + " इस भर्ती की तैयारी</h2>" + (e ? "<p>" + esc(e.about) + '</p><a class="btn btn-p block" href="#/exam/' + e.id + '">' + ic("keyboard") + " टाइपिंग टेस्ट दें</a>" : "") + '<a class="btn btn-g block" href="#/mocks">' + ic("clip") + " मॉक टेस्ट दें</a></div></div>");
   };
   VIEWS.notices = function (category) {

@@ -1618,7 +1618,7 @@
     var feats = [
       ["mistake","search","Mistake Auditor","टाइपिंग की गलतियाँ पहचानें और अपनी कमजोरियों पर काम करें।","#/results","रिज़ल्ट देखें","rose"],
       ["game","gamepad","Typing Game","Play a game and test your typing speed...","typing-game.html","Play Now","mint"],
-      ["notes","file","Typing Notes","परीक्षा की तैयारी के लिए Study Material और उपयोगी नोट्स।","#/study","Study Material","blue"],
+      ["notes","file","Study Material","परीक्षा की तैयारी के लिए उपयोगी सामग्री और नोट्स।","#/study","खोलें","blue"],
       ["layout","repeat","KrutiDev ↔ Mangal","हिंदी टाइपिंग के दोनों लेआउट में अभ्यास करें।","#/exams/kruti","लेआउट चुनें","gold"]
     ];
     var featureHtml=feats.map(function(f){return '<a class="jd-feature jd-' + f[6] + '" href="' + f[4] + '"><span class="jd-feature-ic">' + ic(f[1]) + '</span><b>' + f[2] + '</b><p>' + f[3] + '</p><small>' + f[5] + ' →</small></a>';}).join("");

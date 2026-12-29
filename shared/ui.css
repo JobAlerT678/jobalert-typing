@@ -865,3 +865,23 @@ body.testing .ahc-test .t-main textarea:focus{border-color:#2e8b57;box-shadow:0 
 .ja-launch-closing{opacity:0;pointer-events:none}
 @media(max-width:480px){.ja-launch-overlay{padding:9px}.ja-launch-panel{width:min(440px,96vw);padding:8px;border-radius:17px;gap:9px}.ja-launch-card{padding:21px 13px 17px}.ja-launch-topline{font-size:10px}.ja-launch-seal{width:46px;height:46px;margin:13px auto 10px}.ja-launch-card h2{font-size:clamp(26px,7vw,34px)}.ja-launch-detail{font-size:13px}.ja-launch-url{margin-top:15px;font-size:12px}.ja-launch-newyear{font-size:19px}.ja-launch-newyear strong{font-size:25px}.ja-launch-close{top:12px;right:12px;width:32px;height:32px}}
 @media(prefers-reduced-motion:reduce){.ja-launch-overlay{transition:none}}
+
+
+/* TCS compact layout is available only to SSC and AHC typing exams. */
+.test-shell.tcs-eligible-test .tcs-only{display:flex!important}
+.test-shell.tcs-eligible-test:not(.tcs-layout) .tcs-only{display:flex!important}
+.test-shell.tcs-eligible-test.tcs-layout .t-side{display:flex!important;flex-direction:column!important;gap:7px!important;padding:8px!important;background:#f5f7fc!important;border:1px solid #cbd3e3!important;border-radius:5px!important}
+.test-shell.tcs-eligible-test.tcs-layout .t-body{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(155px,220px)!important;gap:12px!important;align-items:start!important}
+.test-shell.tcs-eligible-test.tcs-layout .t-main{min-width:0!important}
+.test-shell.tcs-eligible-test.tcs-layout .passage{height:150px!important;min-height:150px!important;max-height:150px!important;flex:0 0 150px!important;overflow:auto!important;padding:9px!important;font-size:15px!important;line-height:1.5!important;background:#fff!important;color:#20233a!important;border:1px solid #8d96aa!important;border-radius:3px!important}
+.test-shell.tcs-eligible-test.tcs-layout #ta{height:125px!important;min-height:125px!important;max-height:125px!important;flex:0 0 125px!important;background:#fff!important;color:#20233a!important;border:1px solid #8d96aa!important;border-radius:3px!important;font-size:16px!important;line-height:1.4!important}
+.test-shell.tcs-eligible-test.tcs-layout .ssc-only{display:flex!important}
+.test-shell.tcs-eligible-test.tcs-layout .t-side>div{display:flex;justify-content:space-between;gap:6px;font-size:11px}
+.test-shell.tcs-eligible-test.tcs-layout .t-side .ts-u{display:flex;align-items:center;gap:6px}
+@media(max-width:760px){
+ .test-shell.tcs-eligible-test.tcs-layout .t-body{grid-template-columns:minmax(0,2fr) minmax(145px,1fr)!important;gap:8px!important}
+ .test-shell.tcs-eligible-test.tcs-layout .t-side{display:flex!important;padding:6px!important}
+ .test-shell.tcs-eligible-test.tcs-layout .t-side>div{font-size:10px!important;gap:3px!important}
+ .test-shell.tcs-eligible-test.tcs-layout .passage{height:150px!important;min-height:150px!important;max-height:150px!important}
+ .test-shell.tcs-eligible-test.tcs-layout #ta{height:125px!important;min-height:125px!important;max-height:125px!important}
+}

@@ -1708,6 +1708,33 @@
     function close() { document.body.classList.remove("menu-open"); }
     $("menuBtn").onclick = function () { document.body.classList.add("menu-open"); };
     $("drClose").onclick = close; $("scrim").onclick = close;
+    var notifyBtn=$("jaNotifyBtn"),notifyPanel=$("jaNotifyPanel");
+    function notificationRows(){
+      var rows=[],seenAt=0;
+      try{seenAt=+(localStorage.getItem(NS+"_notify_seen")||0);}catch(e){}
+      notices().filter(function(n){return n.status!=="draft";}).forEach(function(n){
+        var stamp=Date.parse(n.updatedAt||n.createdAt||n.d||"")||Date.now();
+        rows.push({id:"notice-"+n.id,title:n.title||n.t||"नई सूचना",desc:n.excerpt||n.t||"नया अपडेट प्रकाशित हुआ है",at:stamp,fresh:!!(n.updatedAt||n.createdAt)&&stamp>seenAt,href:n.kind==="article"?"#/notice/"+encodeURIComponent(n.id):"#/notices",kind:"Update"});
+      });
+      passages().filter(function(p){return p.custom&&p.createdAt;}).forEach(function(p){
+        var stamp=Date.parse(p.createdAt)||0;
+        if(stamp)rows.push({id:"passage-"+p.id,title:p.title||"नया Typing Passage",desc:"नया "+(p.lang==="en"?"English":"Hindi")+" typing passage उपलब्ध है",at:stamp,fresh:stamp>seenAt,href:"#/exams",kind:"New Passage"});
+      });
+      rows.sort(function(a,b){return b.at-a.at;});
+      return {rows:rows.slice(0,12),unread:rows.filter(function(x){return x.fresh;}).length};
+    }
+    function renderNotifications(){
+      if(!notifyPanel||!notifyBtn)return;
+      var count=$("jaNotifyCount"),data=notificationRows();
+      count.hidden=!data.unread;count.textContent=data.unread>9?"9+":String(data.unread);
+      notifyPanel.innerHTML='<div class="ja-notify-head"><b>'+ic("bell")+' Notifications</b><a href="#/notices">सभी देखें →</a></div>'+
+        (data.rows.length?data.rows.map(function(n){return '<a class="ja-notify-item" href="'+n.href+'"><span class="ja-notify-dot"></span><span><b>'+esc(n.title)+'</b><small>'+esc(n.desc)+'</small><em>'+esc(n.kind)+' · '+fmtDate(new Date(n.at).toISOString())+'</em></span></a>';}).join(""):'<div class="ja-notify-empty">अभी कोई नया अपडेट नहीं है।</div>');
+    }
+    if(notifyBtn&&notifyPanel){
+      renderNotifications();
+      notifyBtn.onclick=function(ev){ev.preventDefault();ev.stopPropagation();var opening=notifyPanel.hidden;if(opening){try{localStorage.setItem(NS+"_notify_seen",String(Date.now()));}catch(e){}renderNotifications();}notifyPanel.hidden=!opening;notifyBtn.setAttribute("aria-expanded",opening?"true":"false");};
+      document.addEventListener("click",function(ev){if(!ev.target.closest(".ja-notify-wrap")){notifyPanel.hidden=true;notifyBtn.setAttribute("aria-expanded","false");}});
+    }
     document.documentElement.setAttribute("data-theme", "light");
     ["result", "mockresult"].forEach(function (k) {
       var orig = VIEWS[k]; if (!orig) return;

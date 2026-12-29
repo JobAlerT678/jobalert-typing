@@ -547,7 +547,7 @@
     html(head(esc(e.name), esc(e.about), '<a href="#/">होम</a> / <a href="#/typing">टाइपिंग</a> / ' + esc(e.name)) +
       '<div class="kv-band card"><div><span>समय</span><b>' + e.min + ' मिनट</b></div><div><span>लक्ष्य (हिंदी)</span><b>' + e.target.hi + ' WPM</b></div><div><span>लक्ष्य (English)</span><b>' + e.target.en + ' WPM</b></div><div><span>कुल टेस्ट</span><b>' + ts.length + "</b></div></div>" +
       '<div class="seg" id="tabs"><button data-f="all" class="on">सभी</button>' + e.layouts.map(function (l) { return '<button data-f="' + l + '">' + LAYOUT[l] + "</button>"; }).join("") + "</div>" +
-      '<div class="field sec"><label for="difficultyFilter"><b>कठिनाई स्तर चुनें</b></label><select id="difficultyFilter"><option value="all" selected>All · सभी स्तर</option><option value="easy">Easy · आसान</option><option value="moderate">Moderate · मध्यम</option><option value="tough">Tough · कठिन</option></select></div>' +
+      '<div class="field sec difficulty-filter"><label for="difficultyFilter"><b>कठिनाई स्तर चुनें</b></label><select id="difficultyFilter"><option value="all" selected>All · सभी स्तर</option><option value="easy">Easy · आसान</option><option value="moderate">Moderate · मध्यम</option><option value="tough">Tough · कठिन</option></select></div>' +
       '<div class="t-list" id="rows">' + rows("all","all") + '</div><p class="muted small">लक्ष्य speed अभ्यास के लिए है। आधिकारिक मानक परीक्षा की अधिसूचना में देखें।</p>');
     on("#tabs button", "click", function () {
       var f = this.getAttribute("data-f");

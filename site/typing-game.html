@@ -25,11 +25,9 @@ body{min-height:100vh;background:#f3f5fc;color:#0f172a;display:flex;flex-directi
 .input-container{width:100%;padding:14px 18px;background:#fff;border-radius:0 0 14px 14px;box-shadow:0 4px 12px #0f172a12;display:flex;gap:10px;align-items:center}
 #word-input{min-width:0;flex:1;padding:12px 15px;font-size:17px;font-weight:600;border:2px solid #475569;border-radius:8px;outline:none;color:#0f172a}
 #word-input:focus{border-color:#1d4ed8}#word-input.wrong{border-color:#dc2626;background:#fee2e2}#word-input.correct{border-color:#16a34a;background:#dcfce7}
-#enter-btn{padding:12px 22px;font-size:15px;font-weight:700;color:#fff;background:#1d4ed8;border:0;border-radius:8px;cursor:pointer;white-space:nowrap}
-#enter-btn:disabled{background:#94a3b8;cursor:not-allowed}
 .message{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:90%;font-size:18px;font-weight:700;color:#334155;text-align:center;pointer-events:none}
 .hint{text-align:center;color:#64748b;font-size:12px;margin-top:10px}
-@media(max-width:600px){body{justify-content:flex-start;padding:9px}.topline{margin-bottom:8px}.brand{font-size:17px}.header{padding:11px 12px;gap:9px}.stats{font-size:13px}.controls{width:100%;justify-content:space-between}.speed-btn{padding:7px 10px}#game-area{height:52vh;min-height:280px}.floating-word{font-size:16px;padding:6px 11px}.input-container{padding:10px;gap:7px}#word-input{font-size:16px;padding:11px 10px}#enter-btn{padding:11px 14px}}
+@media(max-width:600px){body{justify-content:flex-start;padding:9px}.topline{margin-bottom:8px}.brand{font-size:17px}.header{padding:11px 12px;gap:9px}.stats{font-size:13px}.controls{width:100%;justify-content:space-between}.speed-btn{padding:7px 10px}#game-area{height:52vh;min-height:280px}.floating-word{font-size:16px;padding:6px 11px}.input-container{padding:10px;gap:7px}#word-input{font-size:16px;padding:11px 10px}}
 </style>
 </head>
 <body>
@@ -40,7 +38,7 @@ body{min-height:100vh;background:#f3f5fc;color:#0f172a;display:flex;flex-directi
 <div class="controls"><div class="speed-group" role="group" aria-label="Game Speed"><button type="button" class="speed-btn" data-speed="slow">Slow</button><button type="button" class="speed-btn active" data-speed="normal">Normal</button><button type="button" class="speed-btn" data-speed="fast">Fast</button></div><button id="start-btn" type="button">Start Game</button></div>
 </header>
 <section id="game-area" aria-label="Typing game area"><div class="message" id="status-msg">Choose your speed and press “Start Game” to begin!</div></section>
-<div class="input-container"><input type="text" id="word-input" placeholder="Type the exact word and press Enter..." disabled autocomplete="off" spellcheck="false" autocapitalize="none"><button type="button" id="enter-btn" disabled>Enter</button></div>
+<div class="input-container"><input type="text" id="word-input" placeholder="Type the exact word — it counts automatically..." disabled autocomplete="off" spellcheck="false" autocapitalize="none"></div>
 <p class="hint">Type the falling words before they reach the top. Exact letter case is required.</p>
 </main>
 <script>
@@ -48,20 +46,19 @@ body{min-height:100vh;background:#f3f5fc;color:#0f172a;display:flex;flex-directi
 const dictionary=["Apple","breeze","Candle","dream","Energy","focus","Garden","harmony","Island","journey","Knowledge","lantern","Mirror","nature","Ocean","pencil","Quality","river","Shadow","temple","Unique","valley","Wisdom","yellow","Zenith","bright","Calm","dawn","Echo","flame","Grace","horizon","Inspire","joyful","Kindness","lesson","Morning","noble","Orbit","peace","Quiet","rhythm","Silver","trust","Upward","vision","Wonder","youth","Balance","clarity","Dignity","effort","Flower","growth","Honest","image","HTML","CSS","JavaScript","GitHub","London","India","Jupiter","Saturn"];
 const speeds={slow:{multiplier:.65,spawnMs:2800},normal:{multiplier:1,spawnMs:2100},fast:{multiplier:1.65,spawnMs:1400}};
 let speed="normal",active=[],score=0,wrong=0,missed=0,playing=false,spawnTimer=null,raf=0;
-const area=document.getElementById("game-area"),start=document.getElementById("start-btn"),input=document.getElementById("word-input"),enter=document.getElementById("enter-btn"),status=document.getElementById("status-msg");
+const area=document.getElementById("game-area"),start=document.getElementById("start-btn"),input=document.getElementById("word-input"),status=document.getElementById("status-msg");
 const scoreEl=document.getElementById("score"),wrongEl=document.getElementById("wrong"),missedEl=document.getElementById("missed");
 function spawn(){if(!playing)return;const word=dictionary[Math.floor(Math.random()*dictionary.length)],el=document.createElement("div");el.className="floating-word";el.textContent=word;const left=Math.max(8,Math.floor(Math.random()*Math.max(1,area.clientWidth-150)));el.style.left=left+"px";el.style.bottom="-42px";area.appendChild(el);active.push({text:word,element:el,bottom:-42,left,baseSpeed:.7+Math.random()*.55});}
 function schedule(){clearInterval(spawnTimer);if(playing)spawnTimer=setInterval(spawn,speeds[speed].spawnMs);}
 function reset(){clearInterval(spawnTimer);cancelAnimationFrame(raf);active.forEach(w=>w.element.remove());active=[];}
 function update(){if(!playing)return;const h=area.clientHeight,m=speeds[speed].multiplier;for(let i=active.length-1;i>=0;i--){const w=active[i];w.bottom+=w.baseSpeed*m;w.element.style.bottom=w.bottom+"px";if(w.bottom>h){w.element.remove();active.splice(i,1);missed++;missedEl.textContent=missed;}}raf=requestAnimationFrame(update);}
-function startGame(){reset();playing=true;score=wrong=missed=0;scoreEl.textContent=0;wrongEl.textContent=0;missedEl.textContent=0;status.style.display="none";start.textContent="Restart";input.disabled=false;enter.disabled=false;input.value="";input.className="";spawn();schedule();update();input.focus();}
+function startGame(){reset();playing=true;score=wrong=missed=0;scoreEl.textContent=0;wrongEl.textContent=0;missedEl.textContent=0;status.style.display="none";start.textContent="Restart";input.disabled=false;input.value="";input.className="";spawn();schedule();update();input.focus();}
 function bubbles(x,y){for(let i=0;i<8;i++){const b=document.createElement("i");b.className="bubble";const size=10+Math.random()*14;b.style.width=size+"px";b.style.height=size+"px";b.style.left=(x+Math.random()*60-15)+"px";b.style.bottom=(y+Math.random()*20)+"px";area.appendChild(b);setTimeout(()=>b.remove(),1000);}}
 function flash(){input.classList.add("wrong");area.classList.add("error-flash");setTimeout(()=>{area.classList.remove("error-flash");input.classList.remove("wrong");},300);}
-function check(){if(!playing)return;const typed=input.value.trim();if(!typed)return;const i=active.findIndex(w=>w.text===typed);if(i>=0){const w=active[i];bubbles(w.left,w.bottom);w.element.remove();active.splice(i,1);score++;scoreEl.textContent=score;input.value="";input.classList.add("correct");setTimeout(()=>input.classList.remove("correct"),250);}else{wrong++;wrongEl.textContent=wrong;input.value="";flash();}input.focus();}
+function check(){if(!playing)return;const typed=input.value;if(!typed)return;const i=active.findIndex(w=>w.text===typed);if(i>=0){const w=active[i];bubbles(w.left,w.bottom);w.element.remove();active.splice(i,1);score++;scoreEl.textContent=score;input.value="";input.classList.add("correct");setTimeout(()=>input.classList.remove("correct"),250);input.focus();}}
 document.querySelectorAll(".speed-btn").forEach(btn=>btn.addEventListener("click",()=>{speed=btn.dataset.speed;document.querySelectorAll(".speed-btn").forEach(b=>b.classList.toggle("active",b===btn));if(playing)schedule();}));
-input.addEventListener("input",()=>{const t=input.value.trim();active.forEach(w=>w.element.classList.toggle("highlight",!!t&&w.text.startsWith(t)));});
-input.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();check();}});
-enter.addEventListener("click",check);start.addEventListener("click",startGame);
+input.addEventListener("input",()=>{const t=input.value;active.forEach(w=>w.element.classList.toggle("highlight",!!t&&w.text.startsWith(t)));if(t&&active.some(w=>w.text===t))check();});
+start.addEventListener("click",startGame);
 })();
 </script>
 </body></html>

@@ -2310,3 +2310,11 @@ JASite.init({ns:"s1",simple:true,theme:"light",brand:{name:"JobAlertTyping"}});
 
 </body>
 </html>
+
+
+/* Keep both Course Selection filters visible on separate rows */
+.s-filter-top{
+  grid-template-areas:"icon query" "layout layout" "difficulty difficulty"!important;
+}
+.s-filter-top #fl{grid-area:layout!important}
+.s-filter-top #courseDifficulty{grid-area:difficulty!important}

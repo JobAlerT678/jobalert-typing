@@ -1744,17 +1744,17 @@
     var all = visibleTests();
     function hay(t) { var ex = exam(t.exam), ay = AAYOG.filter(function (a) { return a.posts.some(function (p) { return p[0] === t.exam; }); }); return (ex.name + " " + ex.en + " " + t.title + " " + LAYOUT[t.layout] + " " + (LAYOUT_FULL[t.layout] || "") + " " + ({ kruti: "kruti krutidev remington hindi हिंदी", inscript: "mangal inscript unicode hindi हिंदी", en: "english अंग्रेज़ी" })[t.layout] + " " + ay.map(function (a) { return a.short + " " + a.name + " " + a.posts.map(function (p) { return p[1]; }).join(" "); }).join(" ")).toLowerCase(); }
     html('<div class="s-pagehead">' + mascot("tiny") + '<h1>Course Selection करें</h1><p>सर्च बार में अपना मनपसंदीदा कोर्स चुनें और आज ही तैयारी शुरू करें।</p></div>' +
-      '<div class="s-filter card s-filter-top"><span class="ss-ic">' + ic("search") + '</span><input id="q" placeholder="टेस्ट खोजें, जैसे UPSSSC, कोर्ट, SSC, मंगल, Banking" aria-label="टेस्ट खोजें"><select id="fl"><option value="">सभी भाषा / लेआउट</option><option value="kruti">हिंदी कृतिदेव</option><option value="inscript">हिंदी मंगल</option><option value="en">English</option></select></div><p class="muted small" id="cnt"></p><div class="xgrid" id="xg"></div>' +
+      '<div class="s-filter card s-filter-top"><span class="ss-ic">' + ic("search") + '</span><input id="q" placeholder="टेस्ट खोजें, जैसे UPSSSC, कोर्ट, SSC, मंगल, Banking" aria-label="टेस्ट खोजें"><select id="fl" aria-label="भाषा / लेआउट चुनें"><option value="">सभी भाषा / लेआउट</option><option value="kruti">हिंदी कृतिदेव</option><option value="inscript">हिंदी मंगल</option><option value="en">English</option></select><select id="courseDifficulty" aria-label="कठिनाई स्तर चुनें"><option value="all" selected>All · सभी स्तर</option><option value="easy">Easy · आसान</option><option value="moderate">Moderate · मध्यम</option><option value="tough">Tough · कठिन</option></select></div><p class="muted small" id="cnt"></p><div class="xgrid" id="xg"></div>' +
       '<h2 class="s-h3" id="ayh">Course Selection</h2>' + aGrid());
     function draw() {
-      var q = $("q").value.trim().toLowerCase(), l = $("fl").value;
-      if (!q && !l) { $("cnt").textContent = ""; $("xg").innerHTML = ""; return; }
+      var q = $("q").value.trim().toLowerCase(), l = $("fl").value, d = $("courseDifficulty").value;
+      if (!q && !l && d === "all") { $("cnt").textContent = ""; $("xg").innerHTML = ""; return; }
       var words = q.split(/\s+/).filter(Boolean);
-      var list = all.filter(function (t) { var h = hay(t).split(/[\s\/·:(),.-]+/); return (!l || t.layout === l) && words.every(function (w) { return h.some(function (x) { return x.indexOf(w) === 0; }); }); });
+      var list = all.filter(function (t) { var h = hay(t).split(/[\s\/·:(),.-]+/); return (!l || t.layout === l) && (d === "all" || t.difficulty === d) && words.every(function (w) { return h.some(function (x) { return x.indexOf(w) === 0; }); }); });
       $("cnt").textContent = list.length + " टेस्ट मिले";
       $("xg").innerHTML = list.map(testCard).join("") || '<div class="empty">कोई टेस्ट नहीं मिला। दूसरा शब्द लिखकर देखिए।</div>';
     }
-    ["q", "fl"].forEach(function (id) { $(id).addEventListener("input", draw); });
+    ["q", "fl", "courseDifficulty"].forEach(function (id) { $(id).addEventListener("input", draw); });
     if (pre && /^(kruti|inscript|en)$/.test(pre)) $("fl").value = pre; else if (pre) $("q").value = pre;
     draw();
   }

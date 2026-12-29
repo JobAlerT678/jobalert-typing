@@ -642,6 +642,8 @@
 
   function runTest(t, p, cfg, isDaily) {
     var e = exam(t.exam), u = user(), samples = [], last = 0;
+    // Keep the TCS layout eligibility local to runTest; it is not in VIEWS.test scope.
+    var isTcsEligible = !!(e && (e.ahc || ["ssc-cgl","chsl-english","chsl-deo","chsl-deo-8000","chsl-deo-15000"].indexOf(e.id) >= 0));
     if (t.exam === "upsssc") { var upLimit = t.layout === "en" ? 350 : 225; p = Object.assign({}, p, { text: p.text.trim().split(/\s+/).slice(0, upLimit).join(" ") }); }
     var words = p.text.split(/\s+/).length;
     document.body.classList.add("testing");

@@ -1024,3 +1024,60 @@ body.testing .ahc-test .t-main textarea:focus{border-color:#2e8b57;box-shadow:0 
 @media(prefers-reduced-motion:reduce){
   .nav a,.bnav a,.ubtn.user{transition:none}
 }
+
+
+/* Refined 3D navigation: restore clear contrast and compact tab sizing */
+.s-hdr .nav a,.bnav a{
+  color:#34445b!important;
+  background:linear-gradient(180deg,#ffffff 0%,#edf3fb 100%)!important;
+  border:1px solid #d4deeb!important;
+  border-radius:12px!important;
+  box-shadow:0 2px 0 #c6d3e3,0 4px 8px rgba(26,48,78,.08)!important;
+  text-shadow:none!important;
+}
+.s-hdr .nav a .ic,.bnav a .ic{color:#415b7a!important;opacity:1!important}
+.s-hdr .nav a span,.bnav a span{color:#34445b!important;opacity:1!important}
+.s-hdr .nav a.active,.bnav a.active{
+  color:#59451d!important;
+  background:linear-gradient(180deg,#fff7dc 0%,#f3e5b6 100%)!important;
+  border-color:#d8c48a!important;
+  box-shadow:0 3px 0 #bca66b,0 5px 10px rgba(90,70,25,.12)!important;
+}
+.s-hdr .nav a.active .ic,.bnav a.active .ic{color:#59451d!important}
+.s-hdr .nav a:active,.bnav a:active{transform:translateY(2px)!important;box-shadow:0 1px 0 #c6d3e3!important}
+.ubtn.user{
+  min-height:42px!important;
+  border-radius:14px!important;
+  padding:4px 11px 4px 5px!important;
+  gap:7px!important;
+  color:#23364f!important;
+  background:linear-gradient(180deg,#fff 0%,#edf4ff 100%)!important;
+  border:1px solid #cbd8e8!important;
+  box-shadow:0 3px 0 #b8c9df,0 5px 10px rgba(20,50,90,.10)!important;
+}
+.av.av-profile{
+  width:32px!important;height:32px!important;
+  border-radius:50%!important;
+  display:inline-grid!important;place-items:center!important;
+  background:linear-gradient(145deg,#fff 0%,#dceafe 52%,#a9c9f2 100%)!important;
+  color:#174b86!important;
+  border:1px solid #c4d7f0!important;
+  box-shadow:inset 0 1px 2px #fff,0 2px 4px rgba(25,75,130,.18)!important;
+}
+.av-profile .ic{width:17px!important;height:17px!important;display:block!important}
+@media(max-width:760px){
+  .s-hdr .nav,.bnav{
+    gap:5px!important;
+  }
+  .s-hdr .nav a,.bnav a{
+    min-width:0!important;
+    padding:7px 5px!important;
+    font-size:11px!important;
+    line-height:1.15!important;
+    font-weight:800!important;
+    border-radius:11px!important;
+  }
+  .s-hdr .nav a .ic,.bnav a .ic{width:19px!important;height:19px!important}
+  .ubtn.user{min-height:38px!important;padding:3px 8px 3px 4px!important}
+  .av.av-profile{width:29px!important;height:29px!important}
+}

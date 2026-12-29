@@ -1071,9 +1071,21 @@
       '<div class="grid g2-1"><div class="card pad"><table class="table kvt"><tr><th>पद</th><td>' + esc(j.t) + "</td></tr><tr><th>विभाग</th><td>" + esc(j.org) + "</td></tr><tr><th>श्रेणी</th><td>" + esc(j.cat) + "</td></tr><tr><th>योग्यता</th><td>" + esc(j.q) + "</td></tr><tr><th>स्थिति</th><td>" + esc(j.st) + "</td></tr><tr><th>आवेदन की तारीखें</th><td>" + esc(j.dates || "आधिकारिक विज्ञापन के अनुसार") + "</td></tr></table></div>" +
       '<div class="card pad prep"><h2>' + ic("target") + " इस भर्ती की तैयारी</h2>" + (e ? "<p>" + esc(e.about) + '</p><a class="btn btn-p block" href="#/exam/' + e.id + '">' + ic("keyboard") + " टाइपिंग टेस्ट दें</a>" : "") + '<a class="btn btn-g block" href="#/mocks">' + ic("clip") + " मॉक टेस्ट दें</a></div></div>");
   };
-  VIEWS.notices = function () {
-    var rows=notices().filter(function(n){return n.status!=="draft";});
-    html(head("Articles & Notice Board", "JobAlerT Official के नवीनतम लेख और सूचनाएँ।", '<a href="#/">होम</a> / Articles') + '<div class="grid g2">' + rows.map(function(n){return n.kind==="article"&&n.id?'<a class="card pad" href="#/notice/' + encodeURIComponent(n.id) + '" style="text-decoration:none">' + (n.image?'<img src="' + esc(n.image) + '" alt="' + esc(n.title||"Article") + '" style="width:100%;max-height:220px;object-fit:cover;border-radius:10px;margin-bottom:12px" loading="lazy">':"") + '<span class="badge">' + esc(n.tag||"Article") + '</span><h2>' + esc(n.title||n.t) + '</h2><p>' + esc(n.excerpt||"पूरा लेख पढ़ें") + '</p><small>' + fmtDate(n.d) + " · " + esc(n.author||"JobAlerT Official") + "</small></a>" : '<div class="card pad"><span class="badge">' + esc(n.tag||"Notice") + "</span><p>" + esc(n.t||n.title||"") + "</p><time>" + fmtDate(n.d) + "</time></div>";}).join("") + "</div>");
+  VIEWS.notices = function (category) {
+    var categories = ["Latest Vacancy","Admit Card","Results","Syllabus","Answer Key","Admission","Certificate Download"];
+    var rows = notices().filter(function(n){return n.status!=="draft";});
+    function norm(v){return String(v||"").toLowerCase().replace(/[^a-z0-9]+/g,"");}
+    var selected = category ? categories.filter(function(c){return norm(c)===norm(category);})[0] : "";
+    if(selected) rows = rows.filter(function(n){return norm(n.category||n.tag||"")===norm(selected);});
+    var tiles = categories.map(function(c){
+      var count = notices().filter(function(n){return n.status!=="draft"&&norm(n.category||n.tag||"")===norm(c);}).length;
+      return '<a class="card pad" href="#/notices/' + encodeURIComponent(c) + '" style="text-decoration:none;display:flex;align-items:center;justify-content:space-between;gap:12px"><span><b>' + esc(c) + '</b><small style="display:block;color:var(--muted);margin-top:5px">सूचनाएँ और अपडेट</small></span><span class="badge">' + count + '</span></a>';
+    }).join("");
+    var items = rows.map(function(n){return n.kind==="article"&&n.id?'<a class="card pad" href="#/notice/' + encodeURIComponent(n.id) + '" style="text-decoration:none">' + (n.image?'<img src="' + esc(n.image) + '" alt="' + esc(n.title||"Article") + '" style="width:100%;max-height:220px;object-fit:cover;border-radius:10px;margin-bottom:12px" loading="lazy">':"") + '<span class="badge">' + esc(n.category||n.tag||"Notice") + '</span><h2>' + esc(n.title||n.t) + '</h2><p>' + esc(n.excerpt||"पूरा लेख पढ़ें") + '</p><small>' + fmtDate(n.d) + " · " + esc(n.author||"JobAlerT Official") + "</small></a>" : '<div class="card pad"><span class="badge">' + esc(n.category||n.tag||"Notice") + "</span><p>" + esc(n.t||n.title||"") + "</p><time>" + fmtDate(n.d) + "</time></div>";}).join("");
+    html(head(selected||"Notices & Updates", selected ? selected + " की नवीनतम सूचनाएँ।" : "Vacancy, admit card, results और अन्य जरूरी अपडेट एक ही जगह।", '<a href="#/">होम</a> / <a href="#/notices">Notices</a>' + (selected ? " / " + esc(selected) : "")) +
+      '<div class="grid g3" style="margin-bottom:22px">' + tiles + '</div>' +
+      (selected ? '<p><a class="lnk" href="#/notices">← सभी Notices देखें</a></p>' : '<h2 style="margin:18px 0 12px">Latest Updates</h2>') +
+      '<div class="grid g2">' + (items || '<div class="empty"><p>इस सेक्शन में अभी कोई अपडेट प्रकाशित नहीं है। Admin Panel से संबंधित category/tag चुनकर सूचना publish करें।</p></div>') + '</div>');
   };
   VIEWS.notice = function(id){
     var n=notices().filter(function(x){return x.id===id&&x.status!=="draft";})[0];

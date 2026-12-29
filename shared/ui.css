@@ -909,34 +909,34 @@ body.testing .ahc-test .t-main textarea:focus{border-color:#2e8b57;box-shadow:0 
 .field.sec.difficulty-filter #difficultyFilter:focus{border-color:#176fc1;box-shadow:0 0 0 3px rgba(23,111,193,.15)}
 
 
-/* High-contrast difficulty filters — both exam pages and Course Selection */
+/* High-contrast red difficulty filters — both exam pages and Course Selection */
 .field.sec:has(#difficultyFilter),
 .field.sec.difficulty-filter,
 .field.ay-difficulty{
-  background:linear-gradient(120deg,#d9eaff 0%,#edf5ff 100%);
-  border:2px solid #1d5fae;
-  border-left:7px solid #124b91;
+  background:linear-gradient(120deg,#ffe1e1 0%,#fff3f3 100%);
+  border:2px solid #c62828;
+  border-left:7px solid #a91522;
   border-radius:14px;
-  box-shadow:0 4px 14px rgba(18,75,145,.18);
+  box-shadow:0 4px 14px rgba(169,21,34,.18);
 }
 .field.sec:has(#difficultyFilter)>label,
 .field.sec.difficulty-filter>label,
 .field.ay-difficulty>b{
-  color:#103d78;
+  color:#8f1420;
   font-weight:900;
   text-shadow:0 1px 0 rgba(255,255,255,.8);
 }
 .field.sec #difficultyFilter,
 .field.ay-difficulty #ayDifficulty{
   background:#fff;
-  color:#123d70;
-  border:3px solid #1b5da8;
+  color:#861722;
+  border:3px solid #c62828;
   border-radius:10px;
   font-weight:900;
-  box-shadow:0 2px 7px rgba(18,75,145,.16);
+  box-shadow:0 2px 7px rgba(169,21,34,.16);
 }
 .field.sec #difficultyFilter:focus,
 .field.ay-difficulty #ayDifficulty:focus{
-  border-color:#073b7a;
-  box-shadow:0 0 0 4px rgba(20,91,170,.22);
+  border-color:#861722;
+  box-shadow:0 0 0 4px rgba(198,40,40,.22);
 }

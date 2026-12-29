@@ -1616,7 +1616,8 @@
     var quick = chips.map(function(x){return '<a class="jd-chip" href="#/exams/' + encodeURIComponent(x[1]) + '">' + x[0] + '</a>';}).join("");
     var feats = [
       ["mistake","search","Mistake Auditor","टाइपिंग की गलतियाँ पहचानें और अपनी कमजोरियों पर काम करें।","#/results","रिज़ल्ट देखें","rose"],
-      ["audio","volume","Audio Dictation","पैसेज सुनकर अपनी सुनने और टाइप करने की क्षमता बढ़ाएँ।","#/daily","Live Practice","mint"],
+      ["game","gamepad","Typing Game","Play a game and test your typing speed...","typing-game.html","Play Now","mint"],
+      ["audio","volume","Audio Dictation","पैसेज सुनकर अपनी सुनने और टाइप करने की क्षमता बढ़ाएँ।","#/daily","Play Now","aqua"],
       ["notes","file","Typing Notes","परीक्षा की तैयारी के लिए Study Material और उपयोगी नोट्स।","#/study","Study Material","blue"],
       ["layout","repeat","KrutiDev ↔ Mangal","हिंदी टाइपिंग के दोनों लेआउट में अभ्यास करें।","#/exams/kruti","लेआउट चुनें","gold"]
     ];

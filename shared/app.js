@@ -396,6 +396,32 @@
     $("menuBtn").onclick = function () { document.body.classList.add("menu-open"); };
     $("drClose").onclick = close; $("scrim").onclick = close;
     $("themeBtn").onclick = function () { setTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark"); };
+    function notificationRows(){
+      var rows=[],now=Date.now(),seenAt=0;
+      try{seenAt=+(localStorage.getItem(NS+"_notify_seen")||0);}catch(e){}
+      notices().filter(function(n){return n.status!=="draft";}).forEach(function(n){
+        var stamp=Date.parse(n.createdAt||n.d||"")||0;if(!stamp)stamp=now;
+        rows.push({id:"notice-"+n.id,title:n.title||n.t||"नई सूचना",desc:n.excerpt||n.t||"नया अपडेट प्रकाशित हुआ है",at:stamp,href:n.kind==="article"?"#/notice/"+encodeURIComponent(n.id):"#/notices",kind:"Update"});
+      });
+      passages().filter(function(p){return p.custom&&p.createdAt;}).forEach(function(p){
+        var stamp=Date.parse(p.createdAt)||0;
+        if(stamp)rows.push({id:"passage-"+p.id,title:p.title||"नया Typing Passage",desc:"नया "+(p.lang==="en"?"English":"Hindi")+" typing passage उपलब्ध है",at:stamp,href:"#/exams",kind:"New Passage"});
+      });
+      rows.sort(function(a,b){return b.at-a.at;});
+      return {rows:rows.slice(0,12),unread:rows.filter(function(x){return x.at>seenAt;}).length};
+    }
+    function renderNotifications(){
+      var panel=$("jaNotifyPanel"),count=$("jaNotifyCount");if(!panel||!count)return;
+      var data=notificationRows();count.hidden=!data.unread;count.textContent=data.unread>9?"9+":String(data.unread);
+      panel.innerHTML='<div class="ja-notify-head"><b>'+ic("bell")+' Notifications</b><a href="#/notices">सभी देखें →</a></div>'+
+        (data.rows.length?data.rows.map(function(n){return '<a class="ja-notify-item" href="'+n.href+'"><span class="ja-notify-dot"></span><span><b>'+esc(n.title)+'</b><small>'+esc(n.desc)+'</small><em>'+esc(n.kind)+' · '+fmtDate(new Date(n.at).toISOString())+'</em></span></a>';}).join(""):'<div class="ja-notify-empty">अभी कोई नया अपडेट नहीं है।</div>');
+    }
+    var notifyBtn=$("jaNotifyBtn"),notifyPanel=$("jaNotifyPanel");
+    if(notifyBtn&&notifyPanel){
+      renderNotifications();
+      notifyBtn.onclick=function(ev){ev.stopPropagation();var opening=notifyPanel.hidden;if(opening){try{localStorage.setItem(NS+"_notify_seen",String(Date.now()));}catch(e){}renderNotifications();}notifyPanel.hidden=!opening;notifyBtn.setAttribute("aria-expanded",opening?"true":"false");};
+      document.addEventListener("click",function(ev){if(!ev.target.closest(".ja-notify-wrap")){notifyPanel.hidden=true;notifyBtn.setAttribute("aria-expanded","false");}});
+    }
     var saved = null; try { saved = localStorage.getItem(NS + "_theme"); } catch (e) {}
     setTheme(saved || C.theme || "light");
     window.addEventListener("scroll", function () { document.body.classList.toggle("scrolled", window.scrollY > 8); }, { passive: true });
@@ -1538,7 +1564,7 @@
           if(!ex||!passageText){toast("Paid Course और पूरा Passage भरें");return;}var passageWordCount=passageText.split(/\s+/).filter(Boolean).length;if(courseExam&&(passageWordCount<450||passageWordCount>550)){toast("Paid Course passage 450–550 शब्द का रखें (लगभग 500 शब्द)। अभी "+passageWordCount+" शब्द हैं।");return;}
           var layout=(ex.layouts||[]).filter(function(l){return langOf(l)===language;})[0];
           if(!layout){toast("इस परीक्षा में चुनी हुई भाषा उपलब्ध नहीं है");return;}
-          var pid="batch-"+uid(),customMinutes=Math.max(1,Math.min(60,+fd.get("newMinutes")||10)),customMaxWords=Math.max(0,Math.min(3000,+fd.get("newMaxWords")||0)),customBackspace=String(fd.get("newBackspace")||"all"),p={id:pid,custom:true,title:title||"New Passage",lang:language,text:passageText.replace(/\\s+/g," "),exams:[examId],min:customMinutes,difficulty:String(fd.get("newDifficulty")||"moderate"),rules:{minutes:customMinutes,maxWords:customMaxWords,backspace:["all","off","prev2"].indexOf(customBackspace)>=0?customBackspace:"all"}};
+          var pid="batch-"+uid(),customMinutes=Math.max(1,Math.min(60,+fd.get("newMinutes")||10)),customMaxWords=Math.max(0,Math.min(3000,+fd.get("newMaxWords")||0)),customBackspace=String(fd.get("newBackspace")||"all"),p={id:pid,custom:true,title:title||"New Passage",lang:language,text:passageText.replace(/\\s+/g," "),exams:[examId],min:customMinutes,difficulty:String(fd.get("newDifficulty")||"moderate"),rules:{minutes:customMinutes,maxWords:customMaxWords,backspace:["all","off","prev2"].indexOf(customBackspace)>=0?customBackspace:"all"},createdAt:new Date().toISOString()};
           var local=get("passages",[]);local.push(p);put("passages",local);
           saveAdminContent().then(function(ok){
             if(!ok){toast("Passage cloud में save नहीं हुआ; Firestore Rules जाँचें।");return;}
@@ -1561,7 +1587,7 @@
       pf.text.addEventListener("input", function () { $("wc").textContent = this.value.trim().split(/\s+/).filter(Boolean).length + " शब्द"; });
       pf.onsubmit = function (ev) {
         ev.preventDefault(); var fd = new FormData(pf), ps = get("passages", []);
-        ps.push({ id: "c-" + uid(), custom: true, title: String(fd.get("title")).trim(), lang: fd.get("lang"), text: String(fd.get("text")).replace(/\s+/g, " ").trim(), exams: fd.getAll("exams"), difficulty: fd.get("difficulty") || "moderate", min: fd.get("min") ? +fd.get("min") : null });
+        ps.push({ id: "c-" + uid(), custom: true, title: String(fd.get("title")).trim(), lang: fd.get("lang"), text: String(fd.get("text")).replace(/\s+/g, " ").trim(), exams: fd.getAll("exams"), difficulty: fd.get("difficulty") || "moderate", min: fd.get("min") ? +fd.get("min") : null, createdAt: new Date().toISOString() });
         put("passages", ps); saveAdminContent().then(function(ok){toast(ok?"पैसेज सभी छात्रों के लिए प्रकाशित":"पैसेज इस ब्राउज़र में सेव हुआ; Cloud publish जाँचें");route();});
       };
       on("[data-del]", "click", function () { var id = this.getAttribute("data-del"); put("passages", get("passages", []).filter(function (p) { return p.id !== id; })); CLOUD_ADMIN_CONTENT.passages=(CLOUD_ADMIN_CONTENT.passages||[]).filter(function(p){return p.id!==id;}); saveAdminContent().then(function(){route();}); });
@@ -1669,7 +1695,7 @@
     var more = [["books", "book", "किताबें (Job Alert)", "#/books"], ["mocks", "clip", "मॉक टेस्ट", "#/mocks"], ["learn", "book", "टाइपिंग सीखें", "#/learn"], ["leaderboard", "trophy", "Leaderboard", "#/leaderboard"], ["jobs", "brief", "जॉब अलर्ट", "#/jobs"], ["dashboard", "user", "मेरा डैशबोर्ड", "#/dashboard"], ["custom", "pen", "अपना पैसेज", "#/custom"], ["faq", "file", "FAQ", "#/faq"], ["contact", "send", "Job Alert से जुड़ें / संपर्क", "#/contact"], ["admin", "gear", "Admin Panel", "#/admin"]];
     var logo = '<a class="logo" href="#/"><img src="../assets/logo-mark.jpg" alt="JobAlertTyping">' + brandMark(b) + "</a>";
     document.body.innerHTML =
-      '<header class="hdr s-hdr"><div class="wrap hdr-in"><button class="iconbtn" id="menuBtn" aria-label="मेनू">' + ic("menu") + "</button>" + logo + '<nav class="nav">' + nav.map(function (n) { return '<a href="' + n[2] + '" data-nav="' + n[0] + '">' + n[1] + "</a>"; }).join("") + '</nav><div class="hdr-act"><a class="rbtn rb-res" href="#/results" aria-label="मेरे रिज़ल्ट" title="मेरे रिज़ल्ट">' + ic("chart") + '<span>मेरे रिज़ल्ट</span></a><div id="userBox"></div></div></div></header>' +
+      '<header class="hdr s-hdr"><div class="wrap hdr-in"><button class="iconbtn" id="menuBtn" aria-label="मेनू">' + ic("menu") + "</button>" + logo + '<nav class="nav">' + nav.map(function (n) { return '<a href="' + n[2] + '" data-nav="' + n[0] + '">' + n[1] + "</a>"; }).join("") + '</nav><div class="hdr-act"><a class="rbtn rb-res" href="#/results" aria-label="मेरे रिज़ल्ट" title="मेरे रिज़ल्ट">' + ic("chart") + '<span>मेरे रिज़ल्ट</span></a><div class="ja-notify-wrap"><button class="iconbtn ja-notify-btn" id="jaNotifyBtn" type="button" aria-label="Notifications" title="Notifications">' + ic("bell") + '<span class="ja-notify-count" id="jaNotifyCount" hidden></span></button><div class="ja-notify-panel" id="jaNotifyPanel" hidden></div></div><div id="userBox"></div></div></div></header>' +
       '<aside class="drawer" id="drawer"><div class="dr-head">' + logo + '<button class="iconbtn" id="drClose" aria-label="बंद करें">' + ic("x") + '</button></div><div id="drawerUser" class="dr-user"></div><nav>' +
       [["home", "home", "Home", "होम", "#/"], ["dashboard", "user", "Student Dashboard", "Student Dashboard", "#/dashboard"], ["exams", "grid", "Course Selection", "Course Selection", "#/exams"], ["courses", "award", "Paid Courses", "Paid Courses", "#/courses"], ["notices", "bell", "Notices", "Notices", "#/notices"]].map(function (l) { return '<a class="drawer-quick-link" href="' + l[4] + '" data-nav="' + l[0] + '">' + ic(l[1]) + "<span>" + l[3] + "</span>" + ic("chev", "ch") + "</a>"; }).join("") + '</nav></aside><div class="scrim" id="scrim"></div>' +
       '<main id="app"></main>' +

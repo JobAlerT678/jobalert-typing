@@ -309,7 +309,7 @@
     var curWord = endsSpace ? "" : (tw[tw.length - 1] || ""), target = this.pWords[cur] || "";
     return {
       current: Math.max(cur, 0), states: states, wrongLive: wrong, typedWords: tw.length,
-      gross: gross, net: this.upssscRule ? Math.max(0, ((this.typedKeystrokes() / 5) - Math.max(0, wrong - 5) * 5) / mins) : (this.sscRule ? gross : Math.max(0, gross - wrong / mins)), curOk: target.indexOf(curWord) === 0,
+      gross: gross, net: this.upssscRule ? Math.max(0, ((this.typedKeystrokes() / 5) - Math.max(0, wrong - 5) * 5) / mins) : (this.sscRule ? gross : Math.max(0, gross - wrong / mins)), curOk: true, // Do not mark a partial word wrong; validate only after the word is completed with Space/Enter.
       remaining: this.total - this.elapsed, elapsed: this.elapsed
     };
   };

@@ -400,15 +400,15 @@
       var rows=[],now=Date.now(),seenAt=0;
       try{seenAt=+(localStorage.getItem(NS+"_notify_seen")||0);}catch(e){}
       notices().filter(function(n){return n.status!=="draft";}).forEach(function(n){
-        var stamp=Date.parse(n.createdAt||n.d||"")||0;if(!stamp)stamp=now;
-        rows.push({id:"notice-"+n.id,title:n.title||n.t||"नई सूचना",desc:n.excerpt||n.t||"नया अपडेट प्रकाशित हुआ है",at:stamp,href:n.kind==="article"?"#/notice/"+encodeURIComponent(n.id):"#/notices",kind:"Update"});
+        var stamp=Date.parse(n.createdAt||n.d||"")||now;
+        rows.push({id:"notice-"+n.id,title:n.title||n.t||"नई सूचना",desc:n.excerpt||n.t||"नया अपडेट प्रकाशित हुआ है",at:stamp,fresh:!!n.createdAt&&stamp>seenAt,href:n.kind==="article"?"#/notice/"+encodeURIComponent(n.id):"#/notices",kind:"Update"});
       });
       passages().filter(function(p){return p.custom&&p.createdAt;}).forEach(function(p){
         var stamp=Date.parse(p.createdAt)||0;
-        if(stamp)rows.push({id:"passage-"+p.id,title:p.title||"नया Typing Passage",desc:"नया "+(p.lang==="en"?"English":"Hindi")+" typing passage उपलब्ध है",at:stamp,href:"#/exams",kind:"New Passage"});
+        if(stamp)rows.push({id:"passage-"+p.id,title:p.title||"नया Typing Passage",desc:"नया "+(p.lang==="en"?"English":"Hindi")+" typing passage उपलब्ध है",at:stamp,fresh:stamp>seenAt,href:"#/exams",kind:"New Passage"});
       });
       rows.sort(function(a,b){return b.at-a.at;});
-      return {rows:rows.slice(0,12),unread:rows.filter(function(x){return x.at>seenAt;}).length};
+      return {rows:rows.slice(0,12),unread:rows.filter(function(x){return x.fresh;}).length};
     }
     function renderNotifications(){
       var panel=$("jaNotifyPanel"),count=$("jaNotifyCount");if(!panel||!count)return;

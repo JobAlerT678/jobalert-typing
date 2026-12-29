@@ -587,9 +587,20 @@
   }
 
   /* ---------- typing test ---------- */
+  function guestTypingTestAllowed(t){
+    if(user())return true;
+    var list=tests().filter(function(x){return x.exam===t.exam;});
+    return !!list.length&&list[0].id===t.id;
+  }
+  function guestMockAllowed(m){
+    if(user())return true;
+    var key=String(m.category||m.exam||m.tag||"general").trim().toLowerCase();
+    var list=mocks().filter(function(x){return String(x.category||x.exam||x.tag||"general").trim().toLowerCase()===key;});
+    return !!list.length&&list[0].id===m.id;
+  }
   VIEWS.test = function (id, flag, entitlementChecked) {
     var t = test(id); if (!t) return VIEWS.notfound();
-    if(t.exam!=="practice"&&!entitlementChecked){return subscriptionGate("सभी परीक्षा-वार Typing Tests और सभी Keyboard Layouts", "#/typing", function(){VIEWS.test(id,flag,true);});}
+    if(!user()&&!guestTypingTestAllowed(t)){html(head("Login आवश्यक है","Guest के लिए हर typing section से केवल एक sample test खुलता है।")+'<div class="card pad lock-box"><h2>बाकी tests के लिए Login करें</h2><p>Login करने के बाद सभी उपलब्ध Typing Tests बिना paid subscription के खोल सकते हैं।</p><a class="btn btn-p block" href="#/login">Login / Sign up</a><a class="btn btn-g block" href="#/typing">सभी Tests देखें</a></div>');return;}
     var e = exam(t.exam), p = passage(t.pid), u = user(), prefs = get("prefs", { bs: true, hl: true });
     if (!e || !p || typeof p.text !== "string") return VIEWS.notfound();
     var isPolice = !!e.policeType, isRailway = !!e.railway, isCpct = e.id === "cpct", isUpssscSection = e.id === "upsssc" || t.exam === "upsssc", isUpJr = e.id === "upsssc", isAhc = !!(e && e.ahc), isChslEnglish = e.id === "chsl-english", isChslHindi = e.id === "chsl-deo", isDeo = e.id === "chsl-deo-8000" || e.id === "chsl-deo-15000", isSscCgl = e.id === "ssc-cgl", isSscExam = isSscCgl || isChslEnglish || isChslHindi || isDeo;
@@ -809,7 +820,7 @@
   };
   VIEWS.mock = function (id, entitlementChecked) {
     var m = mock(id); if (!m) return VIEWS.notfound();
-    if(!entitlementChecked){var mu=user(),today=new Date().toDateString(),freeUsed=mockAttempts().some(function(a){return a.at&&new Date(a.at).toDateString()===today&&(mu?a.user===mu.id:!a.user);});if(!freeUsed){VIEWS.mock(id,true);return;}return subscriptionGate("Premium में सभी Mock Tests और All India Rank उपलब्ध हैं। Free plan में प्रतिदिन 1 Mock Test मिलता है।", "#/mocks", function(){VIEWS.mock(id,true);});}
+    if(!user()&&!guestMockAllowed(m)){html(head("Login आवश्यक है","Guest के लिए हर Mock Test section से केवल एक sample test उपलब्ध है।")+'<div class="card pad lock-box"><h2>बाकी Mock Tests के लिए Login करें</h2><p>Login करने के बाद सभी उपलब्ध Mock Tests बिना paid subscription के खोल सकते हैं।</p><a class="btn btn-p block" href="#/login">Login / Sign up</a><a class="btn btn-g block" href="#/mocks">सभी Mock Tests देखें</a></div>');return;}
     var u = user();
     html(head(esc(m.title), esc(m.en || ""), '<a href="#/">होम</a> / <a href="#/mocks">मॉक टेस्ट</a> / ' + esc(m.title)) +
       '<div class="grid g2 pre"><div class="card pad"><span class="kicker">निर्देश</span><h2>टेस्ट शुरू करने से पहले पढ़ें</h2><div class="kv-band in"><div><span>प्रश्न</span><b>' + m.qs.length + "</b></div><div><span>समय</span><b>" + m.min + " मिनट</b></div><div><span>सही उत्तर</span><b>+" + m.plus + "</b></div><div><span>गलत उत्तर</span><b>−" + m.minus + "</b></div></div>" +

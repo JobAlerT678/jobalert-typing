@@ -612,7 +612,7 @@
     if(!user()&&!guestTypingTestAllowed(t)){html(head("Login आवश्यक है","Guest के लिए हर typing section से केवल एक sample test खुलता है।")+'<div class="card pad lock-box"><h2>बाकी tests के लिए Login करें</h2><p>Login करने के बाद सभी उपलब्ध Typing Tests बिना paid subscription के खोल सकते हैं।</p><a class="btn btn-p block" href="#/login">Login / Sign up</a><a class="btn btn-g block" href="#/typing">सभी Tests देखें</a></div>');return;}
     var e = exam(t.exam), p = passage(t.pid), u = user(), prefs = get("prefs", { bs: true, hl: true });
     if (!e || !p || typeof p.text !== "string") return VIEWS.notfound();
-    var isPolice = !!e.policeType, isRailway = !!e.railway, isCpct = e.id === "cpct", isUpssscSection = e.id === "upsssc" || t.exam === "upsssc", isUpJr = e.id === "upsssc", isAhc = !!(e && e.ahc), isChslEnglish = e.id === "chsl-english", isChslHindi = e.id === "chsl-deo", isDeo = e.id === "chsl-deo-8000" || e.id === "chsl-deo-15000", isSscCgl = e.id === "ssc-cgl", isSscExam = isSscCgl || isChslEnglish || isChslHindi || isDeo;
+    var isPolice = !!e.policeType, isRailway = !!e.railway, isCpct = e.id === "cpct", isUpssscSection = e.id === "upsssc" || t.exam === "upsssc", isUpJr = e.id === "upsssc", isAhc = !!(e && e.ahc), isChslEnglish = e.id === "chsl-english", isChslHindi = e.id === "chsl-deo", isDeo = e.id === "chsl-deo-8000" || e.id === "chsl-deo-15000", isSscCgl = e.id === "ssc-cgl", isSscExam = isSscCgl || isChslEnglish || isChslHindi || isDeo, isTcsEligible = isAhc || isSscExam;
     if (isAhc && t.wordLimit) p = Object.assign({}, p, { text: p.text.trim().split(/\s+/).slice(0, t.wordLimit).join(" ") });
     if ((isPolice || isRailway) && t.wordLimit) p = Object.assign({}, p, { text: p.text.trim().split(/\s+/).slice(0, t.wordLimit).join(" ") });
      if (isSscExam && t.charLimit) { var cglText=p.text.trim().slice(0,t.charLimit); cglText=cglText.slice(0,Math.max(0,cglText.lastIndexOf(" "))); p=Object.assign({},p,{text:cglText}); }
@@ -643,7 +643,7 @@
     if (t.exam === "upsssc") { var upLimit = t.layout === "en" ? 350 : 225; p = Object.assign({}, p, { text: p.text.trim().split(/\s+/).slice(0, upLimit).join(" ") }); }
     var words = p.text.split(/\s+/).length;
     document.body.classList.add("testing");
-    html('<div class="test-shell lang-' + langOf(t.layout) + (cfg.upssscRule ? ' upsssc-test' : '') + (cfg.ahcRule ? ' ahc-test' : '') + (cfg.sscCglRule || /^ssc-|^chsl-/.test(t.exam) ? ' ssc-cgl-test' : '') + '">' +
+    html('<div class="test-shell lang-' + langOf(t.layout) + (cfg.upssscRule ? ' upsssc-test' : '') + (cfg.ahcRule ? ' ahc-test' : '') + (cfg.sscCglRule || /^ssc-|^chsl-/.test(t.exam) ? ' ssc-cgl-test' : '') + (isTcsEligible ? ' tcs-eligible-test' : '') + '">' +
       '<div class="t-head"><div class="th-l"><span class="live-tag"><i class="dot"></i> TEST</span><div><b>' + esc(t.title) + "</b><small>" + esc(e ? e.name : "") + " · " + LAYOUT_FULL[t.layout] + '</small></div></div><div class="th-right"><div class="t-timer" id="timer">' + JA.fmtTime(cfg.min * 60) + '</div><div class="th-candidate"><div class="th-candidate-pic" aria-hidden="true">👤</div><span>' + esc(u ? u.name : "Candidate") + '</span></div></div></div>' +
       '<div class="typing-quick-tools" aria-label="Typing quick controls"><button type="button" id="quickSound" title="Sound on/off" aria-label="Sound on/off">◖♪</button><button type="button" id="quickFullscreen" title="Toggle fullscreen" aria-label="Toggle fullscreen">⛶</button><button type="button" id="quickFontDown" title="Decrease text size" aria-label="Decrease text size">A−</button><button type="button" id="quickFontReset" title="Reset text size" aria-label="Reset text size">↶</button><button type="button" id="quickFontUp" title="Increase text size" aria-label="Increase text size">A</button></div>' +
       '<div class="t-body"><aside class="t-side"><div class="ts-u"><span class="av">' + esc((u ? u.name : "G").charAt(0)) + "</span><div><small>अभ्यर्थी</small><b>" + esc(u ? u.name : "Guest") + '</b></div></div><div><span>Speed</span><b id="sp">0 <small>WPM</small></b></div><div><span>टाइप शब्द</span><b id="wd">0</b></div><div><span>गलत (live)</span><b id="wr">0</b></div><div><span>कुल शब्द</span><b>' + words + '</b></div><div class="ssc-only"><span>Keystrokes Count</span><b id="sscTotalKeys">0</b></div><div class="ssc-only"><span>Keystrokes Typed</span><b id="sscTypedKeys">0</b></div><div class="ssc-only"><span>Backspace Count</span><b id="sscBackspaces">0</b></div><div class="ssc-only"><span>Keystrokes Error</span><b id="sscKeyErrors">0</b></div><div class="ssc-only"><span>Total Word Error</span><b id="sscWordErrors">0</b></div><div class="ssc-only"><span>Pending Word Count</span><b id="sscPending">0</b></div><div class="prog"><i id="pg"></i></div></aside>' +
@@ -652,7 +652,7 @@
       (C.keyboard ? '<div class="kb" id="kb"></div>' : "") +
       '<button type="button" class="typing-settings-fab" id="typingSettingsBtn" aria-label="Typing Settings" title="Typing Settings">' + ic("gear") + '</button>' +
       '<section class="typing-settings" id="typingSettings" aria-label="Typing Settings" hidden><header><b>Typing Settings</b><button type="button" id="typingSettingsClose" aria-label="Close">×</button></header>' +
-      '<div class="ts-group"><button type="button" class="ts-group-head" data-ts-group="appearance">▣　Appearance &amp; Layout <span>⌄</span></button><div class="ts-group-body" id="tsAppearance"><label>Font Size (<span id="tsFontValue">20</span> px)</label><div class="ts-font"><button type="button" id="tsFontDown">A−</button><button type="button" id="tsFontUp">A+</button></div><label class="ts-switch ssc-only"><span>TCS Layout</span><input type="checkbox" id="tsTcsLayout"><i></i></label></div></div>' +
+      '<div class="ts-group"><button type="button" class="ts-group-head" data-ts-group="appearance">▣　Appearance &amp; Layout <span>⌄</span></button><div class="ts-group-body" id="tsAppearance"><label>Font Size (<span id="tsFontValue">20</span> px)</label><div class="ts-font"><button type="button" id="tsFontDown">A−</button><button type="button" id="tsFontUp">A+</button></div><label class="ts-switch tcs-only"><span>TCS Layout</span><input type="checkbox" id="tsTcsLayout"><i></i></label></div></div>' +
       '<div class="ts-group"><button type="button" class="ts-group-head" data-ts-group="behavior">✎　Typing Behavior <span>⌄</span></button><div class="ts-group-body" id="tsBehavior" hidden>' +
       ((cfg.railwayRule || cfg.cpctRule) ? "" : '<label class="ts-switch"><span>BackSpace On</span><input type="checkbox" id="tsBackspace" checked><i></i></label>') +
       '<label class="ts-switch"><span>Word Highlight On</span><input type="checkbox" id="tsHighlight" checked><i></i></label>' +
@@ -749,14 +749,14 @@
     $("tsHighlight").checked = highlightEnabled;
     $("tsCurrent").checked = currentHighlight;
     $("tsLimitCancel").checked = true;
-    if(isSscCgl){$("tsTcsLayout").checked=false;document.querySelector(".test-shell").classList.add("ssc-cgl-test");} if(isSscExam){$("sscTotalKeys").textContent=p.text.length;$("sscPending").textContent=words;}
+    if(isTcsEligible){$("tsTcsLayout").checked=false;} if(isSscExam){$("sscTotalKeys").textContent=p.text.length;$("sscPending").textContent=words;}
     function closeTypingSettings(){ $("typingSettings").hidden=true; }
     function playTypingTone(preview){if(!soundOn&&!preview)return;try{var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;var ac=new AC();var tone=function(){var osc=ac.createOscillator(),gain=ac.createGain();osc.type="sine";osc.frequency.value=preview?660:740;gain.gain.setValueAtTime(preview ? .045 : .018,ac.currentTime);gain.gain.exponentialRampToValueAtTime(.001,ac.currentTime+(preview ? .14 : .045));osc.connect(gain);gain.connect(ac.destination);osc.start();osc.stop(ac.currentTime+(preview ? .15 : .05));};if(ac.state==="suspended")ac.resume().then(tone).catch(function(){ac.close();});else tone();window.setTimeout(function(){ac.close().catch(function(){});},220);}catch(e){}}
     function fitPassage(){var box=$("passage"),base=(t.layout==="en"?fontSize-1:fontSize);box.classList.toggle("fit-compact",true);box.style.setProperty("font-size",base+"px","important");}
     window.addEventListener("resize",fitPassage);
 
     if($("tsBackspace"))$("tsBackspace").onchange=function(){eng.opt.backspace=this.checked;};
-    if(isSscCgl){
+    if(isTcsEligible){
       function applySscTcsLayout(enabled){
         var shell=document.querySelector(".test-shell"), passageBox=$("passage"), typingBox=$("ta");
         shell.classList.toggle("tcs-layout",!!enabled);

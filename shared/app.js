@@ -400,8 +400,8 @@
       var rows=[],now=Date.now(),seenAt=0;
       try{seenAt=+(localStorage.getItem(NS+"_notify_seen")||0);}catch(e){}
       notices().filter(function(n){return n.status!=="draft";}).forEach(function(n){
-        var stamp=Date.parse(n.createdAt||n.d||"")||now;
-        rows.push({id:"notice-"+n.id,title:n.title||n.t||"नई सूचना",desc:n.excerpt||n.t||"नया अपडेट प्रकाशित हुआ है",at:stamp,fresh:!!n.createdAt&&stamp>seenAt,href:n.kind==="article"?"#/notice/"+encodeURIComponent(n.id):"#/notices",kind:"Update"});
+        var stamp=Date.parse(n.updatedAt||n.createdAt||n.d||"")||now;
+        rows.push({id:"notice-"+n.id,title:n.title||n.t||"नई सूचना",desc:n.excerpt||n.t||"नया अपडेट प्रकाशित हुआ है",at:stamp,fresh:!!(n.updatedAt||n.createdAt)&&stamp>seenAt,href:n.kind==="article"?"#/notice/"+encodeURIComponent(n.id):"#/notices",kind:"Update"});
       });
       passages().filter(function(p){return p.custom&&p.createdAt;}).forEach(function(p){
         var stamp=Date.parse(p.createdAt)||0;
@@ -1619,7 +1619,7 @@
       ev.preventDefault();
       var fd = new FormData(nf), title=String(fd.get("title")||"").trim(), content=String(fd.get("content")||"").trim(), kind=String(fd.get("kind")||"article"), id=String(fd.get("noticeId")||"").trim();
       if(!title||!content){toast("शीर्षक और पूरा कंटेंट भरें");return;}
-      var row={id:id||"article-"+uid(),kind:kind,title:title,excerpt:String(fd.get("excerpt")||"").trim(),image:String(fd.get("image")||"").trim(),content:content,url:String(fd.get("url")||"").trim(),category:String(fd.get("category")||"Latest Vacancy"),author:String(fd.get("author")||"JobAlerT Official").trim(),d:id?((notices().filter(function(x){return x.id===id;})[0]||{}).d||new Date().toISOString().slice(0,10)):new Date().toISOString().slice(0,10),tag:String(fd.get("tag")||"Job Alert").trim(),status:String(fd.get("status")||"published"),createdAt:id?((notices().filter(function(x){return x.id===id;})[0]||{}).createdAt||new Date().toISOString()):new Date().toISOString(),t:title,slug:title.toLowerCase().replace(/[^a-z0-9\\u0900-\\u097f]+/g,"-").replace(/^-|-$/g,"")};
+      var row={id:id||"article-"+uid(),kind:kind,title:title,excerpt:String(fd.get("excerpt")||"").trim(),image:String(fd.get("image")||"").trim(),content:content,url:String(fd.get("url")||"").trim(),category:String(fd.get("category")||"Latest Vacancy"),author:String(fd.get("author")||"JobAlerT Official").trim(),d:id?((notices().filter(function(x){return x.id===id;})[0]||{}).d||new Date().toISOString().slice(0,10)):new Date().toISOString().slice(0,10),tag:String(fd.get("tag")||"Job Alert").trim(),status:String(fd.get("status")||"published"),createdAt:id?((notices().filter(function(x){return x.id===id;})[0]||{}).createdAt||new Date().toISOString()):new Date().toISOString(),updatedAt:new Date().toISOString(),t:title,slug:title.toLowerCase().replace(/[^a-z0-9\\u0900-\\u097f]+/g,"-").replace(/^-|-$/g,"")};
       var all=mergeAdminRows(mergeAdminRows(DEFAULT_PUBLIC_NOTICES,CLOUD_ADMIN_CONTENT.notices||[]),get("notices",[])).filter(function(x){return x.id!==row.id;});
       all.unshift(row); put("notices",all); CLOUD_ADMIN_CONTENT.notices=all; CLOUD_ADMIN_CONTENT.deletedNoticeIds=(CLOUD_ADMIN_CONTENT.deletedNoticeIds||[]).filter(function(x){return x!==row.id;});
       saveAdminContent().then(function(ok){toast(ok?(id?"सूचना अपडेट हो गई":"सूचना Publish हो गई"):"Cloud में सेव नहीं हुआ; Firestore Rules जाँचें");route();});

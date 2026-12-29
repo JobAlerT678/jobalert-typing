@@ -1565,7 +1565,27 @@
       on("[data-del]", "click", function () { var id = this.getAttribute("data-del"); put("passages", get("passages", []).filter(function (p) { return p.id !== id; })); CLOUD_ADMIN_CONTENT.passages=(CLOUD_ADMIN_CONTENT.passages||[]).filter(function(p){return p.id!==id;}); saveAdminContent().then(function(){route();}); });
     }
     var jf = $("jf");
-    if (jf) jf.onsubmit = function (ev) { ev.preventDefault(); var fd = new FormData(jf), js = get("jobs", []); var detailRows=String(fd.get("details")||"").split(/\r?\n/).map(function(line){var p=line.split("::");return {title:String(p.shift()||"").trim(),content:p.join("::").trim()};}).filter(function(x){return x.title&&x.content;}); js.unshift({ id: "u-" + uid(), t: String(fd.get("t")).trim(), org: String(fd.get("org")).trim(), cat: fd.get("cat"), st: fd.get("st"), q: String(fd.get("q")).trim(), dates: String(fd.get("dates")).trim(), details:detailRows, exam: fd.get("exam") }); put("jobs", js); saveAdminContent().then(function(){toast("भर्ती सूचना जोड़ी गई");route();}); };
+    if (jf) jf.onsubmit = function (ev) {
+      ev.preventDefault(); var fd=new FormData(jf), id=String(fd.get("jobId")||"").trim();
+      var detailRows=String(fd.get("details")||"").split(/\r?\n/).map(function(line){var p=line.split("::");return {title:String(p.shift()||"").trim(),content:p.join("::").trim()};}).filter(function(x){return x.title&&x.content;});
+      var row={id:id||"u-"+uid(),t:String(fd.get("t")||"").trim(),org:String(fd.get("org")||"").trim(),cat:fd.get("cat"),st:fd.get("st"),q:String(fd.get("q")||"").trim(),dates:String(fd.get("dates")||"").trim(),details:detailRows,exam:fd.get("exam")};
+      var local=get("jobs",[]).filter(function(x){return x.id!==row.id;}); if(!id)local.unshift(row); else {var found=false;local=local.map(function(x){if(x.id===id){found=true;return row;}return x;});if(!found)CLOUD_ADMIN_CONTENT.jobs=(CLOUD_ADMIN_CONTENT.jobs||[]).filter(function(x){return x.id!==id;}).concat([row]);}
+      put("jobs",local); CLOUD_ADMIN_CONTENT.deletedJobIds=(CLOUD_ADMIN_CONTENT.deletedJobIds||[]).filter(function(x){return x!==row.id;});
+      saveAdminContent().then(function(ok){toast(ok?(id?"भर्ती और Subsections अपडेट हो गए":"नई भर्ती जोड़ दी गई"):"Cloud में सेव नहीं हुआ; Firestore Rules जाँचें");route();});
+    };
+    on("[data-job-edit]","click",function(){
+      var id=this.getAttribute("data-job-edit"),j=jobs().filter(function(x){return x.id===id;})[0];if(!j||!jf)return;
+      ["jobId","t","org","cat","st","q","dates","exam"].forEach(function(k){if(jf.elements[k])jf.elements[k].value=k==="jobId"?j.id:(j[k]||"");});
+      jf.elements.details.value=(j.details||[]).map(function(x){return (x.title||"")+" :: "+(x.content||"");}).join("\n");
+      jf.scrollIntoView({behavior:"smooth",block:"start"});toast("भर्ती Edit करने के लिए खुल गई");
+    });
+    on("[data-job-del]","click",function(){
+      var id=this.getAttribute("data-job-del");if(!confirm("इस भर्ती को वेबसाइट से हटाएँ?"))return;
+      put("jobs",get("jobs",[]).filter(function(x){return x.id!==id;}));
+      CLOUD_ADMIN_CONTENT.jobs=(CLOUD_ADMIN_CONTENT.jobs||[]).filter(function(x){return x.id!==id;});
+      if(JOBS.some(function(x){return x.id===id;})&&(CLOUD_ADMIN_CONTENT.deletedJobIds||[]).indexOf(id)<0)(CLOUD_ADMIN_CONTENT.deletedJobIds|| (CLOUD_ADMIN_CONTENT.deletedJobIds=[])).push(id);
+      saveAdminContent().then(function(ok){toast(ok?"भर्ती हटाई गई":"Cloud में delete सेव नहीं हुआ");route();});
+    });
     var nf = $("nf");
     if (nf) nf.onsubmit = function (ev) {
       ev.preventDefault();

@@ -1077,18 +1077,21 @@
   VIEWS.notices = function (category) {
     var categories = ["Latest Vacancy","Admit Card","Results","Syllabus","Answer Key","Admission","Certificate Download"];
     var rows = notices().filter(function(n){return n.status!=="draft";});
+    var rrbNotice = { id:"rrb-group-d-cen-10-2026", title:"RRB Group D Recruitment 2026-27 (CEN 10/2026)", t:"RRB Group D भर्ती: लगभग 35,600 Level-1 पद। प्रारंभिक मूल वेतन ₹18,000। आवेदन की प्रस्तावित तारीखें 05 जनवरी 2027 से 03 फरवरी 2027 (अस्थायी; आधिकारिक विस्तृत CEN से पुष्टि करें)।", category:"Latest Vacancy", d:"2026-12-29", applyUrl:"https://www.sarkariresult.com/2027/rrb-group-d-cen-10-2026/" };
+    if (!rows.some(function(n){return n.id===rrbNotice.id;})) rows.unshift(rrbNotice);
+    function categoryRows(c){return rows.filter(function(n){return norm(n.category||n.tag||"")===norm(c);});}
     function norm(v){return String(v||"").toLowerCase().replace(/[^a-z0-9]+/g,"");}
     var selected = category ? categories.filter(function(c){return norm(c)===norm(category);})[0] : "";
-    if(selected) rows = rows.filter(function(n){return norm(n.category||n.tag||"")===norm(selected);});
+    if(selected) rows = categoryRows(selected);
     var tiles = categories.map(function(c){
-      var count = notices().filter(function(n){return n.status!=="draft"&&norm(n.category||n.tag||"")===norm(c);}).length;
+      var count = categoryRows(c).length;
       return '<a class="card pad" href="#/notices/' + encodeURIComponent(c) + '" style="text-decoration:none;display:flex;align-items:center;justify-content:space-between;gap:12px"><span><b>' + esc(c) + '</b><small style="display:block;color:var(--muted);margin-top:5px">सूचनाएँ और अपडेट</small></span><span class="badge">' + count + '</span></a>';
     }).join("");
-    var items = rows.map(function(n){return n.kind==="article"&&n.id?'<a class="card pad" href="#/notice/' + encodeURIComponent(n.id) + '" style="text-decoration:none">' + (n.image?'<img src="' + esc(n.image) + '" alt="' + esc(n.title||"Article") + '" style="width:100%;max-height:220px;object-fit:cover;border-radius:10px;margin-bottom:12px" loading="lazy">':"") + '<span class="badge">' + esc(n.category||n.tag||"Notice") + '</span><h2>' + esc(n.title||n.t) + '</h2><p>' + esc(n.excerpt||"पूरा लेख पढ़ें") + '</p><small>' + fmtDate(n.d) + " · " + esc(n.author||"JobAlerT Official") + "</small></a>" : '<div class="card pad"><span class="badge">' + esc(n.category||n.tag||"Notice") + "</span><p>" + esc(n.t||n.title||"") + "</p><time>" + fmtDate(n.d) + "</time></div>";}).join("");
+    var items = rows.map(function(n){return n.kind==="article"&&n.id?'<a class="card pad" href="#/notice/' + encodeURIComponent(n.id) + '" style="text-decoration:none">' + (n.image?'<img src="' + esc(n.image) + '" alt="' + esc(n.title||"Article") + '" style="width:100%;max-height:220px;object-fit:cover;border-radius:10px;margin-bottom:12px" loading="lazy">':"") + '<span class="badge">' + esc(n.category||n.tag||"Notice") + '</span><h2>' + esc(n.title||n.t) + '</h2><p>' + esc(n.excerpt||"पूरा लेख पढ़ें") + '</p><small>' + fmtDate(n.d) + " · " + esc(n.author||"JobAlerT Official") + "</small></a>" : '<div class="card pad"><span class="badge">' + esc(n.category||n.tag||"Notice") + "</span><h3>" + esc(n.title||"") + "</h3><p>" + esc(n.t||n.title||"") + "</p><time>" + fmtDate(n.d) + "</time>" + (n.applyUrl ? '<p><a class="btn btn-p" href="' + esc(n.applyUrl) + '" target="_blank" rel="noopener">पूरी भर्ती जानकारी देखें ' + ic("arrow") + "</a></p>" : "") + "</div>";}).join("");
     html(head(selected||"Notices & Updates", selected ? selected + " की नवीनतम सूचनाएँ।" : "Vacancy, admit card, results और अन्य जरूरी अपडेट एक ही जगह।", '<a href="#/">होम</a> / <a href="#/notices">Notices</a>' + (selected ? " / " + esc(selected) : "")) +
       '<div class="grid g3" style="margin-bottom:22px">' + tiles + '</div>' +
-      (selected ? '<p><a class="lnk" href="#/notices">← सभी Notices देखें</a></p>' : '<h2 style="margin:18px 0 12px">Latest Updates</h2>') +
-      '<div class="grid g2">' + (items || '<div class="empty"><p>इस सेक्शन में अभी कोई अपडेट प्रकाशित नहीं है। Admin Panel से संबंधित category/tag चुनकर सूचना publish करें।</p></div>') + '</div>');
+      (selected ? '<p><a class="lnk" href="#/notices">← सभी Notices देखें</a></p>' : '') +
+      (selected || rows.length ? '<div class="grid g2">' + (items || '<div class="empty"><p>इस सेक्शन में अभी कोई अपडेट प्रकाशित नहीं है। Admin Panel से संबंधित category/tag चुनकर सूचना publish करें।</p></div>') + '</div>' : ''));
   };
   VIEWS.notice = function(id){
     var n=notices().filter(function(x){return x.id===id&&x.status!=="draft";})[0];

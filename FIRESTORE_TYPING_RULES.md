@@ -127,6 +127,24 @@ match /typing_site_users/{studentUid} {
   allow delete: if hasTypingPermission("students");
 }
 
+match /typing_site_public_profiles/{studentUid} {
+  // Public leaderboard projection: deliberately excludes email and other private profile fields.
+  allow read: if true;
+  allow create, update: if request.auth != null
+    && request.auth.uid == studentUid
+    && request.resource.data.userId == studentUid
+    && request.resource.data.keys().hasOnly(["userId","name","district","updatedAt","atMs"])
+    && request.resource.data.name is string
+    && request.resource.data.name.size() > 0
+    && request.resource.data.name.size() <= 60
+    && request.resource.data.district is string
+    && request.resource.data.district.size() > 0
+    && request.resource.data.district.size() <= 80
+    && request.resource.data.updatedAt is string
+    && request.resource.data.atMs is number;
+  allow delete: if request.auth != null && request.auth.uid == studentUid;
+}
+
 match /typing_site_content/{contentId} {
   allow read: if true;
   allow create, update, delete: if hasTypingPermission("content");

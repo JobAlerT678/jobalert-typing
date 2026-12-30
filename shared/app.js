@@ -256,9 +256,10 @@
   function attempts() { return get("attempts", []); }
   function mockAttempts() { return get("mockAttempts", []); }
   function liveDb() { return window.JA_DB || null; }
-  function saveLiveProfile(fb,name,examId) {
+  function saveLiveProfile(fb,name,examId,district) {
     var db=liveDb(); if(!db||!fb)return Promise.resolve(false);
-    var stamp=Date.now(), data={userId:fb.uid,name:String(name||fb.displayName||"Student").slice(0,60),email:String(fb.email||"").toLowerCase(),exam:String(examId||"").slice(0,60),district:String(arguments.length>3?arguments[3]:"").trim().slice(0,80),updatedAt:new Date(stamp).toISOString(),atMs:stamp};
+    var stamp=Date.now(), data={userId:fb.uid,name:String(name||fb.displayName||"Student").slice(0,60),email:String(fb.email||"").toLowerCase(),exam:String(examId||"").slice(0,60),updatedAt:new Date(stamp).toISOString(),atMs:stamp};
+    if(district!==undefined)data.district=String(district||"").trim().slice(0,80);
     return db.collection("typing_site_users").doc(fb.uid).set(data,{merge:true}).then(function(){return true;}).catch(function(err){console.warn("Student profile cloud sync failed",err);return false;});
   }
   function saveLiveAttempt(a) {

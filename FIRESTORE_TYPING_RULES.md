@@ -118,10 +118,11 @@ match /typing_site_users/{studentUid} {
   allow create, update: if request.auth != null
     && request.auth.uid == studentUid
     && request.resource.data.userId == studentUid
-    && request.resource.data.keys().hasOnly(["userId","name","email","exam","updatedAt","atMs"])
+    && request.resource.data.keys().hasOnly(["userId","name","email","exam","district","updatedAt","atMs"])
     && request.resource.data.name is string
     && request.resource.data.email is string
     && request.resource.data.exam is string
+    && (!("district" in request.resource.data) || (request.resource.data.district is string && request.resource.data.district.size() <= 80))
     && request.resource.data.atMs is number;
   allow delete: if hasTypingPermission("students");
 }

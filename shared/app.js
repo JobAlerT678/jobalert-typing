@@ -258,7 +258,7 @@
   function liveDb() { return window.JA_DB || null; }
   function saveLiveProfile(fb,name,examId) {
     var db=liveDb(); if(!db||!fb)return Promise.resolve(false);
-    var stamp=Date.now(), data={userId:fb.uid,name:String(name||fb.displayName||"Student").slice(0,60),email:String(fb.email||"").toLowerCase(),exam:String(examId||"").slice(0,60),updatedAt:new Date(stamp).toISOString(),atMs:stamp};
+    var stamp=Date.now(), data={userId:fb.uid,name:String(name||fb.displayName||"Student").slice(0,60),email:String(fb.email||"").toLowerCase(),exam:String(examId||"").slice(0,60),district:String(arguments.length>3?arguments[3]:"").trim().slice(0,80),updatedAt:new Date(stamp).toISOString(),atMs:stamp};
     return db.collection("typing_site_users").doc(fb.uid).set(data,{merge:true}).then(function(){return true;}).catch(function(err){console.warn("Student profile cloud sync failed",err);return false;});
   }
   function saveLiveAttempt(a) {
@@ -1244,7 +1244,7 @@
     if (user()) return go("#/dashboard");
     if (!window.JA_AUTH) { html('<div class="empty big"><h2>Register सेवा लोड नहीं हुई</h2><p>पेज refresh करके फिर कोशिश करें।</p></div>'); return; }
     html(authShell("Create Student Account", "एक बार Register करें। यही खाता JobAlert App और JobAlert Typing दोनों में चलेगा।",
-      '<form id="f" class="form"><label class="field"><span>पूरा नाम</span><input name="name" required maxlength="40" autocomplete="name"></label><label class="field"><span>Email</span><input name="id" type="email" required maxlength="100" autocomplete="email" placeholder="student@example.com"></label><label class="field"><span>लक्ष्य परीक्षा</span><select name="exam">' + shownExams().map(function (e) { return '<option value="' + e.id + '">' + esc(e.name) + "</option>"; }).join("") + '</select></label><label class="field"><span>Password (कम से कम 6 अक्षर)</span><input name="pw" type="password" minlength="6" required autocomplete="new-password"></label><button class="btn btn-p block" id="authSubmit">खाता बनाएँ</button><p class="err" id="err"></p><p class="muted small">पहले से खाता है? <a href="#/login">Login करें</a></p></form>'));
+      '<form id="f" class="form"><label class="field"><span>पूरा नाम</span><input name="name" required maxlength="40" autocomplete="name"></label><label class="field"><span>Email</span><input name="id" type="email" required maxlength="100" autocomplete="email" placeholder="student@example.com"></label><label class="field"><span>लक्ष्य परीक्षा</span><select name="exam">' + shownExams().map(function (e) { return '<option value="' + e.id + '">' + esc(e.name) + "</option>"; }).join("") + '</select></label><label class="field"><span>जिला (District)</span><input name="district" maxlength="80" autocomplete="address-level2" placeholder="अपना जिला दर्ज करें" required></label><label class="field"><span>Password (कम से कम 6 अक्षर)</span><input name="pw" type="password" minlength="6" required autocomplete="new-password"></label><button class="btn btn-p block" id="authSubmit">खाता बनाएँ</button><p class="err" id="err"></p><p class="muted small">पहले से खाता है? <a href="#/login">Login करें</a></p></form>'));
     $("f").onsubmit = async function (ev) {
       ev.preventDefault(); var fd = new FormData(this), name = String(fd.get("name")).trim(), id = String(fd.get("id")).trim().toLowerCase(), pw = String(fd.get("pw"));
       $("authSubmit").disabled = true; $("err").textContent = "खाता बनाया जा रहा है…";
@@ -1254,7 +1254,7 @@
         
         put("session", { id: cred.user.uid, name: name, login: cred.user.email, exam: fd.get("exam"), admin: false });
         go("#/dashboard");
-        saveLiveProfile(cred.user,name,fd.get("exam")).catch(function(e){console.warn("Profile sync delayed",e);});
+        saveLiveProfile(cred.user,name,fd.get("exam"),fd.get("district")).catch(function(e){console.warn("Profile sync delayed",e);});
       } catch (e) { $("err").textContent = authError(e); }
       finally { $("authSubmit").disabled = false; }
     };
@@ -1339,7 +1339,7 @@
       if(k1)k1.textContent=students.length;if(k2)k2.textContent=allAt.length;if(k3)k3.textContent=allMat.length;
       var recent=$("adminRecentTyping");if(recent)recent.innerHTML=historyTable(allAt.slice().sort(function(a,b){return b.atMs-a.atMs;}).slice(0,6));
       var studentTable=$("adminStudentsTable");
-      if(studentTable){studentTable.innerHTML=students.length?'<table class="table"><thead><tr><th>नाम</th><th>Login</th><th>परीक्षा</th><th>टाइपिंग</th><th>मॉक</th><th>Best Net</th><th>जुड़े</th></tr></thead><tbody>'+students.map(function(x){return '<tr><td>'+esc(x.name||"Student")+'</td><td>'+esc(x.login||"—")+'</td><td>'+esc((exam(x.exam)||{}).name||x.exam||"—")+'</td><td>'+x.typingCount+'</td><td>'+x.mockCount+'</td><td>'+(x.best==null?"—":n2(x.best))+'</td><td>'+fmtDate(x.at)+'</td></tr>';}).join("")+'</tbody></table>':'<div class="empty">अभी कोई छात्र या टेस्ट परिणाम उपलब्ध नहीं है। नए Registration और टेस्ट सबमिट होने पर यहाँ दिखेंगे।</div>';}
+      if(studentTable){studentTable.innerHTML=students.length?'<table class="table"><thead><tr><th>नाम</th><th>Login</th><th>जिला</th><th>परीक्षा</th><th>टाइपिंग</th><th>मॉक</th><th>Best Net</th><th>जुड़े</th></tr></thead><tbody>'+students.map(function(x){return '<tr><td>'+esc(x.name||"Student")+'</td><td>'+esc(x.login||"—")+'</td><td>'+esc(x.district||"—")+'</td><td>'+esc((exam(x.exam)||{}).name||x.exam||"—")+'</td><td>'+x.typingCount+'</td><td>'+x.mockCount+'</td><td>'+(x.best==null?"—":n2(x.best))+'</td><td>'+fmtDate(x.at)+'</td></tr>';}).join("")+'</tbody></table>':'<div class="empty">अभी कोई छात्र या टेस्ट परिणाम उपलब्ध नहीं है। नए Registration और टेस्ट सबमिट होने पर यहाँ दिखेंगे।</div>';}
       var status=$("adminStudentStatus");if(status)status.textContent=adminLiveErrors.length?"कुछ डेटा लोड नहीं हुआ: "+adminLiveErrors.join(" · "):"Live Firestore data · "+students.length+" students · "+allAt.length+" typing · "+allMat.length+" mock attempts";
       var rt=$("adminResultsTyping"),rm=$("adminResultsMock"),rs=$("adminResultsStatus");
       if(rt)rt.innerHTML="<h2>टाइपिंग</h2>"+historyTable(allAt.slice().sort(function(a,b){return b.atMs-a.atMs;}));

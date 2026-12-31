@@ -264,7 +264,7 @@ The success of a public project should not be measured only by the amount spent 
 }
 ,
 {
-id: "deo-en-1", lang: "en", title: "Public Records and Reliable Administration", exams: ["chsl-deo-8000","chsl-deo-15000"],
+id: "deo-en-1", lang: "en", difficulty: "tough", title: "Public Records and Reliable Administration", exams: ["chsl-deo-8000","chsl-deo-15000"],
 text: `extra word is usually treated as a full mistake, while errors of punctuation, capitalisation or spacing are often treated as half mistakes. The exact rules differ from one examination to another, so a careful candidate always reads the official notification before the test.
 
 Practice is the only reliable way to improve typing speed. A beginner should first learn the correct position of the fingers on the home row. In the standard keyboard, the fingers of the left hand rest on the keys A, S, D and F, and the fingers of the right hand rest on J, K, L and the semicolon. The thumbs rest on the space bar. Small raised marks on the F and J keys help the typist find the home row without looking at the keyboard. Every other key is reached by moving the nearest finger from its home position and bringing it back immediately. A typist who follows this method can type without looking at the keyboard, and this is called touch typing.

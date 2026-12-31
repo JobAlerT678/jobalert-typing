@@ -2225,6 +2225,19 @@ JASite.init({ns:"s1",simple:true,theme:"light",brand:{name:"JobAlertTyping"}});
   .jd-quick-panel,.jd-lipi-mini{min-width:0!important;width:100%!important}
 }
 
+/* Improve readability of the top header and navigation labels */
+.s-hdr .nav a{
+  font-size:16.5px!important;
+  font-weight:800!important;
+  padding:9px 15px!important;
+  line-height:1.25!important;
+}
+.s-hdr .logo .wm{font-size:24px!important}
+@media(max-width:760px){
+  .s-hdr .nav a{font-size:15.5px!important;padding:8px 12px!important}
+  .s-hdr .logo .wm{font-size:19px!important}
+}
+
 /* Keep language/layout and difficulty dropdowns visible on separate rows */
 .s-filter-top{
   grid-template-areas:"icon query" "layout layout" "difficulty difficulty"!important;

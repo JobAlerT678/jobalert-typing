@@ -219,6 +219,7 @@
       ex.layouts.forEach(function (lay) {
         passages().forEach(function (p) {
           if (p.lang !== langOf(lay)) return;
+          if (Array.isArray(p.layouts) && p.layouts.indexOf(lay) < 0) return;
           var policeHindi = ["hi-1","ahc-hi","hi-3","hi-4","hi-5"];
           var policeEnglish = ["en-1","ahc-en","en-3","en-4","ssc-en-5"];
           var policeAccountsHindi = policeHindi.concat(["police-hi-6","police-hi-7","police-hi-8","police-hi-9","police-hi-10"]);

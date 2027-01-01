@@ -206,14 +206,19 @@
       if (self.finished) return;
       self.elapsed = Math.min(self.total, Math.max(0, (Date.now() - self.t0) / 1000));
       var left = Math.max(0, self.total - self.elapsed);
-      if (self.opt.onTick) self.opt.onTick(left, self.live());
-      if (self.elapsed >= self.total) self.finish("time");
+      // Finish before running UI callbacks: a stale/missing timer element must
+      // never prevent the result from being submitted at the deadline.
+      if (self.elapsed >= self.total) { self.finish("time"); return; }
+      if (self.opt.onTick) {
+        try { self.opt.onTick(left, self.live()); }
+        catch (tickError) { console.error("Typing timer display update failed", tickError); }
+      }
     }
     this._visibilityHandler = function () { if (!document.hidden) pulse(); };
     document.addEventListener("visibilitychange", this._visibilityHandler);
     this.timer = setInterval(pulse, 250);
-    // A one-shot deadline complements the display interval if the browser throttles background tabs.
-    this.deadlineTimer = setTimeout(pulse, this.total * 1000 + 50);
+    // A direct deadline submit is independent of the display/update callback.
+    this.deadlineTimer = setTimeout(function () { self.finish("time"); }, this.total * 1000 + 100);
     if (this.opt.onStart) this.opt.onStart();
   };
   Engine.prototype.mapChar = function (ch) {

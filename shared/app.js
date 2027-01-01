@@ -240,7 +240,6 @@
           var charLimit = ex.id === "ssc-cgl" ? 2000 : ex.id === "chsl-deo-8000" ? 2200 : ex.id === "chsl-deo-15000" ? 4000 : 0;
           var sscKeyTarget = ex.id === "ssc-cgl" ? 2000 : ex.id === "chsl-english" ? 1750 : ex.id === "chsl-deo" ? 1500 : ex.id === "chsl-deo-8000" ? 2000 : ex.id === "chsl-deo-15000" ? 3700 : 0;
           var passageWords = p.text.trim().split(/\s+/);
-          if ((wordLimit && passageWords.length < wordLimit) || (charLimit && p.text.trim().length < charLimit)) return;
           n++;
           out.push({ id: ex.id + "~" + p.id + "~" + lay, exam: ex.id, pid: p.id, layout: lay, min: ex.min, title: "Passage " + n + ": " + p.title, words: wordLimit ? Math.min(wordLimit, passageWords.length) : (charLimit ? p.text.trim().slice(0,charLimit).replace(/\s+\S*$/,"").trim().split(/\s+/).filter(Boolean).length : passageWords.length), wordLimit: wordLimit, charLimit: charLimit, sscKeyTarget: sscKeyTarget, difficulty: passageDifficulty(p), custom: !!p.custom, rules: p.rules || null, hidden: !!ex.hidden });
         });

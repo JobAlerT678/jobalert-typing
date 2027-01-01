@@ -7,6 +7,8 @@ on:
       - "shared/app.js"
       - "shared/typing.js"
       - "shared/passages.js"
+      - "shared/passages-extra.js"
+      - "shared/mocks.js"
       - "shared/ui.css"
       - "site/index.html"
       - ".github/workflows/validate-typing.yml"
@@ -21,3 +23,7 @@ jobs:
         run: node --check shared/typing.js
       - name: Check passage data JavaScript syntax
         run: node --check shared/passages.js
+      - name: Check extra passage data JavaScript syntax
+        run: node --check shared/passages-extra.js
+      - name: Check mock data JavaScript syntax
+        run: node --check shared/mocks.js

@@ -708,7 +708,7 @@
     var e = exam(t.exam), u = user(), samples = [], last = 0;
     // Keep the TCS layout eligibility local to runTest; it is not in VIEWS.test scope.
     var isTcsEligible = !!(e && (e.ahc || ["ssc-cgl","chsl-english","chsl-deo","chsl-deo-8000","chsl-deo-15000"].indexOf(e.id) >= 0));
-    if (t.exam === "upsssc") { var upLimit = t.layout === "en" ? 350 : 225; p = Object.assign({}, p, { text: p.text.trim().split(/\s+/).slice(0, upLimit).join(" ") }); }
+    if (t.exam === "upsssc") { var upLimit = t.layout === "en" ? 300 : 250; p = Object.assign({}, p, { text: p.text.trim().split(/\s+/).slice(0, upLimit).join(" ") }); }
     var words = p.text.split(/\s+/).length;
     document.body.classList.add("testing");
     html('<div class="test-shell lang-' + langOf(t.layout) + (cfg.upssscRule ? ' upsssc-test' : '') + (cfg.ahcRule ? ' ahc-test' : '') + (cfg.sscCglRule || /^ssc-|^chsl-/.test(t.exam) ? ' ssc-cgl-test' : '') + (isTcsEligible ? ' tcs-eligible-test' : '') + '">' +
@@ -908,7 +908,7 @@
     $("go").onclick = function () { current = runMock(m); };
   };
   function runMock(m) {
-    var u = user(), n = m.qs.length, ans = new Array(n).fill(null), mark = new Array(n).fill(false), seen = new Array(n).fill(false), cur = 0, left = m.min * 60, t0 = Date.now(), done = false;
+    var u = user(), n = m.qs.length, ans = new Array(n).fill(null), mark = new Array(n).fill(false), seen = new Array(n).fill(false), cur = 0, total = m.min * 60, left = m.min * 60, t0 = Date.now(), done = false, tm = null, deadlineTimer = null;
     document.body.classList.add("testing");
     html('<div class="mock-shell"><div class="t-head"><div class="th-l"><span class="live-tag"><i class="dot"></i> MOCK</span><div><b>' + esc(m.title) + "</b><small>" + esc(u ? u.name : "Guest") + " · " + n + ' प्रश्न</small></div></div><div class="t-timer" id="mt">' + JA.fmtTime(left) + "</div></div>" +
       '<div class="mock-body"><div class="card q-area"><div class="q-top"><span id="qn"></span><span class="muted small">+' + m.plus + " / −" + m.minus + '</span></div><div class="q-text" id="qt"></div><div class="opts" id="qo"></div>' +
@@ -934,19 +934,31 @@
       var a = ans.filter(function (x) { return x != null; }).length;
       modal("टेस्ट जमा करें?", "<p>आपने <b>" + a + "</b> प्रश्न हल किए हैं, <b>" + (n - a) + "</b> बाकी हैं। जमा करने के बाद उत्तर नहीं बदल सकते।</p>", "जमा करें", finish);
     };
-    function finish() {
-      if (done) return; done = true; clearInterval(tm);
+    function finish(reason) {
+      if (done) return; done = true;
+      clearInterval(tm); clearTimeout(deadlineTimer);
+      document.removeEventListener("visibilitychange", syncMockClock);
+      var elapsed = Math.min(total, Math.max(0, (Date.now() - t0) / 1000));
       var right = 0, wrong = 0;
       ans.forEach(function (x, i) { if (x == null) return; if (x === m.qs[i][2]) right++; else wrong++; });
       var score = Math.max(0, right * m.plus - wrong * m.minus);
-      var at = { id: uid(), at: new Date().toISOString(), mock: m.id, title: m.title, user: u ? u.id : null, name: u ? u.name : "Guest", ans: ans, right: right, wrong: wrong, skip: n - right - wrong, score: +score.toFixed(2), max: n * m.plus, secs: Math.round((Date.now() - t0) / 1000) };
+      var at = { id: uid(), at: new Date().toISOString(), mock: m.id, title: m.title, user: u ? u.id : null, name: u ? u.name : "Guest", ans: ans, right: right, wrong: wrong, skip: n - right - wrong, score: +score.toFixed(2), max: n * m.plus, secs: Math.round(elapsed), reason: reason || "submit" };
       var all = mockAttempts(); all.unshift(at); put("mockAttempts", all.slice(0, 60));
       saveLiveMockAttempt(at).catch(function(err){console.warn("Mock result cloud save failed",err);});
       go("#/mockresult/" + at.id);
     }
-    var tm = setInterval(function () { left--; var el = $("mt"); if (el) { el.textContent = JA.fmtTime(Math.max(0, left)); el.classList.toggle("low", left <= 60); } if (left <= 0) finish(); }, 1000);
+    function syncMockClock() {
+      if (done) return;
+      left = Math.max(0, total - (Date.now() - t0) / 1000);
+      var el = $("mt");
+      if (el) { el.textContent = JA.fmtTime(left); el.classList.toggle("low", left <= 60); }
+      if (left <= 0) finish("time");
+    }
+    document.addEventListener("visibilitychange", syncMockClock);
+    tm = setInterval(syncMockClock, 250);
+    deadlineTimer = setTimeout(syncMockClock, total * 1000 + 50);
     draw();
-    return { destroy: function () { clearInterval(tm); } };
+    return { destroy: function () { clearInterval(tm); clearTimeout(deadlineTimer); document.removeEventListener("visibilitychange", syncMockClock); } };
   }
   VIEWS.mockresult = function (id) {
     var a = mockAttempts().filter(function (x) { return x.id === id; })[0]; if (!a) return VIEWS.notfound();

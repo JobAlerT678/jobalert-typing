@@ -236,13 +236,12 @@
             var allowed = lay === "en" ? (isDeo ? SSC_DEO_PASSAGES : (ex.id === "chsl-english" ? SSC_CHSL_EN_PASSAGES : SSC_EN_PASSAGES)) : SSC_HI_PASSAGES;
             if (allowed.indexOf(p.id) < 0) return;
           }
-          n++;
           var wordLimit = ex.railway ? (lay === "en" ? 300 : 250) : ex.id === "police-asi-accounts" ? 250 : (ex.id === "police-asi-clerk" || ex.id === "police-si-confidential") ? (lay === "en" ? 500 : 400) : ex.id === "chsl-english" ? 350 : ex.id === "chsl-deo" ? 300 : ex.ahc === "roaro" ? 500 : ex.ahc ? (lay === "en" ? 300 : 250) : ex.id === "upsssc" ? (lay === "en" ? 300 : 250) : ex.id === "cpct" ? (lay === "en" ? 450 : 300) : 0;
           var charLimit = ex.id === "ssc-cgl" ? 2000 : ex.id === "chsl-deo-8000" ? 2200 : ex.id === "chsl-deo-15000" ? 4000 : 0;
           var sscKeyTarget = ex.id === "ssc-cgl" ? 2000 : ex.id === "chsl-english" ? 1750 : ex.id === "chsl-deo" ? 1500 : ex.id === "chsl-deo-8000" ? 2000 : ex.id === "chsl-deo-15000" ? 3700 : 0;
           var passageWords = p.text.trim().split(/\s+/);
-          var sharedShortPractice = /^all-(?:en-|hi-)/.test(p.id);
-          if (sharedShortPractice && (wordLimit || charLimit)) { n--; return; }
+          if ((wordLimit && passageWords.length < wordLimit) || (charLimit && p.text.trim().length < charLimit)) return;
+          n++;
           out.push({ id: ex.id + "~" + p.id + "~" + lay, exam: ex.id, pid: p.id, layout: lay, min: ex.min, title: "Passage " + n + ": " + p.title, words: wordLimit ? Math.min(wordLimit, passageWords.length) : (charLimit ? p.text.trim().slice(0,charLimit).replace(/\s+\S*$/,"").trim().split(/\s+/).filter(Boolean).length : passageWords.length), wordLimit: wordLimit, charLimit: charLimit, sscKeyTarget: sscKeyTarget, difficulty: passageDifficulty(p), custom: !!p.custom, rules: p.rules || null, hidden: !!ex.hidden });
         });
       });

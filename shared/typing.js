@@ -200,18 +200,20 @@
     ta.addEventListener("click", toEnd, sig); ta.addEventListener("select", toEnd, sig); ta.addEventListener("focus", toEnd, sig);
   };
   Engine.prototype.start = function () {
-    if (this.started) return;
+    if (this.started || this.finished) return;
     var self = this; this.started = true; this.t0 = Date.now();
-    this.timer = setInterval(function () {
-      self.elapsed = Math.min(self.total, (Date.now() - self.t0) / 1000);
-      if (self.opt.onTick) self.opt.onTick(self.total - self.elapsed, self.live());
+    function pulse() {
+      if (self.finished) return;
+      self.elapsed = Math.min(self.total, Math.max(0, (Date.now() - self.t0) / 1000));
+      var left = Math.max(0, self.total - self.elapsed);
+      if (self.opt.onTick) self.opt.onTick(left, self.live());
       if (self.elapsed >= self.total) self.finish("time");
-    }, 250);
-    // Backup deadline for browsers that throttle interval callbacks.
-    this.deadlineTimer = setTimeout(function () {
-      self.elapsed = self.total;
-      self.finish("time");
-    }, this.total * 1000);
+    }
+    this._visibilityHandler = function () { if (!document.hidden) pulse(); };
+    document.addEventListener("visibilitychange", this._visibilityHandler);
+    this.timer = setInterval(pulse, 250);
+    // A one-shot deadline complements the display interval if the browser throttles background tabs.
+    this.deadlineTimer = setTimeout(pulse, this.total * 1000 + 50);
     if (this.opt.onStart) this.opt.onStart();
   };
   Engine.prototype.mapChar = function (ch) {
@@ -317,7 +319,8 @@
     if (this.finished) return; this.finished = true;
     clearInterval(this.timer);
     clearTimeout(this.deadlineTimer);
-    if (this.started) this.elapsed = Math.min(this.total, (Date.now() - this.t0) / 1000);
+    if (this._visibilityHandler) { document.removeEventListener("visibilitychange", this._visibilityHandler); this._visibilityHandler = null; }
+    if (this.started) this.elapsed = Math.min(this.total, Math.max(0, (Date.now() - this.t0) / 1000));
     var c = compare(this.passage, this.text, this.ahcRule || this.opt.cpctRule, this.sscRule);
     if(this.paragraphSlips){if(this.ahcRule)c.full+=this.paragraphSlips;else c.half+=this.paragraphSlips;}
     var mins = (this.ahcRule ? this.total : Math.max(this.elapsed, 1)) / 60;
@@ -342,7 +345,7 @@
     if (this.opt.onFinish) this.opt.onFinish(res);
     return res;
   };
-  Engine.prototype.destroy = function () { clearInterval(this.timer); clearTimeout(this.deadlineTimer); if(this._updateFrame){(window.cancelAnimationFrame||clearTimeout)(this._updateFrame);this._updateFrame=null;} this._updateQueued=false; this.finished = true; if (this.ac) this.ac.abort(); };
+  Engine.prototype.destroy = function () { clearInterval(this.timer); clearTimeout(this.deadlineTimer); if (this._visibilityHandler) { document.removeEventListener("visibilitychange", this._visibilityHandler); this._visibilityHandler = null; } if(this._updateFrame){(window.cancelAnimationFrame||clearTimeout)(this._updateFrame);this._updateFrame=null;} this._updateQueued=false; this.finished = true; if (this.ac) this.ac.abort(); };
 
   /* ---------- Helpers for pages ---------- */
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }

@@ -237,7 +237,7 @@
             if (allowed.indexOf(p.id) < 0) return;
           }
           n++;
-          var wordLimit = ex.railway ? (lay === "en" ? 300 : 250) : ex.id === "police-asi-accounts" ? 250 : (ex.id === "police-asi-clerk" || ex.id === "police-si-confidential") ? (lay === "en" ? 500 : 400) : ex.id === "chsl-english" ? 350 : ex.id === "chsl-deo" ? 300 : ex.ahc === "roaro" ? 500 : ex.ahc ? (lay === "en" ? 300 : 250) : (ex.id === "upsssc" ? (lay === "en" ? 350 : 225) : 0);
+          var wordLimit = ex.railway ? (lay === "en" ? 300 : 250) : ex.id === "police-asi-accounts" ? 250 : (ex.id === "police-asi-clerk" || ex.id === "police-si-confidential") ? (lay === "en" ? 500 : 400) : ex.id === "chsl-english" ? 350 : ex.id === "chsl-deo" ? 300 : ex.ahc === "roaro" ? 500 : ex.ahc ? (lay === "en" ? 300 : 250) : (ex.id === "upsssc" ? (lay === "en" ? 300 : 250) : 0);
           var charLimit = ex.id === "ssc-cgl" ? 2000 : ex.id === "chsl-deo-8000" ? 2200 : ex.id === "chsl-deo-15000" ? 4000 : 0;
           var passageWords = p.text.trim().split(/\s+/);
           out.push({ id: ex.id + "~" + p.id + "~" + lay, exam: ex.id, pid: p.id, layout: lay, min: ex.min, title: "Passage " + n + ": " + p.title, words: wordLimit ? Math.min(wordLimit, passageWords.length) : (charLimit ? p.text.trim().slice(0,charLimit).replace(/\s+\S*$/,"").trim().split(/\s+/).filter(Boolean).length : passageWords.length), wordLimit: wordLimit, charLimit: charLimit, difficulty: passageDifficulty(p), custom: !!p.custom, rules: p.rules || null, hidden: !!ex.hidden });
@@ -678,6 +678,7 @@
     var e = exam(t.exam), p = passage(t.pid), u = user(), prefs = get("prefs", { bs: true, hl: true });
     if (!e || !p || typeof p.text !== "string") return VIEWS.notfound();
     var isPolice = !!e.policeType, isRailway = !!e.railway, isCpct = e.id === "cpct", isUpssscSection = e.id === "upsssc" || t.exam === "upsssc", isUpJr = e.id === "upsssc", isAhc = !!(e && e.ahc), isChslEnglish = e.id === "chsl-english", isChslHindi = e.id === "chsl-deo", isDeo = e.id === "chsl-deo-8000" || e.id === "chsl-deo-15000", isSscCgl = e.id === "ssc-cgl", isSscExam = isSscCgl || isChslEnglish || isChslHindi || isDeo, isTcsEligible = isAhc || isSscExam;
+    if (isUpJr && t.wordLimit) p = Object.assign({}, p, { text: p.text.trim().split(/\s+/).slice(0, t.wordLimit).join(" ") });
     if (isAhc && t.wordLimit) p = Object.assign({}, p, { text: p.text.trim().split(/\s+/).slice(0, t.wordLimit).join(" ") });
     if ((isPolice || isRailway) && t.wordLimit) p = Object.assign({}, p, { text: p.text.trim().split(/\s+/).slice(0, t.wordLimit).join(" ") });
      if (isSscExam && t.charLimit) { var cglText=p.text.trim().slice(0,t.charLimit); cglText=cglText.slice(0,Math.max(0,cglText.lastIndexOf(" "))); p=Object.assign({},p,{text:cglText}); }

@@ -732,7 +732,7 @@
     // Enter native fullscreen immediately from the user's Start click.
     // Keep the explicit fullscreen control available as a fallback.
     var testRoot = document.querySelector(".test-shell");
-    var eng = null, upd = null, soundOn = false, fontSize = 20;
+    var eng = null, upd = null, soundOn = false, fontSize = 20, appDeadlineTimer = null;
     var highlightEnabled = cfg.hl !== false, currentHighlight = true;
     function enterTypingFullscreen() {
       var target = testRoot;
@@ -774,7 +774,7 @@
       else if (id === "quickFontUp" || id === "tsFontUp") { fontSize = Math.min(32, fontSize + 1); setTypingFont(); }
       else if (id === "tsPlaySound") { playTypingTone(true); btn.textContent = "Sound Test Played"; window.setTimeout(function(){ if(btn.isConnected) btn.textContent = "Play Typing Sound"; }, 1100); }
       else if (id === "quit") { if ($("tsLimitCancel").checked && !window.confirm("क्या आप टेस्ट छोड़ना चाहते हैं? आपका रिज़ल्ट सेव नहीं होगा।")) return; if (eng) eng.destroy(); if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(function () {}); go(t.id === "custom" ? "#/custom" : e && !e.hidden ? "#/exam/" + t.exam : "#/typing"); }
-      else if (id === "sub") { if (!eng) return; if (cfg.upssscRule && !btn.dataset.armed) { btn.dataset.armed = "1"; btn.textContent = "Submit again"; return; } eng.finish("submit"); }
+      else if (id === "sub") { if (!eng) return; eng.finish("submit"); }
     });
     function setTypingFont() {
       var passage = $("passage"), input = $("ta"), value = $("tsFontValue");
@@ -787,7 +787,7 @@
     eng = new JA.Engine({
       passage: p.text, mode: t.layout, minutes: cfg.min, backspace: cfg.bs, cpctRule: !!cfg.cpctRule, allowArrows: !!cfg.cpctRule, backspaceWindow: cfg.backspaceWindow || 0, maxWords: cfg.maxWords || 0, upssscRule: !!cfg.upssscRule, ahcRule: !!cfg.ahcRule, sscRule: !!cfg.sscRule, maxChars: cfg.maxChars || 0,
       onKey: function(key){if(kb)kb.onKey(key);playTypingTone();},
-      onStart: function () { $("hint").innerHTML = ic("zap") + (cfg.backspaceWindow ? " टेस्ट चल रहा है। Backspace केवल वर्तमान और पिछले शब्द तक काम करेगा।" : (cfg.bs ? " टेस्ट चल रहा है।" : " टेस्ट चल रहा है। Backspace बंद है।")); },
+      onStart: function () { $("hint").innerHTML = ic("zap") + (cfg.backspaceWindow ? " टेस्ट चल रहा है। Backspace केवल वर्तमान और पिछले शब्द तक काम करेगा।" : (cfg.bs ? " टेस्ट चल रहा है।" : " टेस्ट चल रहा है। Backspace बंद है।")); clearTimeout(appDeadlineTimer); appDeadlineTimer = setTimeout(function(){ if(eng && !eng.finished) eng.finish("time"); }, cfg.min * 60000 + 250); },
       onTick: function (left, l) {
         $("timer").textContent = JA.fmtTime(left);
         $("timer").classList.toggle("low", left <= 60);
@@ -798,6 +798,7 @@
       },
       onUpdate: function (l) { upd(l, highlightEnabled); $("passage").classList.toggle("no-current-highlight", !currentHighlight); $("wd").textContent = l.typedWords; $("wr").textContent = highlightEnabled ? l.wrongLive : "—"; },
       onFinish: function (r) {
+        clearTimeout(appDeadlineTimer); appDeadlineTimer = null;
         samples.push([Math.round(r.elapsed), Math.round(r.gross * 10) / 10]);
         var ahcKind = e && e.ahc, ahcMarks = ahcKind === "roaro" ? Math.max(0, 50 - r.full * 0.1) : ahcKind === "groupc" ? Math.max(0, 25 - r.full * 0.1) : null;
         var ahcSpeedCutoff = ahcKind === "roaro" ? 25 : (ahcKind === "groupc" ? (t.layout === "en" ? 30 : 25) : 0);
